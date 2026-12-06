@@ -31,10 +31,19 @@ describe('<ServicesSection />', () => {
     expect(within(first as HTMLElement).getByText('01')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('la foto en capas va centrada al 40 % del ancho en escritorio', () => {
+  it('textos a los lados de la imagen: antetítulo y h2 a la izquierda, entradilla a la derecha', () => {
+    const { container } = renderSection()
+    const start = [...container.querySelectorAll('[data-side="start"]')].map((el) => el.textContent)
+    const end = [...container.querySelectorAll('[data-side="end"]')].map((el) => el.textContent)
+    expect(start).toEqual([services.eyebrow, services.title])
+    expect(end).toEqual([services.intro])
+    expect(screen.getByRole('heading', { level: 2, name: services.title })).toHaveAttribute('data-side', 'start')
+  })
+
+  it('la foto en capas va centrada (columna central 4fr de 3fr·4fr·3fr = 40 %)', () => {
     renderSection()
     const frame = screen.getByRole('img', { name: media.mirror })
-    expect(frame.parentElement).toHaveClass('mx-auto', 'md:w-2/5')
+    expect(frame.parentElement).toHaveClass('mx-auto', 'md:w-2/5', 'lg:w-full')
   })
 
   it('no tiene violaciones de accesibilidad', async () => {
