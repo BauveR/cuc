@@ -31,13 +31,15 @@ describe('design tokens', () => {
     expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(min)
   })
 
-  it('scrim del hero (tinta sobre el vídeo) mantiene AA con un fotograma blanco', () => {
-    // Peor caso: fotograma blanco. Entradilla y CTA abajo (≥ 85 % de tinta);
-    // titular (texto grande, 3:1) en la zona media del degradado (≥ 55 %).
-    const bottom = blend(color('inverse'), '#ffffff', 0.85)
-    const middle = blend(color('inverse'), '#ffffff', 0.55)
-    expect(contrastRatio(color('on-inverse'), bottom)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(color('on-inverse'), middle)).toBeGreaterThanOrEqual(3)
+  it('scrim del hero (fijo con el vídeo) mantiene AA con un fotograma blanco', () => {
+    // Peor caso: fotograma blanco. Scrim: 85 % abajo → 55 % al 75 % de alto.
+    // Entradilla y CTA abajo (≥ 85 %, 4.5:1); titular, texto grande, hasta el
+    // 75 % (≥ 55 %, 3:1); chip con fondo propio (70 %, 4.5:1 sin contar scrim).
+    const white = '#ffffff'
+    const at = (alpha: number) => blend(color('inverse'), white, alpha)
+    expect(contrastRatio(color('on-inverse'), at(0.85))).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(color('on-inverse'), at(0.55))).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(color('on-inverse'), at(0.7))).toBeGreaterThanOrEqual(4.5)
   })
 
   it('el foco sobre fondo inverso usa on-inverse (≥ 3:1, WCAG 2.4.11)', () => {

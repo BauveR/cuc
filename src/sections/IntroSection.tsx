@@ -1,7 +1,10 @@
+import { useRef } from 'react'
 import { RevealText } from '@/components/RevealText/RevealText'
 import { SafeLink } from '@/components/ui/SafeLink'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type HeroContent } from '@/content/site'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useScrollFade } from '@/hooks/useScrollFade'
 
 const TITLE_ID = 'intro-title'
 
@@ -11,8 +14,10 @@ interface IntroSectionProps {
 
 /**
  * Claim principal (único h1), directamente sobre el vídeo: estilo editorial.
- * - Texto claro sobre un degradado de tinta (scrim) que sube desde el borde
- *   inferior del vídeo → contraste AA con cualquier fotograma (ver tokens.test).
+ * - Texto claro sobre el scrim del vídeo (degradado de tinta, fijo con él:
+ *   vive en HeroVideo) → contraste AA con cualquier fotograma (tokens.test).
+ * - Al hacer scroll el bloque se funde y sube (useScrollFade): desaparece
+ *   antes de salir de la zona oscura del scrim.
  * - Titular a gran escala en dos pesos (afirmación + remate ligero): jerarquía
  *   sin bajar el contraste, como haría un gris sobre vídeo.
  * - Fila inferior partida: entradilla a la izquierda, CTA a la derecha.
@@ -20,6 +25,9 @@ interface IntroSectionProps {
  * se animan por separado y van aria-hidden.
  */
 export function IntroSection({ content }: IntroSectionProps) {
+  const blockRef = useRef<HTMLDivElement>(null)
+  useScrollFade(blockRef, !usePrefersReducedMotion())
+
   return (
     <Section
       id={SECTION_IDS.intro}
@@ -30,8 +38,8 @@ export function IntroSection({ content }: IntroSectionProps) {
       // bajo el header y mide 100lvh → sobran lvh − svh + header + gutter.
       className="flex min-h-lvh flex-col justify-end pb-[calc(100lvh-100svh+var(--spacing-header)+var(--spacing-gutter))]!"
     >
-      <div className="flex flex-col gap-6 bg-linear-to-t from-inverse/85 via-inverse/55 via-55% to-transparent px-gutter pt-[18svh] pb-gutter text-on-inverse md:gap-8 md:px-8 md:pb-8">
-        <p className="inline-flex items-center gap-2 self-start border border-on-inverse/40 px-2.5 py-1 text-caption font-medium tracking-[0.14em] uppercase">
+      <div ref={blockRef} className="flex flex-col gap-6 px-gutter pb-gutter text-on-inverse md:gap-8 md:px-8 md:pb-8">
+        <p className="inline-flex items-center gap-2 self-start border border-on-inverse/30 bg-inverse/70 px-2.5 py-1 text-caption font-medium tracking-[0.14em] uppercase">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-on-inverse" />
           {content.eyebrow}
         </p>
