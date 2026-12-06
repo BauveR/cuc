@@ -1,6 +1,6 @@
-# 16 · Nuevo claim del hero y tarjeta "tech minimal"
+# 16 · Nuevo claim del hero, editorial sobre el vídeo
 
-> Commit: `feat(hero): new claim and tech-minimal hero card`
+> Commit: `feat(hero): new claim placed editorially over the video`
 
 ## Texto
 
@@ -16,30 +16,33 @@ lectores de pantalla no lo leen letra a letra.
 
 ## Referencias y decisiones de UI
 
-Patrones comunes en webs de producto tech (Vercel, Linear, Stripe, Resend),
-adaptados a la paleta papel/tinta del sitio sin añadir colores:
+Primera versión: tarjeta de papel "tech minimal" (hilo fino, marcas de
+esquina). **Descartada** a favor de un estilo más editorial y juvenil: el
+texto va **directamente sobre el vídeo**, sin tarjeta.
 
-- **Titular en dos tonos**: afirmación en tinta + remate atenuado
-  (`ink-muted`). Jerarquía con color, no con más tamaños ni pesos.
-- **Escala mayor solo en el hero**: token `--text-hero` (hasta 84 px,
-  interlínea 0.92, tracking −0.045em). El resto de titulares no cambia.
-- **Antetítulo en chip**: hilo fino, mayúsculas con tracking amplio y un
-  punto de acento (`accent`) a modo de indicador de estado.
-- **Tarjeta de plano técnico**: borde de 1 px (`ink/10`) y marcas de esquina
-  en tinta; sin sombras ni degradados. Ancho ajustado al contenido (`w-fit`).
-- **Separador fino** entre el mensaje y la acción (entradilla + CTA).
-- **CTA principal con flecha** que avanza 4 px en hover (`ease-out-expo`).
-- Velo de papel al 85 % + `backdrop-blur-md`: contraste AA con cualquier
-  fotograma del vídeo.
+- **Scrim**: degradado de tinta desde el borde inferior del vídeo
+  (`inverse` 85 % → 55 % a media altura → transparente), alineado al píxel
+  con el recuadro del vídeo. Texto claro (`on-inverse`).
+- **Contraste verificado en el peor caso** (fotograma blanco), en
+  `tokens.test.ts`: entradilla/CTA sobre ≥ 85 % de tinta ≥ 4.5:1; titular
+  (texto grande) sobre ≥ 55 % ≥ 3:1.
+- **Titular a escala editorial**: `--text-hero` hasta 144 px, limitado por
+  `15svh` para no desbordar pantallas anchas y bajas.
+- **Dos pesos en vez de dos colores**: "Más rápido." semibold + "Por diseño."
+  light (Inter variable). Un gris sobre vídeo no garantiza contraste.
+- **Fila inferior partida** (portada de revista): entradilla a la izquierda,
+  CTA a la derecha, con filete fino encima.
+- **Antetítulo en chip** con hilo claro y punto indicador.
+- **CTA**: principal `inverse` (papel) con flecha que avanza en hover;
+  secundario `inverseOutline` (nueva variante de `SafeLink`).
 
 ## Accesibilidad
 
 - El `h1` contiene el titular completo en `sr-only`; las dos líneas visibles
   (animadas por separado con `RevealText as="span"`) van `aria-hidden`.
-  La sección se nombra con ese h1 (`aria-labelledby`).
-- Flecha, punto y marcas de esquina son decorativos (`aria-hidden`): el
-  nombre del CTA no incluye "→".
+- Flecha y punto son decorativos (`aria-hidden`): el nombre del CTA no
+  incluye "→".
 
 ## Tipos
 
-`HeroContent` gana `titleAccent`. `RevealText` acepta `as="span"`.
+`HeroContent` gana `titleAccent`. `RevealText` acepta `as="span"`. `SafeLink` gana `inverseOutline`.

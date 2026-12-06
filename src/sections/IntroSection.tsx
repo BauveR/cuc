@@ -5,21 +5,19 @@ import { SECTION_IDS, type HeroContent } from '@/content/site'
 
 const TITLE_ID = 'intro-title'
 
-/** Marcas de esquina (estilo plano técnico). Decorativas. */
-const CORNERS = ['-left-px -top-px border-l border-t', '-right-px -top-px border-r border-t',
-  '-bottom-px -left-px border-b border-l', '-bottom-px -right-px border-b border-r'] as const
-
 interface IntroSectionProps {
   readonly content: HeroContent
 }
 
 /**
- * Claim principal (único h1). Fondo transparente: deja ver el vídeo y el 3D.
- * Tarjeta "tech minimal": hilo fino + marcas de esquina, antetítulo en chip,
- * titular grande en dos tonos (afirmación + remate) y CTA con flecha.
- * Velo de papel translúcido → contraste AA sea cual sea el fotograma.
- * El h1 lleva el texto completo para lectores (sr-only); las dos líneas
- * visibles se animan por separado y van aria-hidden.
+ * Claim principal (único h1), directamente sobre el vídeo: estilo editorial.
+ * - Texto claro sobre un degradado de tinta (scrim) que sube desde el borde
+ *   inferior del vídeo → contraste AA con cualquier fotograma (ver tokens.test).
+ * - Titular a gran escala en dos pesos (afirmación + remate ligero): jerarquía
+ *   sin bajar el contraste, como haría un gris sobre vídeo.
+ * - Fila inferior partida: entradilla a la izquierda, CTA a la derecha.
+ * El h1 lleva el texto completo para lectores (sr-only); las líneas visibles
+ * se animan por separado y van aria-hidden.
  */
 export function IntroSection({ content }: IntroSectionProps) {
   return (
@@ -27,45 +25,39 @@ export function IntroSection({ content }: IntroSectionProps) {
       id={SECTION_IDS.intro}
       labelledBy={TITLE_ID}
       tone="transparent"
-      // El texto se apoya dentro del recuadro del vídeo, que acaba a un gutter
-      // del borde inferior del viewport visible (100svh − gutter). La sección
-      // empieza bajo el header y mide 100lvh → sobran lvh − svh + header + gutter,
-      // y otro gutter de aire dentro del vídeo.
-      className="flex min-h-lvh flex-col justify-end pb-[calc(100lvh-100svh+var(--spacing-header)+2*var(--spacing-gutter))]!"
+      // El bloque llega justo al borde inferior del recuadro del vídeo (que acaba
+      // a un gutter del viewport visible: 100svh − gutter). La sección empieza
+      // bajo el header y mide 100lvh → sobran lvh − svh + header + gutter.
+      className="flex min-h-lvh flex-col justify-end pb-[calc(100lvh-100svh+var(--spacing-header)+var(--spacing-gutter))]!"
     >
-      <div className="relative mx-gutter flex flex-col gap-8 border border-ink/10 bg-paper/85 p-6 backdrop-blur-md md:w-fit md:max-w-[65%] md:p-8 md:pr-16">
-        {CORNERS.map((pos) => (
-          <span key={pos} aria-hidden="true" className={`absolute size-2.5 border-ink ${pos}`} />
-        ))}
+      <div className="flex flex-col gap-6 bg-linear-to-t from-inverse/85 via-inverse/55 via-55% to-transparent px-gutter pt-[18svh] pb-gutter text-on-inverse md:gap-8 md:px-8 md:pb-8">
+        <p className="inline-flex items-center gap-2 self-start border border-on-inverse/40 px-2.5 py-1 text-caption font-medium tracking-[0.14em] uppercase">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-on-inverse" />
+          {content.eyebrow}
+        </p>
 
-        <header className="flex flex-col items-start gap-5">
-          <p className="inline-flex items-center gap-2 border border-ink/15 px-2.5 py-1 text-caption font-medium tracking-[0.14em] text-ink uppercase">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-            {content.eyebrow}
-          </p>
-          <h1 id={TITLE_ID} className="text-hero font-semibold break-words">
-            <span className="sr-only">{`${content.title} ${content.titleAccent}`}</span>
-            <span aria-hidden="true">
-              <RevealText as="span" className="block">
-                {content.title}
-              </RevealText>
-              <RevealText as="span" className="block text-ink-muted">
-                {content.titleAccent}
-              </RevealText>
-            </span>
-          </h1>
-        </header>
+        <h1 id={TITLE_ID} className="text-hero break-words">
+          <span className="sr-only">{`${content.title} ${content.titleAccent}`}</span>
+          <span aria-hidden="true">
+            <RevealText as="span" className="block font-semibold">
+              {content.title}
+            </RevealText>
+            <RevealText as="span" className="block font-light">
+              {content.titleAccent}
+            </RevealText>
+          </span>
+        </h1>
 
-        <div className="flex flex-col gap-6 border-t border-ink/10 pt-6">
-          <p className="max-w-prose text-lead text-ink-muted">{content.lead}</p>
+        <div className="flex flex-col gap-6 border-t border-on-inverse/25 pt-6 md:flex-row md:items-end md:justify-between">
+          <p className="max-w-xs text-lead">{content.lead}</p>
           <div className="flex flex-wrap gap-3">
-            <SafeLink href={content.primaryCta.href} variant="primary" className="group gap-2">
+            <SafeLink href={content.primaryCta.href} variant="inverse" className="group gap-2">
               {content.primaryCta.label}
               <span aria-hidden="true" className="transition-transform duration-300 ease-out-expo group-hover:translate-x-1">
                 →
               </span>
             </SafeLink>
-            <SafeLink href={content.secondaryCta.href} variant="secondary">
+            <SafeLink href={content.secondaryCta.href} variant="inverseOutline">
               {content.secondaryCta.label}
             </SafeLink>
           </div>

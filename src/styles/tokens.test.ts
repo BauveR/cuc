@@ -31,11 +31,13 @@ describe('design tokens', () => {
     expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(min)
   })
 
-  it('velo móvil del intro (paper 85 % sobre el modelo oscuro) mantiene AA', () => {
-    // Peor caso: el velo sobre el color más oscuro posible del modelo (ink).
-    const veil = blend(color('paper'), color('ink'), 0.85)
-    expect(contrastRatio(color('ink-muted'), veil)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(color('ink'), veil)).toBeGreaterThanOrEqual(4.5)
+  it('scrim del hero (tinta sobre el vídeo) mantiene AA con un fotograma blanco', () => {
+    // Peor caso: fotograma blanco. Entradilla y CTA abajo (≥ 85 % de tinta);
+    // titular (texto grande, 3:1) en la zona media del degradado (≥ 55 %).
+    const bottom = blend(color('inverse'), '#ffffff', 0.85)
+    const middle = blend(color('inverse'), '#ffffff', 0.55)
+    expect(contrastRatio(color('on-inverse'), bottom)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(color('on-inverse'), middle)).toBeGreaterThanOrEqual(3)
   })
 
   it('el foco sobre fondo inverso usa on-inverse (≥ 3:1, WCAG 2.4.11)', () => {

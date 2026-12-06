@@ -2,7 +2,7 @@ import type { MouseEventHandler, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { isExternalHref, isSafeHref } from '@/lib/url'
 
-export type LinkVariant = 'inline' | 'plain' | 'primary' | 'secondary' | 'inverse'
+export type LinkVariant = 'inline' | 'plain' | 'primary' | 'secondary' | 'inverse' | 'inverseOutline'
 
 const BUTTON = 'inline-flex min-h-12 items-center justify-center rounded-full px-6 text-body font-medium transition-colors'
 
@@ -13,6 +13,8 @@ export const LINK_VARIANTS: Readonly<Record<LinkVariant, string>> = {
   primary: `${BUTTON} bg-ink text-paper hover:bg-accent`,
   secondary: `${BUTTON} border border-ink text-ink hover:bg-ink hover:text-paper`,
   inverse: `${BUTTON} bg-paper text-ink hover:bg-surface`,
+  /** Secundario sobre fondo oscuro o imagen. */
+  inverseOutline: `${BUTTON} border border-on-inverse text-on-inverse hover:bg-on-inverse hover:text-ink`,
 }
 
 interface SafeLinkProps {
