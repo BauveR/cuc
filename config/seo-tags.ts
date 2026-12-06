@@ -48,13 +48,17 @@ export const buildJsonLd = (content: SiteContent, siteUrl: string): Record<strin
     addressCountry: 'ES',
   },
   areaServed: { '@type': 'City', name: content.contact.location },
+  // Un único servicio: los items de Servicios son argumentos de valor
+  // (Velocidad, Control…), no ofertas; listarlos como Service sería falso.
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: content.services.title,
-    itemListElement: content.services.items.map((s) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.title, description: s.summary },
-    })),
+    name: content.services.eyebrow,
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: content.services.title, description: content.services.intro },
+      },
+    ],
   },
 })
 

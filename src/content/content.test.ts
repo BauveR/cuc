@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { isSafeHref } from '@/lib/url'
-import { DEFAULT_LOCALE, LOCALES, SECTION_IDS, getContent, type ServiceId } from './site'
+import { DEFAULT_LOCALE, LOCALES, SECTION_IDS, getContent, type HighlightId } from './site'
 
 const walk = (value: unknown, key = ''): Array<[string, unknown]> =>
   value !== null && typeof value === 'object'
     ? Object.entries(value).flatMap(([k, v]) => walk(v, k))
     : [[key, value]]
 
-const REQUIRED_SERVICES: readonly ServiceId[] = [
-  'it-support',
-  'cybersecurity',
-  'cloud',
-  'web-development',
-  'integration-automation',
-  'digital-consulting',
+const REQUIRED_HIGHLIGHTS: readonly HighlightId[] = [
+  'speed',
+  'tailored',
+  'flexibility',
+  'control',
+  'talent',
+  'closeness',
+  'scalability',
 ]
 
 describe('content', () => {
@@ -37,9 +38,9 @@ describe('content', () => {
       for (const href of hrefs) expect(isSafeHref(href), href).toBe(true)
     })
 
-    it('incluye los seis servicios, sin duplicados', () => {
+    it('incluye los siete argumentos de servicio, sin duplicados', () => {
       const ids = content.services.items.map((s) => s.id)
-      expect([...ids].sort()).toEqual([...REQUIRED_SERVICES].sort())
+      expect([...ids].sort()).toEqual([...REQUIRED_HIGHLIGHTS].sort())
     })
 
     it('las anclas internas apuntan a secciones existentes', () => {
