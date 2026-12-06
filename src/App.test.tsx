@@ -8,7 +8,7 @@ const { hero } = getContent()
 describe('<App />', () => {
   it('renderiza el claim como encabezado principal', () => {
     renderWithProviders(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: `${hero.title} ${hero.titleAccent}` })).toBeInTheDocument()
   })
 
   it('expone el landmark main con el ancla del SkipLink y foco programático', () => {

@@ -4,12 +4,25 @@ import { axe, renderWithProviders, screen } from '@/test/renderWithProviders'
 import { IntroSection } from './IntroSection'
 
 const { hero } = getContent()
+const TITLE = `${hero.title} ${hero.titleAccent}`
 
 describe('<IntroSection />', () => {
   it('es el único h1 y nombra la sección', () => {
     renderWithProviders(<IntroSection content={hero} />)
-    expect(screen.getByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: hero.title })).toHaveAttribute('id', 'inicio')
+    expect(screen.getByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: TITLE })).toHaveAttribute('id', 'inicio')
+  })
+
+  it('el titular se lee entero una sola vez (las líneas visibles van aria-hidden)', () => {
+    renderWithProviders(<IntroSection content={hero} />)
+    const h1 = screen.getByRole('heading', { level: 1 })
+    expect(h1.querySelector('[aria-hidden="true"]')).toHaveTextContent(hero.titleAccent)
+    expect(screen.getByText(TITLE)).toHaveClass('sr-only')
+  })
+
+  it('el CTA principal no incluye la flecha decorativa en su nombre', () => {
+    renderWithProviders(<IntroSection content={hero} />)
+    expect(screen.getByRole('link', { name: hero.primaryCta.label })).toBeInTheDocument()
   })
 
   it('muestra la entradilla y los dos CTA con sus destinos', () => {

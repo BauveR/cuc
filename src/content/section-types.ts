@@ -6,7 +6,10 @@ type List<T> = readonly T[]
 
 export interface HeroContent {
   readonly eyebrow: Text
+  /** Primera frase del titular (tinta). */
   readonly title: Text
+  /** Remate del titular en segunda línea (tono atenuado). */
+  readonly titleAccent: Text
   readonly lead: Text
   readonly primaryCta: Link
   readonly secondaryCta: Link

@@ -3,7 +3,7 @@ import { SplitText, gsap, useGSAP } from '@/lib/gsap'
 import { afterIntro } from '@/features/intro/introGate'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
-type Tag = 'h1' | 'h2' | 'h3' | 'p'
+type Tag = 'h1' | 'h2' | 'h3' | 'p' | 'span'
 
 interface RevealTextProps {
   readonly children: string
