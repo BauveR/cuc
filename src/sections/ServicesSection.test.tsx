@@ -5,6 +5,7 @@ import { ServicesSection } from './ServicesSection'
 
 const { services, media } = getContent()
 const renderSection = () => renderWithProviders(<ServicesSection content={services} imageAlt={media.mirror} />)
+const step = (container: HTMLElement, n: number) => [...container.querySelectorAll(`[data-step="${n}"]`)]
 
 describe('<ServicesSection />', () => {
   it('lista ordenada con un h3 por argumento, en orden', () => {
@@ -24,26 +25,28 @@ describe('<ServicesSection />', () => {
     }
   })
 
-  it('índice y filete son decorativos (la <ol> ya numera)', () => {
+  it('paso 0: titular a la izquierda y entradilla a la derecha de la imagen', () => {
     const { container } = renderSection()
-    const first = container.querySelector('li')
-    expect(first?.querySelector('[data-rule]')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(first as HTMLElement).getByText('01')).toHaveAttribute('aria-hidden', 'true')
+    const [left, right] = step(container, 0)
+    expect(left).toHaveAttribute('data-side', 'start')
+    expect(within(left as HTMLElement).getByRole('heading', { level: 2 })).toHaveTextContent(services.title)
+    expect(right).toHaveAttribute('data-side', 'end')
+    expect(right).toHaveTextContent(services.intro)
   })
 
-  it('textos a los lados de la imagen: antetítulo y h2 a la izquierda, entradilla a la derecha', () => {
+  it('pasos 1–7: un argumento cada uno, alternando izquierda/derecha', () => {
     const { container } = renderSection()
-    const start = [...container.querySelectorAll('[data-side="start"]')].map((el) => el.textContent)
-    const end = [...container.querySelectorAll('[data-side="end"]')].map((el) => el.textContent)
-    expect(start).toEqual([services.eyebrow, services.title])
-    expect(end).toEqual([services.intro])
-    expect(screen.getByRole('heading', { level: 2, name: services.title })).toHaveAttribute('data-side', 'start')
+    services.items.forEach((item, i) => {
+      const [el] = step(container, i + 1)
+      expect(el).toHaveTextContent(item.title)
+      expect(el).toHaveAttribute('data-side', i % 2 === 0 ? 'start' : 'end')
+    })
   })
 
-  it('la foto en capas va centrada (columna central 4fr de 3fr·4fr·3fr = 40 %)', () => {
-    renderSection()
-    const frame = screen.getByRole('img', { name: media.mirror })
-    expect(frame.parentElement).toHaveClass('mx-auto', 'md:w-2/5', 'lg:w-full')
+  it('la imagen marca el recorrido del parallax (escena fija) y el índice es decorativo', () => {
+    const { container } = renderSection()
+    expect(screen.getByRole('img', { name: media.mirror }).closest('[data-parallax-track]')).not.toBeNull()
+    expect(within(container.querySelector('li') as HTMLElement).getByText('01')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('no tiene violaciones de accesibilidad', async () => {

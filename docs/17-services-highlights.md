@@ -1,18 +1,19 @@
 # 17 · Servicios como argumentos de valor (editorial minimal)
 
-> Commit: `feat(services): replace service cards with editorial value highlights`
+> Commit: `feat(services): editorial value highlights relayed around a sticky parallax photo`
 
 ## Qué cambia
 
 - Las 6 tarjetas de servicios (Soporte IT, Ciberseguridad…) se **sustituyen**
   por 7 argumentos de valor: Velocidad, A tu medida, Flexibilidad, Control,
   Talento, Cercanía, Escalabilidad. Decisión del responsable del proyecto.
-- La foto en parallax (doc 15) pasa de la columna derecha a ir **centrada,
-  al 40 % del ancho** (rejilla `3fr · 4fr · 3fr`; 60 % en móvil).
-- Los textos de la sección van **a los lados de la imagen**, centrados en
-  vertical con ella (escritorio ≥ 1024 px): antetítulo + titular a la
-  izquierda, alineados a la derecha (hacia la imagen); entradilla a la
-  derecha. En móvil/tablet se apilan: titular, imagen, entradilla.
+- **Escena fija con relevo** (escritorio ≥ 1024 px, sin reduced-motion): la
+  foto en parallax queda **fija en el centro** (40 % del ancho, rejilla
+  `3fr · 4fr · 3fr`, alto limitado a la ventana) y a sus lados se relevan,
+  con el scroll, 8 pasos: titular + entradilla y luego los 7 argumentos,
+  alternando izquierda/derecha. Sustituye a la lista a gran escala y a los
+  textos laterales fijos (iteraciones previas de este mismo paso).
+- Móvil, tablet o reduced-motion: sin escena; titular, foto y lista apilados.
 - Titular de la sección (propuesta, editable en `content/es/services.ts`):
   "Software a tu medida, sin fricción".
 
@@ -26,40 +27,38 @@
 
 Contraste extremo de escalas, mucho aire y pocos recursos:
 
-- **Palabra clave enorme**: mayúsculas, `clamp(2rem, 0.8rem + 5vw, 7rem)`,
-  interlínea 0.85, tracking −0.05em. Cabe sin cortes ("ESCALABILIDAD") desde
-  375 px: 10 columnas en móvil/tablet, 7 en escritorio.
-- **Afirmación pequeña** al pie de la fila (columna derecha en escritorio):
-  frase en peso medio + matiz atenuado.
+- **Palabra clave enorme** en mayúsculas: `clamp(2rem, 3.4vw, 6rem)`,
+  interlínea 0.85, tracking −0.05em. Ligada al ancho de ventana para que la
+  más larga ("ESCALABILIDAD") quepa en la columna lateral (3fr) sin cortes.
+- **Afirmación pequeña** debajo: frase en peso medio + matiz atenuado.
 - **Índice 01–07** en tamaño de etiqueta, cifras tabulares.
-- **Filetes de 1 px** en tinta entre filas.
+- Lado izquierdo alineado a la derecha y viceversa: todo converge a la foto.
 
-## Animación (sobria)
+## Animación
 
-**Textos laterales** (`useSideReveal`, scrub: sigue al scroll en ambos
-sentidos). Línea de tiempo mientras el bloque cruza el viewport:
+**Relevo** (`useStepRelay`, `gsap.matchMedia` con
+`(min-width: 1024px) and (prefers-reduced-motion: no-preference)`):
 
 ```
-entrada  antetítulo → titular (desde la izq.) · entradilla (desde la der.)
-pausa    todo visible mientras la imagen está en pantalla
-salida   en el mismo orden, alejándose del centro
+pista de 700svh, escena sticky bajo el header; scrub de "top bottom" a "bottom bottom"
+paso 0 entra mientras la escena llega
+repetir: se mantiene (0.6) → sale alejándose del centro (0.3)
+         → el siguiente entra hacia el centro (empieza a mitad de la salida)
+el último paso se queda hasta que la escena se suelta
 ```
 
-Desplazamiento corto (32 px) + opacidad; escalonado 0,15. Sin `visibility`.
+32 px de desplazamiento + opacidad (sin `visibility`: todo sigue accesible).
+`position: sticky` en vez de pin de ScrollTrigger: sin spacers y compatible
+con Lenis.
 
-**Lista**:
-
-- Filete que se **dibuja** de izquierda a derecha (`useDrawRules`: scaleX,
-  una vez, mismo ritmo que `RevealText`).
-- Palabra clave que **sube por líneas** (`RevealText`).
-- **Hover**: la palabra se desplaza 12 px (`ease-out-expo`) y el índice toma
-  el color de acento.
-- Con reduced-motion: nada se anima (textos visibles, filetes dibujados,
-  hover sin desplazamiento).
+**Parallax durante la escena**: `useParallax` usa como recorrido el
+contenedor `[data-parallax-track]` si existe → las capas siguen moviéndose
+mientras la foto está quieta en pantalla.
 
 ## Accesibilidad y semántica
 
-- `<ol>` (el orden numera); índice y filetes `aria-hidden`.
+- `<ol>` (el orden numera; en la escena es `display: contents` para que cada
+  `<li>` ocupe su celda); índice `aria-hidden`.
 - Cada palabra clave es un `h3` bajo el `h2` de la sección.
 
 ## SEO

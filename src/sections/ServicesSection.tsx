@@ -1,83 +1,91 @@
 import { useRef } from 'react'
-import { RevealText } from '@/components/RevealText/RevealText'
 import { Section } from '@/components/ui/Section'
-import { SECTION_IDS, type SiteContent } from '@/content/site'
+import { SECTION_IDS, type Highlight, type SiteContent } from '@/content/site'
 import { ParallaxImage } from '@/features/parallax/ParallaxImage'
-import { useDrawRules } from '@/hooks/useDrawRules'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-import { useSideReveal } from '@/hooks/useSideReveal'
+import { useStepRelay } from '@/hooks/useStepRelay'
+import { cx } from '@/lib/cx'
 
 const TITLE_ID = 'services-title'
 
+/**
+ * Escena (≥ 1024 px y sin reduced-motion): las celdas laterales se superponen
+ * para que los pasos se releven en el mismo sitio. En otro caso, todo apilado.
+ */
+const CELL = {
+  start: 'motion-safe:lg:col-start-1 motion-safe:lg:row-start-1 motion-safe:lg:items-end motion-safe:lg:text-right',
+  end: 'motion-safe:lg:col-start-3 motion-safe:lg:row-start-1',
+} as const
+
+type Side = keyof typeof CELL
+const sideOf = (i: number): Side => (i % 2 === 0 ? 'start' : 'end')
+const index = (i: number): string => String(i + 1).padStart(2, '0')
+
 interface ServicesSectionProps {
   readonly content: SiteContent['services']
-  /** Alt de la foto en capas (parallax) centrada entre los textos. */
+  /** Alt de la foto en capas (parallax) del centro de la escena. */
   readonly imageAlt: string
 }
 
-const index = (i: number): string => String(i + 1).padStart(2, '0')
-
 /**
- * Foto en parallax centrada (40 % del ancho) con los textos de la sección en
- * los laterales, convergiendo hacia ella (escritorio): antetítulo + titular a
- * la izquierda (alineados a la imagen), entradilla a la derecha. Aparecen y
- * desaparecen al ritmo del scroll (useSideReveal). Después, la lista.
- * Lenguaje editorial minimal: contraste extremo de escalas (palabra clave
- * enorme en mayúsculas vs. afirmación pequeña), índice numerado y filetes.
- * Movimiento sobrio: el filete se dibuja, la palabra sube por línea
- * (RevealText) y en hover la fila se desplaza y el índice toma el acento.
+ * Escena editorial: la foto en parallax queda fija en el centro (40 % del
+ * ancho) mientras, con el scroll, se relevan a sus lados el titular +
+ * entradilla y luego los 7 argumentos, alternando izquierda/derecha
+ * (useStepRelay). Las capas de la foto siguen moviéndose todo el recorrido.
+ * Móvil, tablet o reduced-motion: titular, foto y lista apilados, sin fijar.
  */
 export function ServicesSection({ content, imageAlt }: ServicesSectionProps) {
-  const introRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<HTMLOListElement>(null)
-  const motion = !usePrefersReducedMotion()
-  useSideReveal(introRef, motion)
-  useDrawRules(listRef, motion)
+  const trackRef = useRef<HTMLDivElement>(null)
+  useStepRelay(trackRef)
 
   return (
     <Section id={SECTION_IDS.services} labelledBy={TITLE_ID}>
-      <div className="flex flex-col gap-section">
-        <div ref={introRef} className="grid items-center gap-stack lg:grid-cols-[3fr_4fr_3fr] lg:gap-gutter">
-          <header className="flex flex-col gap-4 lg:items-end lg:text-right">
-            <p data-side="start" className="text-caption font-medium text-ink-muted uppercase">
-              {content.eyebrow}
-            </p>
-            <h2 data-side="start" id={TITLE_ID} className="max-w-md text-headline font-semibold break-words">
+      <div ref={trackRef} data-parallax-track className="motion-safe:lg:h-[700svh]">
+        <div className="grid gap-stack motion-safe:lg:sticky motion-safe:lg:top-header motion-safe:lg:h-[calc(100svh-var(--spacing-header))] motion-safe:lg:grid-cols-[3fr_4fr_3fr] motion-safe:lg:items-center motion-safe:lg:gap-gutter">
+          <header data-step="0" data-side="start" className={cx('flex flex-col gap-4', CELL.start)}>
+            <p className="text-caption font-medium text-ink-muted uppercase">{content.eyebrow}</p>
+            <h2 id={TITLE_ID} className="max-w-md text-headline font-semibold break-words">
               {content.title}
             </h2>
           </header>
-          <div className="mx-auto w-3/5 md:w-2/5 lg:w-full">
+
+          <div className="mx-auto w-3/5 md:w-2/5 motion-safe:lg:col-start-2 motion-safe:lg:row-start-1 motion-safe:lg:w-full motion-safe:lg:max-w-[calc((100svh-var(--spacing-header)-2*var(--spacing-stack))*0.8)]">
             <ParallaxImage alt={imageAlt} sizes="(min-width: 768px) 40vw, 60vw" />
           </div>
-          <p data-side="end" className="max-w-xs text-lead text-ink-muted">
+
+          <p data-step="0" data-side="end" className={cx('max-w-xs text-lead text-ink-muted', CELL.end)}>
             {content.intro}
           </p>
-        </div>
 
-        <ol ref={listRef} className="border-b border-ink">
-          {content.items.map((item, i) => (
-            <li key={item.id} className="group relative grid grid-cols-12 gap-x-gutter gap-y-3 py-6 md:py-8">
-              <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-ink" />
-              <span
-                aria-hidden="true"
-                className="col-span-2 pt-2 text-caption font-medium tabular-nums text-ink-muted transition-colors duration-300 group-hover:text-accent lg:col-span-1"
-              >
-                {index(i)}
-              </span>
-              <RevealText
-                as="h3"
-                className="col-span-10 text-[length:clamp(2rem,0.8rem+5vw,7rem)] leading-[0.85] font-semibold tracking-[-0.05em] uppercase motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out-expo motion-safe:group-hover:translate-x-3 lg:col-span-7"
-              >
-                {item.title}
-              </RevealText>
-              <p className="col-span-10 col-start-3 max-w-sm text-lead lg:col-span-4 lg:col-start-auto lg:self-end">
-                <span className="font-medium">{item.claim}</span>
-                {item.detail && <span className="text-ink-muted"> {item.detail}</span>}
-              </p>
-            </li>
-          ))}
-        </ol>
+          <ol className="flex flex-col motion-safe:lg:contents">
+            {content.items.map((item, i) => (
+              <HighlightStep key={item.id} item={item} i={i} />
+            ))}
+          </ol>
+        </div>
       </div>
     </Section>
+  )
+}
+
+/** Paso i + 1 del relevo: índice, palabra clave a gran escala y afirmación. */
+function HighlightStep({ item, i }: { readonly item: Highlight; readonly i: number }) {
+  const side = sideOf(i)
+  return (
+    <li
+      data-step={i + 1}
+      data-side={side}
+      className={cx('flex flex-col gap-3 border-t border-ink py-6 motion-safe:lg:border-0 motion-safe:lg:py-0', CELL[side])}
+    >
+      <span aria-hidden="true" className="text-caption font-medium tabular-nums text-ink-muted">
+        {index(i)}
+      </span>
+      <h3 className="text-[length:clamp(2rem,3.4vw,6rem)] leading-[0.85] font-semibold tracking-[-0.05em] uppercase">
+        {item.title}
+      </h3>
+      <p className="max-w-xs text-lead">
+        <span className="font-medium">{item.claim}</span>
+        {item.detail && <span className="text-ink-muted"> {item.detail}</span>}
+      </p>
+    </li>
   )
 }

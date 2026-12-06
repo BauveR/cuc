@@ -46,6 +46,17 @@ describe('<ParallaxImage />', () => {
     })
   })
 
+  it('dentro de una escena fija usa su contenedor [data-parallax-track] como recorrido', () => {
+    const { container } = renderWithProviders(
+      <div data-parallax-track>
+        <ParallaxImage alt={media.mirror} />
+      </div>,
+    )
+    const [, , to] = vi.mocked(gsap.fromTo).mock.calls[0] ?? []
+    const { scrollTrigger } = to as { scrollTrigger: { trigger: Element } }
+    expect(scrollTrigger.trigger).toBe(container.querySelector('[data-parallax-track]'))
+  })
+
   it('con reduced-motion no anima: la foto queda alineada', () => {
     setMatchMedia((q) => q.includes('prefers-reduced-motion'))
     renderWithProviders(<ParallaxImage alt={media.mirror} />)
