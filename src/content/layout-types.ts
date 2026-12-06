@@ -37,7 +37,10 @@ export interface FooterContent {
   readonly rights: Text
 }
 
-export type ImageId = 'workspace' | 'office' | 'barcelona' | 'network' | 'team'
+export type ImageId = 'office' | 'barcelona' | 'network' | 'team'
+
+/** Imágenes con alt: las del catálogo + la compuesta por capas (parallax). */
+export type MediaId = ImageId | 'mirror'
 
 /** Texto alternativo de cada imagen (descriptivo, en el idioma del sitio). */
-export type MediaContent = Readonly<Record<ImageId, Text>>
+export type MediaContent = Readonly<Record<MediaId, Text>>

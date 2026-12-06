@@ -18,7 +18,7 @@ export function Home({ content }: HomeProps) {
   return (
     <>
       <IntroSection content={content.hero} />
-      <ServicesSection content={content.services} image={{ id: 'workspace', alt: media.workspace }} />
+      <ServicesSection content={content.services} imageAlt={media.mirror} />
       <MediaRow
         wide={{ id: 'office', alt: media.office }}
         narrow={{ id: 'network', alt: media.network }}

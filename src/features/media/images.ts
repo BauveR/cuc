@@ -14,7 +14,6 @@ interface ImageMeta {
  * Fuente: Pexels (licencia Pexels). Créditos en docs/CREDITS.md.
  */
 export const IMAGES: Readonly<Record<ImageId, ImageMeta>> = {
-  workspace: { width: 1920, height: 1080 },
   office: { width: 1920, height: 1280 },
   barcelona: { width: 1920, height: 1280 },
   network: { width: 1920, height: 1277 },

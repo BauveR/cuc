@@ -8,7 +8,6 @@ igualmente por buena práctica y trazabilidad.
 
 | Archivo (`public/images/`) | Descripción | Autor | Origen |
 | -------------------------- | ----------- | ----- | ------ |
-| `workspace-*` | Portátil en mesa blanca | Artem Podrez | https://www.pexels.com/photo/4884116/ |
 | `office-*` | Oficina con ventanal | EVG Kowalievska | https://www.pexels.com/photo/1128207/ |
 | `barcelona-*` | Fachada modernista, Barcelona | Svitlana Shakalova | https://www.pexels.com/photo/34942067/ |
 | `network-*` | Cableado de servidor | Brett Sayles | https://www.pexels.com/photo/2881233/ |
@@ -20,6 +19,11 @@ igualmente por buena práctica y trazabilidad.
 - Convertidas a **AVIF** (`avifenc -q 55`) y **WebP** (`cwebp -q 75`) en 640 / 1280 / 1920 px.
 - **Metadatos eliminados** (EXIF/XMP: cámara, GPS…) en la conversión.
 - Los JPEG originales no se versionan.
+
+## Fotografía propia
+
+- `public/images/parallax-*`: foto del responsable del proyecto (espejo de
+  tráfico, Tokio), separada en capas y sin metadatos (ver `docs/15-parallax.md`).
 
 ## Vídeo
 
