@@ -57,8 +57,12 @@ Para que la escena se siga viendo al avanzar (sin esperar al paso 2):
 | Sección `paper` | `bg-paper` | transparente |
 | Sección `surface` (Integraciones, Sectores) y footer | `bg-surface` | `bg-surface/50` |
 | Sección `inverse` (CTA) | opaca | opaca: las líneas de tinta no se verían (pausa visual) |
-| `MediaRow` | `bg-paper` | transparente |
 | Cabecera | `bg-paper` | `bg-paper/80` + `backdrop-blur-sm` |
 
 Contraste: `tokens.test.ts` comprueba la cabecera con una línea de tinta
 detrás y la superficie translúcida sobre papel.
+
+### Fuera la fila de imágenes sobre Integraciones
+
+Se elimina `MediaRow` (oficina + cableado) entre Servicios e Integraciones:
+componente, sus 12 imágenes, alt, entradas del catálogo y créditos.

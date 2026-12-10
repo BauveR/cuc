@@ -19,9 +19,9 @@ describe('<ResponsiveImage />', () => {
   })
 
   it('reserva el espacio con width/height (sin CLS)', () => {
-    renderWithProviders(<ResponsiveImage id="office" alt={media.office} sizes="50vw" />)
-    expect(screen.getByRole('img')).toHaveAttribute('width', String(IMAGES.office.width))
-    expect(screen.getByRole('img')).toHaveAttribute('height', String(IMAGES.office.height))
+    renderWithProviders(<ResponsiveImage id="team" alt={media.team} sizes="50vw" />)
+    expect(screen.getByRole('img')).toHaveAttribute('width', String(IMAGES.team.width))
+    expect(screen.getByRole('img')).toHaveAttribute('height', String(IMAGES.team.height))
   })
 
   it('no tiene violaciones de accesibilidad', async () => {
