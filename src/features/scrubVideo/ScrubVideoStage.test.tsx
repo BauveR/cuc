@@ -40,7 +40,7 @@ describe('<ScrubVideoStage />', () => {
   it('decorativo, con fotograma estático y pista larga para el scrub', async () => {
     const { container } = renderWithProviders(<ScrubVideoStage />)
     expect(stage()).toHaveAttribute('aria-hidden', 'true')
-    expect(stage()).toHaveClass('h-[250svh]')
+    expect(stage()).toHaveClass('h-[350svh]')
     expect(stage().querySelector('img')).toHaveAttribute('alt', '')
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -63,7 +63,7 @@ describe('<ScrubVideoStage />', () => {
     expect(video()).toHaveAttribute('data-loaded', 'true')
     const last = scrub.calls.at(-1) ?? []
     expect(last[2]).toBe(true)
-    expect(last[3]).toEqual({ start: 'top bottom', end: 'bottom bottom', fps: 60 })
+    expect(last[3]).toEqual({ start: 'top bottom', end: 'bottom bottom', fps: 30 })
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled() // despertar iOS
   })
 

@@ -11,15 +11,15 @@ const rendition = (name: string, width: number, height: number, maxMb: number): 
 })
 
 /**
- * Vídeo de Integraciones (2,27 s), a pantalla completa y avanzando con el scroll.
- * Generado con scripts/encode-integrations-video.sh desde media-src/integraciones-v2.mov.
- * H.264 60 fps (fluido en ~3,5 pantallas de scroll), todos los fotogramas
- * clave: seek inmediato en cualquier punto.
+ * Vídeo de Integraciones (4,78 s), a pantalla completa y avanzando con el scroll.
+ * Generado con scripts/encode-integrations-video.sh desde media-src/integraciones-v3.m4v.
+ * H.264 30 fps (143 fotogramas en ~4,5 pantallas: uno cada ~31 px), todos
+ * los fotogramas clave: seek inmediato en cualquier punto.
  */
 export const INTEGRATIONS_VIDEO = {
-  landscapeHd: rendition('landscape-hd', 1920, 1080, 4),
-  landscape: rendition('landscape', 1280, 720, 2.5),
-  portrait: rendition('portrait', 606, 1080, 1.5),
+  landscapeHd: rendition('landscape-hd', 1920, 1080, 5.5),
+  landscape: rendition('landscape', 1280, 720, 3),
+  portrait: rendition('portrait', 606, 1080, 2),
   /** Pantalla completa: vertical cuando la ventana es más alta que ancha. */
   portraitQuery: '(orientation: portrait)',
   /** Igual que en el hero: 1280 px se vería estirado en pantallas grandes/Retina. */

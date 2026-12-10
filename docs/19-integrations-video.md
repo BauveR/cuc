@@ -6,7 +6,7 @@
 
 La sección de Integraciones abre con un **vídeo a pantalla completa** que
 avanza con el scroll: la escena queda **fija** (sticky, 100svh) durante una
-pista de **250svh** y el vídeo recorre sus 2,27 s. Después, las herramientas.
+pista de **350svh** y el vídeo recorre sus 4,78 s. Después, las herramientas.
 
 ## Original (`media-src/integraciones.mov`)
 
@@ -105,3 +105,29 @@ Con el encadenado, los 2,27 s se reparten en ~3,5 pantallas de scroll. A 30 fps
 
 `useVideoScrub` acepta `fps`: el umbral de seek es medio fotograma (1/120 s a
 60 fps); antes era fijo (1/60 s) y a 60 fps se habría saltado fotogramas.
+
+## v3 · Vídeo más largo (`media-src/integraciones-v3.m4v`)
+
+Llegó como `public/images/Integraciones cuc.m4v` (movido a `media-src/`).
+Contiene el busto (v2) y una transición a una escena nocturna synthwave
+(sol, monitor, esfera, paneles holográficos).
+
+| Dato | Valor | Decisión |
+| ---- | ----- | -------- |
+| Resolución | 1920×1080 (igual que v2, **no más**) | — |
+| Duración | 4,78 s, 287 fotogramas a 60 fps | Completo |
+| Bitrate | 14,7 Mbps (v2: 32 Mbps): más comprimido | Se recomprime igual |
+| Extras | Portada mjpeg, autor y título | Solo se toma el vídeo, sin metadatos |
+
+60 fps duplicaría el peso (HD 7,8 MB). Se vuelve a **30 fps** (143
+fotogramas) y la pista crece de 250svh a **350svh**: con la pantalla de
+entrada, ~4,5 pantallas → un fotograma cada ~31 px (fluidez como v2 a 60 fps).
+
+| Versión | Peso |
+| ------- | ---- |
+| `landscape-hd` | 4,8 MB |
+| `landscape` | 2,5 MB |
+| `portrait` | 1,8 MB |
+
+Vertical: el recorte central conserva sol, busto y monitor; paneles y esfera
+de los lados quedan fuera.

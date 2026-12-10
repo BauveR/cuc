@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
 # Genera los encuadres del vídeo de Integraciones a partir del original (no versionado).
-#   Uso: scripts/encode-integrations-video.sh [media-src/integraciones-v2.mov] [foco_x 0..1 = 0.5]
+#   Uso: scripts/encode-integrations-video.sh [media-src/integraciones-v3.m4v] [foco_x 0..1 = 0.5]
 # Requiere ffmpeg, avifenc y cwebp. Salida: public/video/integrations-{landscape-hd,landscape,portrait}.{mp4,avif,webp}
 #
 # Decisiones (ver docs/19-integrations-video.md):
-# - Original (v2): H.264 1920×1080, 60 fps, 2,27 s (136 fotogramas), 9,1 MB;
-#   lleva autor y título en metadatos → se eliminan.
-# - 60 fps (los 136 fotogramas del original): el vídeo se reparte en ~3,5
-#   pantallas de scroll; a 30 fps salía un fotograma cada ~57 px y se notaban
-#   saltos. A 60, uno cada ~29 px → avance fluido.
+# - Original (v3): H.264 1920×1080, 60 fps, 4,78 s (287 fotogramas), 9 MB;
+#   lleva portada (mjpeg), autor y título → solo se toma el vídeo, sin metadatos.
+# - 30 fps (143 fotogramas): a 60 fps la versión HD pesaría 7,8 MB. Para no
+#   perder fluidez la pista crece a 350svh (+1 pantalla de entrada): un
+#   fotograma cada ~31 px de scroll.
 # - TODOS los fotogramas clave (-g 1): el scrub salta a cualquier punto sin
-#   decodificar desde el keyframe anterior. Peso: 1920 ~3,4 MB, 1280 ~1,9 MB,
-#   vertical ~1,1 MB. En el hero (6,7 s) no era viable.
+#   decodificar desde el keyframe anterior.
 # - Vertical 9:16 recortado al centro para pantallas en vertical (a pantalla completa).
 # - Sin audio y SIN METADATOS (-map_metadata -1, bitexact); faststart.
 set -euo pipefail
 
-SRC="${1:-media-src/integraciones-v2.mov}"
+SRC="${1:-media-src/integraciones-v3.m4v}"
 FOCUS_X="${2:-0.5}"
 OUT="public/video"
 mkdir -p "$OUT"
@@ -26,7 +25,7 @@ trap 'rm -rf "$TMP"' EXIT
 encode() { # $1 nombre, $2 filtro de vídeo, $3 CRF
   ffmpeg -hide_banner -loglevel error -y -i "$SRC" \
     -map 0:v:0 -an -sn -dn -map_metadata -1 -map_chapters -1 \
-    -vf "fps=60,$2,format=yuv420p" \
+    -vf "fps=30,$2,format=yuv420p" \
     -c:v libx264 -profile:v high -preset slow -crf "$3" \
     -g 1 -keyint_min 1 -sc_threshold 0 \
     -movflags +faststart -fflags +bitexact -flags:v +bitexact \

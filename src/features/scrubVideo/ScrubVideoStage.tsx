@@ -25,11 +25,11 @@ const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void
  * Así el vídeo se mueve mientras sube (sin una pantalla congelado en el
  * primer fotograma) y sigue mientras está fija.
  */
-const RANGE = { start: 'top bottom', end: 'bottom bottom', fps: 60 } as const
+const RANGE = { start: 'top bottom', end: 'bottom bottom', fps: 30 } as const
 
 /**
  * Vídeo a pantalla completa que avanza con el scroll: la escena queda fija
- * (sticky, 100svh) durante una pista de 250svh y el vídeo recorre sus 2,5 s.
+ * (sticky, 100svh) durante una pista de 350svh y el vídeo recorre sus 4,78 s.
  * - Primer paint: fotograma estático (AVIF/WebP) del encuadre que toca.
  * - El <video> se monta tras el load y al acercarse al viewport (no gasta
  *   datos si nunca se llega); nunca con reduced-motion o ahorro de datos:
@@ -58,8 +58,8 @@ export function ScrubVideoStage() {
       ref={trackRef}
       aria-hidden="true"
       data-testid="scrub-video"
-      // Pista: 250svh mientras el vídeo avanza (la escena queda fija); sin animación, una pantalla.
-      className={cx('relative bg-surface', animated ? 'h-[250svh]' : 'h-svh')}
+      // Pista: 350svh mientras el vídeo avanza (la escena queda fija); sin animación, una pantalla.
+      className={cx('relative bg-surface', animated ? 'h-[350svh]' : 'h-svh')}
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <picture>
