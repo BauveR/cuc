@@ -25,7 +25,7 @@ const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void
  * Así el vídeo se mueve mientras sube (sin una pantalla congelado en el
  * primer fotograma) y sigue mientras está fija.
  */
-const RANGE = { start: 'top bottom', end: 'bottom bottom' } as const
+const RANGE = { start: 'top bottom', end: 'bottom bottom', fps: 60 } as const
 
 /**
  * Vídeo a pantalla completa que avanza con el scroll: la escena queda fija

@@ -90,3 +90,18 @@ fotograma. Ahora:
 - Servicios sin margen inferior cuando tiene escena (`motion-safe:lg:pb-0`):
   el vídeo entra justo al soltarse el último paso.
 - Precarga a **3 pantallas** (`PRELOAD_MARGIN`): listo antes de asomar.
+
+## Más fluido: 60 fps
+
+Con el encadenado, los 2,27 s se reparten en ~3,5 pantallas de scroll. A 30 fps
+(68 fotogramas) salía uno cada ~57 px y se notaban saltos. Ahora se usan los
+**136 fotogramas del original (60 fps)**: uno cada ~29 px.
+
+| Versión | 30 fps | 60 fps (CRF 28) |
+| ------- | ------ | --------------- |
+| `landscape-hd` | 2,5 MB | 3,4 MB |
+| `landscape` | 1,2 MB | 1,9 MB |
+| `portrait` | 0,8 MB | 1,1 MB |
+
+`useVideoScrub` acepta `fps`: el umbral de seek es medio fotograma (1/120 s a
+60 fps); antes era fijo (1/60 s) y a 60 fps se habría saltado fotogramas.
