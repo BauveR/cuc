@@ -4,9 +4,18 @@ import { ScrollTrigger, gsap } from '@/lib/gsap'
 /** Por debajo de ~medio frame (30 fps) no merece la pena otro seek. */
 const MIN_STEP_S = 1 / 60
 
+/** Tramo de scroll en el que avanza el vídeo (sintaxis de ScrollTrigger). */
+export interface ScrubRange {
+  readonly start: string
+  readonly end: string
+}
+
+/** Por defecto: el hero saliendo de pantalla. */
+const HERO_RANGE: ScrubRange = { start: 'top top', end: 'bottom top' }
+
 /**
- * Sincroniza currentTime del vídeo con el scroll mientras `trigger` cruza
- * el viewport (de "top top" a "bottom top": el hero saliendo de pantalla).
+ * Sincroniza currentTime del vídeo con el scroll mientras `trigger` (id de
+ * elemento o ref) recorre `range`.
  * - ScrollTrigger solo guarda el progreso objetivo (Lenis ya suaviza).
  * - El seek se aplica en el gsap.ticker (el mismo reloj que Lenis), uno por
  *   frame y nunca mientras el anterior sigue en curso (video.seeking):
@@ -14,19 +23,20 @@ const MIN_STEP_S = 1 / 60
  */
 export const useVideoScrub = (
   videoRef: RefObject<HTMLVideoElement | null>,
-  triggerId: string,
+  triggerRef: string | RefObject<HTMLElement | null>,
   enabled: boolean,
+  { start, end }: ScrubRange = HERO_RANGE,
 ): void => {
   useEffect(() => {
     const video = videoRef.current
-    const trigger = document.getElementById(triggerId)
+    const trigger = typeof triggerRef === 'string' ? document.getElementById(triggerRef) : triggerRef.current
     if (!enabled || !video || !trigger) return
 
     let target = 0
     const st = ScrollTrigger.create({
       trigger,
-      start: 'top top',
-      end: 'bottom top',
+      start,
+      end,
       onUpdate: ({ progress }) => {
         target = progress
       },
@@ -45,5 +55,5 @@ export const useVideoScrub = (
       gsap.ticker.remove(tick)
       st.kill()
     }
-  }, [videoRef, triggerId, enabled])
+  }, [videoRef, triggerRef, enabled, start, end])
 }

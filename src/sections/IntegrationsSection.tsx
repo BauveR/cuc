@@ -1,6 +1,7 @@
 import { Heading } from '@/components/ui/Heading'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type SiteContent } from '@/content/site'
+import { ScrubVideoStage } from '@/features/scrubVideo/ScrubVideoStage'
 
 const TITLE_ID = 'integrations-title'
 
@@ -8,10 +9,13 @@ interface IntegrationsSectionProps {
   readonly content: SiteContent['integrations']
 }
 
-/** Herramientas agrupadas por categoría, como etiquetas. */
+/**
+ * Abre con el vídeo a pantalla completa que avanza con el scroll
+ * (ScrubVideoStage); después, herramientas agrupadas por categoría.
+ */
 export function IntegrationsSection({ content }: IntegrationsSectionProps) {
   return (
-    <Section id={SECTION_IDS.integrations} labelledBy={TITLE_ID} tone="surface">
+    <Section id={SECTION_IDS.integrations} labelledBy={TITLE_ID} tone="surface" lead={<ScrubVideoStage />}>
       <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
       <div className="grid gap-10 md:grid-cols-2">
         {content.items.map((group) => (

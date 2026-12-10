@@ -1,0 +1,61 @@
+# 19 · Vídeo de Integraciones a pantalla completa (scrub)
+
+> Rama `feat/scene-experience`.
+
+## Qué hace
+
+La sección de Integraciones abre con un **vídeo a pantalla completa** que
+avanza con el scroll: la escena queda **fija** (sticky, 100svh) durante una
+pista de **250svh** y el vídeo recorre sus 2,5 s. Después, las herramientas.
+
+## Original (`media-src/integraciones.mov`)
+
+> Se entregó en `public/images/`: todo lo de `public/` se publica, así que se
+> movió a `media-src/` (ignorado por git).
+
+| Dato | Valor | Decisión |
+| ---- | ----- | -------- |
+| Formato | H.264 1920×1080, 60 fps | 30 fps: 75 fotogramas bastan para el scrub y pesan la mitad |
+| Duración | 2,5 s (150 fotogramas) | Completa |
+| Peso | 8,8 MB | 0,9–2,3 MB por versión |
+| Metadatos | Fecha de creación (sin GPS) | Eliminados |
+| Contenido | Oscuro (monitor retro, rejilla neón) | Contenedor `bg-inverse`: sin destellos claros al cargar |
+
+## Codificación (`scripts/encode-integrations-video.sh`)
+
+**Todos los fotogramas clave** (`-g 1`): el scrub salta a cualquier punto sin
+decodificar desde un keyframe anterior → avance fluido en ambos sentidos.
+En el hero (6,7 s) no era viable por peso; con 2,5 s sí:
+
+| Prueba (30 fps) | Peso |
+| --------------- | ---- |
+| 1920, todo keyframes, CRF 26 | 2,3 MB ← HD |
+| 1280, todo keyframes, CRF 28 | 1,0 MB ← estándar |
+| 1920, keyframe cada 6, CRF 23 | 1,5 MB (seek más lento) |
+| 1920 a 60 fps, todo keyframes | 3,2 MB (descartado) |
+
+Calidad revisada a 100 % en los degradados oscuros: sin bandas visibles.
+
+| Versión | Tamaño | Cuándo |
+| ------- | ------ | ------ |
+| `landscape-hd` | 1920×1080 | ventana ≥ 1280 px o ≥ 1024 px Retina |
+| `landscape` | 1280×720 | resto en horizontal |
+| `portrait` | 606×1080 (9:16, centro) | ventana en vertical |
+
+Cada versión trae su fotograma inicial en AVIF/WebP. Presupuestos de peso
+comprobados por test.
+
+## Componente (`features/scrubVideo/ScrubVideoStage.tsx`)
+
+- Fotograma estático desde el primer paint (lazy).
+- El `<video>` se monta **tras el load y al estar a una pantalla del
+  viewport** (`useNearViewport`): si nunca se llega, no se descarga.
+- `useVideoScrub` (el del hero, generalizado): acepta una ref como disparador
+  y un tramo propio (`top top` → `bottom bottom`: mientras la escena está fija).
+- iOS: play + pause al cargar metadatos (sin eso Safari no sirve fotogramas).
+- Reduced-motion o ahorro de datos: solo fotograma y la pista mide una
+  pantalla (sin scroll extra).
+- Decorativo: `aria-hidden`, sin controles ni audio.
+
+`Section` gana `lead`: pieza a sangre al inicio, que anula los márgenes de la
+sección.

@@ -65,4 +65,21 @@ describe('useVideoScrub', () => {
     unmount()
     expect(gsap.ticker.remove).toHaveBeenCalledWith(tick)
   })
+
+  it('acepta una ref como disparador y un tramo propio (escena fija)', () => {
+    function RefHarness() {
+      const video = useRef<HTMLVideoElement>(null)
+      const track = useRef<HTMLDivElement>(null)
+      useVideoScrub(video, track, true, { start: 'top top', end: 'bottom bottom' })
+      return (
+        <div ref={track}>
+          <video ref={video} muted />
+        </div>
+      )
+    }
+    const { container } = render(<RefHarness />)
+    const cfg = config()
+    expect(cfg.trigger).toBe(container.firstElementChild)
+    expect([cfg.start, cfg.end]).toEqual(['top top', 'bottom bottom'])
+  })
 })
