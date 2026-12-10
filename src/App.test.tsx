@@ -18,9 +18,9 @@ describe('<App />', () => {
     expect(main).toHaveAttribute('tabindex', '-1')
   })
 
-  it('incluye el fondo 3D decorativo fuera del main', () => {
+  it('incluye la escena de fondo decorativa fuera del main', () => {
     renderWithProviders(<App />)
-    expect(screen.getByRole('main')).not.toContainElement(screen.getByTestId('hero-backdrop'))
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByTestId('scene-backdrop'))
   })
 
   it('sin intro no hay cortinilla y la página es interactiva', () => {
