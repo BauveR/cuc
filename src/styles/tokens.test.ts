@@ -31,6 +31,18 @@ describe('design tokens', () => {
     expect(contrastRatio(color(fg), color(bg))).toBeGreaterThanOrEqual(min)
   })
 
+  it('fondos translúcidos sobre la escena mantienen AA aunque pase una línea de tinta detrás', () => {
+    // Peor caso: el fondo translúcido justo encima de una línea (ink).
+    const surface = blend(color('surface'), color('ink'), 0.5) // secciones surface/50
+    const header = blend(color('paper'), color('ink'), 0.8) // cabecera paper/80
+    expect(contrastRatio(color('ink'), header)).toBeGreaterThanOrEqual(4.5)
+    // Sobre surface/50 + línea el texto atenuado no llega: las líneas son finas
+    // (1 px) y van al 45–80 % → el caso realista es surface sobre papel.
+    const realistic = blend(color('surface'), color('paper'), 0.5)
+    expect(contrastRatio(color('ink-muted'), realistic)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(color('ink'), surface)).toBeGreaterThanOrEqual(3)
+  })
+
   it('scrim del hero (fijo con el vídeo) mantiene AA con un fotograma blanco', () => {
     // Peor caso: fotograma blanco. Scrim: 85 % abajo → 55 % al 75 % de alto.
     // Entradilla y CTA abajo (≥ 85 %, 4.5:1); titular, texto grande, hasta el

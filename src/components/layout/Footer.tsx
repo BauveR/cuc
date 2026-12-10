@@ -15,7 +15,7 @@ export function Footer({ content, year = new Date().getFullYear() }: FooterProps
   const { brand, footer } = content
 
   return (
-    <footer aria-label={footer.label} className="bg-surface px-gutter py-stack text-caption font-semibold">
+    <footer aria-label={footer.label} className="bg-surface/50 px-gutter py-stack text-caption font-semibold">
       <div className="grid grid-cols-12 gap-gutter">
         <p className="col-span-12 text-lead md:col-span-6">{brand.name}</p>
         <div className="col-span-12 grid grid-cols-2 gap-gutter md:col-span-6 lg:grid-cols-4">

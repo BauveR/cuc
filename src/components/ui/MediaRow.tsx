@@ -11,7 +11,7 @@ interface MediaRowProps {
 /** Fila de imágenes 8 + 4 columnas sobre la rejilla (apiladas en móvil). */
 export function MediaRow({ wide, narrow }: MediaRowProps) {
   return (
-    <div className="grid grid-cols-12 items-start gap-gutter bg-paper px-gutter">
+    <div className="grid grid-cols-12 items-start gap-gutter px-gutter">
       <div className="col-span-12 md:col-span-8">
         <ResponsiveImage id={wide.id} alt={wide.alt} sizes="(min-width: 768px) 66vw, 100vw" />
       </div>

@@ -34,7 +34,7 @@ export function Header({ content, introPending = false }: HeaderProps) {
   const close = useCallback(() => setOpen(false), [])
 
   return (
-    <header className="sticky top-0 z-40 h-header bg-paper px-gutter">
+    <header className="sticky top-0 z-40 h-header bg-paper/80 px-gutter backdrop-blur-sm">
       {/* Menú abierto: barra inerte (sin foco) y oculta a lectores → un solo "Cerrar". */}
       <div className="grid h-full grid-cols-12 items-center gap-gutter" inert={open} aria-hidden={open}>
         {/* Logotipo 17:1: en móvil necesita 9 columnas; desde xl, 1–6 como la referencia. */}

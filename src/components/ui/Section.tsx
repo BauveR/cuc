@@ -4,10 +4,15 @@ import { cx } from '@/lib/cx'
 
 export type SectionTone = 'transparent' | 'paper' | 'surface' | 'inverse'
 
+/**
+ * Sobre la escena de líneas (fondo fijo): papel = transparente y superficie =
+ * translúcida, para que la escena siga viéndose al avanzar. Inverso, opaco:
+ * las líneas son de tinta y no se verían sobre él (pausa visual).
+ */
 const TONES: Readonly<Record<SectionTone, string>> = {
   transparent: '',
-  paper: 'bg-paper text-ink',
-  surface: 'bg-surface text-ink',
+  paper: 'text-ink',
+  surface: 'bg-surface/50 text-ink',
   inverse: 'bg-inverse text-on-inverse',
 }
 
