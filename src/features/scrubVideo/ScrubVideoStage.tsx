@@ -51,7 +51,7 @@ export function ScrubVideoStage() {
       aria-hidden="true"
       data-testid="scrub-video"
       // Pista: 250svh mientras el vídeo avanza (la escena queda fija); sin animación, una pantalla.
-      className={cx('relative bg-inverse', animated ? 'h-[250svh]' : 'h-svh')}
+      className={cx('relative bg-surface', animated ? 'h-[250svh]' : 'h-svh')}
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         <picture>

@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Genera los encuadres del vídeo de Integraciones a partir del original (no versionado).
-#   Uso: scripts/encode-integrations-video.sh [media-src/integraciones.mov] [foco_x 0..1 = 0.5]
+#   Uso: scripts/encode-integrations-video.sh [media-src/integraciones-v2.mov] [foco_x 0..1 = 0.5]
 # Requiere ffmpeg, avifenc y cwebp. Salida: public/video/integrations-{landscape-hd,landscape,portrait}.{mp4,avif,webp}
 #
 # Decisiones (ver docs/19-integrations-video.md):
-# - Original: H.264 1920×1080, 60 fps, 2,5 s (150 fotogramas), 8,8 MB.
+# - Original (v2): H.264 1920×1080, 60 fps, 2,27 s (136 fotogramas), 9,1 MB;
+#   lleva autor y título en metadatos → se eliminan.
 # - 30 fps y TODOS los fotogramas clave (-g 1): el scrub salta a cualquier punto
-#   sin decodificar desde el keyframe anterior. Con 2,5 s el peso sigue siendo
-#   bajo (1920: ~2,3 MB; 1280: ~1 MB). En el hero (6,7 s) no era viable.
+#   sin decodificar desde el keyframe anterior. Con ~2,3 s el peso sigue siendo
+#   bajo (1920: ~2,5 MB; 1280: ~1,2 MB). En el hero (6,7 s) no era viable.
 # - Vertical 9:16 recortado al centro para pantallas en vertical (a pantalla completa).
 # - Sin audio y SIN METADATOS (-map_metadata -1, bitexact); faststart.
 set -euo pipefail
 
-SRC="${1:-media-src/integraciones.mov}"
+SRC="${1:-media-src/integraciones-v2.mov}"
 FOCUS_X="${2:-0.5}"
 OUT="public/video"
 mkdir -p "$OUT"

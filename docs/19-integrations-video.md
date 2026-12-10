@@ -6,7 +6,7 @@
 
 La sección de Integraciones abre con un **vídeo a pantalla completa** que
 avanza con el scroll: la escena queda **fija** (sticky, 100svh) durante una
-pista de **250svh** y el vídeo recorre sus 2,5 s. Después, las herramientas.
+pista de **250svh** y el vídeo recorre sus 2,27 s. Después, las herramientas.
 
 ## Original (`media-src/integraciones.mov`)
 
@@ -59,3 +59,22 @@ comprobados por test.
 
 `Section` gana `lead`: pieza a sangre al inicio, que anula los márgenes de la
 sección.
+
+## v2 · Cambio de vídeo (`media-src/integraciones-v2.mov`)
+
+Sustituye al primero (monitor retro oscuro, que se conserva en
+`media-src/integraciones.mov`, ignorado). También llegó en `public/images/`
+(`davidcuc .mov`) y se movió a `media-src/`.
+
+| Dato | Valor | Decisión |
+| ---- | ----- | -------- |
+| Formato | H.264 1920×1080, 60 fps, 2,27 s (136 fotogramas), 9,1 MB | Misma receta: 30 fps, todo keyframes |
+| Metadatos | Fecha, **autor y título del proyecto** | Eliminados (comprobado con ffprobe) |
+| Contenido | Busto con gafas VR, palmeras, tonos pastel rosa/turquesa | Contenedor `bg-surface` (claro) en vez de `bg-inverse` |
+| Encuadre vertical | Busto centrado | Recorte 9:16 al centro (revisado en inicio, mitad y final) |
+
+| Versión | Peso |
+| ------- | ---- |
+| `landscape-hd` | 2,5 MB |
+| `landscape` | 1,2 MB |
+| `portrait` | 0,8 MB |

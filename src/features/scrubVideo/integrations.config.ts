@@ -11,8 +11,8 @@ const rendition = (name: string, width: number, height: number, maxMb: number): 
 })
 
 /**
- * Vídeo de Integraciones (2,5 s), a pantalla completa y avanzando con el scroll.
- * Generado con scripts/encode-integrations-video.sh desde media-src/integraciones.mov.
+ * Vídeo de Integraciones (2,27 s), a pantalla completa y avanzando con el scroll.
+ * Generado con scripts/encode-integrations-video.sh desde media-src/integraciones-v2.mov.
  * H.264 30 fps, todos los fotogramas clave: seek inmediato en cualquier punto.
  */
 export const INTEGRATIONS_VIDEO = {
