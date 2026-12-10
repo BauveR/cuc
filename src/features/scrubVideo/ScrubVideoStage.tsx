@@ -1,4 +1,4 @@
-import { useRef, useState, type SyntheticEvent } from 'react'
+import { useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
 import type { VideoRendition } from '@/features/heroVideo/video.config'
 import { useVideoScrub } from '@/features/heroVideo/useVideoScrub'
 import { prefersSaveData } from '@/hooks/prefersSaveData'
@@ -28,16 +28,15 @@ const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void
 const RANGE = { start: 'top bottom', end: 'bottom bottom', fps: 30 } as const
 
 /**
- * Vídeo a pantalla completa que avanza con el scroll: la escena queda fija
- * (sticky, 100svh) durante una pista de 350svh y el vídeo recorre sus 4,78 s.
- * - Primer paint: fotograma estático (AVIF/WebP) del encuadre que toca.
- * - El <video> se monta tras el load y al acercarse al viewport (no gasta
- *   datos si nunca se llega); nunca con reduced-motion o ahorro de datos:
- *   entonces queda el fotograma y la pista mide una pantalla (sin scroll extra).
- * - Encuadre vertical (9:16) u horizontal según la ventana; HD si es grande/Retina.
- * Decorativo: aria-hidden, sin controles ni audio.
+ * Vídeo a pantalla completa que avanza con el scroll: escena fija (sticky,
+ * 100svh) en una pista de 350svh. Fotograma estático (AVIF/WebP) desde el
+ * primer paint; el <video> se monta tras el load y al acercarse (nunca con
+ * reduced-motion ni ahorro de datos). Encuadre vertical/horizontal/HD según
+ * la ventana. El medio es decorativo (aria-hidden); `children` va encima
+ * (contenido real) y puede animarse con la pista [data-scrub-track].
+ * Reduced-motion: sin pista larga ni fijado; el contenido fluye (min 100svh).
  */
-export function ScrubVideoStage() {
+export function ScrubVideoStage({ children }: { readonly children?: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
@@ -48,49 +47,51 @@ export function ScrubVideoStage() {
   const near = useNearViewport(trackRef, PRELOAD_MARGIN)
   const afterLoad = useAfterLoad()
   const media: VideoRendition = portrait ? CONFIG.portrait : hd ? CONFIG.landscapeHd : CONFIG.landscape
-  const animated = !reducedMotion && !prefersSaveData()
-  const withVideo = animated && afterLoad && near
+  const animated = !reducedMotion
+  const withVideo = animated && !prefersSaveData() && afterLoad && near
   const loaded = loadedSrc === media.src
   useVideoScrub(videoRef, trackRef, withVideo && loaded, RANGE)
 
   return (
     <div
       ref={trackRef}
-      aria-hidden="true"
+      data-scrub-track
       data-testid="scrub-video"
-      // Pista: 350svh mientras el vídeo avanza (la escena queda fija); sin animación, una pantalla.
-      className={cx('relative bg-surface', animated ? 'h-[350svh]' : 'h-svh')}
+      className={cx('relative bg-surface', animated && 'h-[350svh]')}
     >
-      <div className="sticky top-0 h-svh overflow-hidden">
-        <picture>
-          <source type="image/avif" srcSet={media.poster.avif} />
-          <img
-            src={media.poster.webp}
-            alt=""
-            width={media.width}
-            height={media.height}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover"
-          />
-        </picture>
-        {withVideo && (
-          <video
-            key={media.src}
-            ref={videoRef}
-            src={media.src}
-            muted
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            disableRemotePlayback
-            tabIndex={-1}
-            onLoadedMetadata={prime}
-            onLoadedData={() => setLoadedSrc(media.src)}
-            data-loaded={loaded}
-            className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 data-[loaded=true]:opacity-100"
-          />
-        )}
+      <div className={animated ? 'sticky top-0 h-svh overflow-hidden' : 'relative min-h-svh'}>
+        <div aria-hidden="true" data-testid="scrub-media" className="absolute inset-0">
+          <picture>
+            <source type="image/avif" srcSet={media.poster.avif} />
+            <img
+              src={media.poster.webp}
+              alt=""
+              width={media.width}
+              height={media.height}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover"
+            />
+          </picture>
+          {withVideo && (
+            <video
+              key={media.src}
+              ref={videoRef}
+              src={media.src}
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              disableRemotePlayback
+              tabIndex={-1}
+              onLoadedMetadata={prime}
+              onLoadedData={() => setLoadedSrc(media.src)}
+              data-loaded={loaded}
+              className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 data-[loaded=true]:opacity-100"
+            />
+          )}
+        </div>
+        {children}
       </div>
     </div>
   )

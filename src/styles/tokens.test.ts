@@ -43,6 +43,11 @@ describe('design tokens', () => {
     expect(contrastRatio(color('ink'), surface)).toBeGreaterThanOrEqual(3)
   })
 
+  it('cristal de Integraciones (papel 65–80 % + blur) mantiene AA sobre un fotograma negro', () => {
+    const glass = blend(color('paper'), '#000000', 0.65)
+    expect(contrastRatio(color('ink'), glass)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('scrim del hero (fijo con el vídeo) mantiene AA con un fotograma blanco', () => {
     // Peor caso: fotograma blanco. Scrim: 85 % abajo → 55 % al 75 % de alto.
     // Entradilla y CTA abajo (≥ 85 %, 4.5:1); titular, texto grande, hasta el

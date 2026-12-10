@@ -131,3 +131,30 @@ entrada, ~4,5 pantallas → un fotograma cada ~31 px (fluidez como v2 a 60 fps).
 
 Vertical: el recorte central conserva sol, busto y monitor; paneles y esfera
 de los lados quedan fuera.
+
+## Tarjetas de cristal sobre el vídeo
+
+El contenido de Integraciones (titular, entradilla y las 4 categorías con sus
+herramientas) pasa de ir **debajo** del vídeo a ir **encima**, en tarjetas de
+cristal que aparecen con el scroll mientras la escena está fija.
+
+Referencia del efecto: operaconcabeza.com (`.glass`: degradado blanco
+translúcido, `blur(18–22px) saturate(140–160%)`, borde de 1 px translúcido,
+brillo interior arriba y sombra amplia). Versión propia **clara** (papel
+80 → 65 % + tinta): se lee sobre los tonos pastel y sobre la escena nocturna.
+Peor caso (fotograma negro) ≥ 4,5:1, comprobado en `tokens.test.ts`.
+
+| Pantalla | Disposición | Animación (`useGlassSequence`) |
+| -------- | ----------- | ------------------------------ |
+| ≥ 1024 px | Columnas laterales `3fr 4fr 3fr` (centro libre para el vídeo): titular arriba a la izquierda, categorías alternando derecha/izquierda | Se **acumulan** en orden |
+| < 1024 px | Mismo hueco, abajo | Se **relevan** una a una |
+| Reduced-motion | Fotograma estático, todo visible y en flujo (sin fijar) | Ninguna |
+
+- Tramo: de `top center` (la escena a media pantalla) a `bottom bottom`
+  (se suelta), sobre la pista `[data-scrub-track]` del vídeo.
+- Solo opacity/transform: el contenido sigue en el árbol accesible (h2, h3 y
+  listas nombradas). El medio sigue siendo `aria-hidden`.
+- `ScrubVideoStage` acepta `children` (encima del medio). Con ahorro de datos
+  se mantiene la pista y la secuencia sobre el fotograma (sin vídeo).
+- `Section` cambia `lead` por `bleed` (sin márgenes ni contenedor): la sección
+  es ya solo la escena.

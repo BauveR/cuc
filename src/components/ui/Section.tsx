@@ -23,25 +23,24 @@ interface SectionProps {
   readonly children: ReactNode
   readonly tone?: SectionTone
   readonly className?: string
-  /** Pieza a sangre al inicio (sin márgenes de sección), p. ej. un vídeo. */
-  readonly lead?: ReactNode
+  /** A sangre: sin márgenes de sección (p. ej. una escena de vídeo a pantalla completa). */
+  readonly bleed?: boolean
 }
 
 /**
  * Contenedor de sección: landmark <section> con nombre accesible, ancla
  * estable, data-section (para useSectionTriggers) y ritmo vertical común.
  */
-export function Section({ id, labelledBy, children, tone = 'paper', className, lead }: SectionProps) {
+export function Section({ id, labelledBy, children, tone = 'paper', className, bleed = false }: SectionProps) {
   return (
     <section
       id={id}
       data-section={id}
       data-tone={tone}
       aria-labelledby={labelledBy}
-      className={cx('px-gutter py-section', TONES[tone], className)}
+      className={cx(!bleed && 'px-gutter py-section', TONES[tone], className)}
     >
-      {lead && <div className="-mx-gutter -mt-section mb-section">{lead}</div>}
-      <div className="mx-auto flex w-full max-w-content flex-col gap-stack">{children}</div>
+      {bleed ? children : <div className="mx-auto flex w-full max-w-content flex-col gap-stack">{children}</div>}
     </section>
   )
 }

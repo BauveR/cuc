@@ -23,14 +23,14 @@ describe('<Section />', () => {
     expect(screen.getByRole('region')).toHaveClass('bg-inverse', 'text-on-inverse')
   })
 
-  it('la pieza a sangre (lead) va antes del contenido y anula los márgenes', () => {
+  it('a sangre (bleed): sin márgenes ni contenedor, el contenido va directo', () => {
     renderWithProviders(
-      <Section id="servicios" labelledBy="t" lead={<div data-testid="lead" />}>
+      <Section id="servicios" labelledBy="t" bleed>
         <h2 id="t">Título</h2>
       </Section>,
     )
-    const wrapper = screen.getByTestId('lead').parentElement
-    expect(wrapper).toHaveClass('-mx-gutter', '-mt-section')
-    expect(wrapper?.nextElementSibling).toContainElement(screen.getByRole('heading'))
+    const region = screen.getByRole('region')
+    expect(region).not.toHaveClass('px-gutter', 'py-section')
+    expect(screen.getByRole('heading').parentElement).toBe(region)
   })
 })

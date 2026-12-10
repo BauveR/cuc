@@ -37,10 +37,11 @@ describe('<ScrubVideoStage />', () => {
   })
   afterEach(() => setMatchMedia(() => false))
 
-  it('decorativo, con fotograma estático y pista larga para el scrub', async () => {
-    const { container } = renderWithProviders(<ScrubVideoStage />)
-    expect(stage()).toHaveAttribute('aria-hidden', 'true')
-    expect(stage()).toHaveClass('h-[350svh]')
+  it('medio decorativo, contenido encima accesible y pista larga para el scrub', async () => {
+    const { container } = renderWithProviders(<ScrubVideoStage>{<p>encima</p>}</ScrubVideoStage>)
+    expect(screen.getByTestId('scrub-media')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('encima')).toBeVisible()
+    expect(stage()).toHaveClass('h-[350svh]') // pista [data-scrub-track]
     expect(stage().querySelector('img')).toHaveAttribute('alt', '')
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -79,12 +80,13 @@ describe('<ScrubVideoStage />', () => {
     expect(video()).toHaveAttribute('src', CONFIG.landscapeHd.src)
   })
 
-  it('con reduced-motion: solo el fotograma y una pantalla de alto (sin scroll extra)', () => {
+  it('con reduced-motion: solo el fotograma, sin pista larga ni fijado', () => {
     setMatchMedia((q) => q.includes('prefers-reduced-motion'))
     renderWithProviders(<ScrubVideoStage />)
     act(() => enter())
     expect(video()).toBeNull()
-    expect(stage()).toHaveClass('h-svh')
+    expect(stage()).not.toHaveClass('h-[350svh]')
+    expect(stage().firstElementChild).toHaveClass('min-h-svh')
   })
 
   it.each(Object.entries(CONFIG).filter(([, v]) => typeof v === 'object'))(
