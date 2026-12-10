@@ -1,4 +1,3 @@
-import { MediaRow } from '@/components/ui/MediaRow'
 import type { SiteContent } from '@/content/site'
 import { CasesSection } from '@/sections/CasesSection'
 import { CtaSection } from '@/sections/CtaSection'
@@ -19,10 +18,6 @@ export function Home({ content }: HomeProps) {
     <>
       <IntroSection content={content.hero} />
       <ServicesSection content={content.services} imageAlt={media.mirror} />
-      <MediaRow
-        wide={{ id: 'office', alt: media.office }}
-        narrow={{ id: 'network', alt: media.network }}
-      />
       <IntegrationsSection content={content.integrations} />
       <ProcessSection content={content.process} />
       <SectorsSection content={content.sectors} image={{ id: 'barcelona', alt: media.barcelona }} />

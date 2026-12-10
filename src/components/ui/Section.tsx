@@ -4,10 +4,15 @@ import { cx } from '@/lib/cx'
 
 export type SectionTone = 'transparent' | 'paper' | 'surface' | 'inverse'
 
+/**
+ * Sobre la escena de líneas (fondo fijo): papel = transparente y superficie =
+ * translúcida, para que la escena siga viéndose al avanzar. Inverso, opaco:
+ * las líneas son de tinta y no se verían sobre él (pausa visual).
+ */
 const TONES: Readonly<Record<SectionTone, string>> = {
   transparent: '',
-  paper: 'bg-paper text-ink',
-  surface: 'bg-surface text-ink',
+  paper: 'text-ink',
+  surface: 'bg-surface/50 text-ink',
   inverse: 'bg-inverse text-on-inverse',
 }
 
@@ -18,22 +23,24 @@ interface SectionProps {
   readonly children: ReactNode
   readonly tone?: SectionTone
   readonly className?: string
+  /** A sangre: sin márgenes de sección (p. ej. una escena de vídeo a pantalla completa). */
+  readonly bleed?: boolean
 }
 
 /**
  * Contenedor de sección: landmark <section> con nombre accesible, ancla
  * estable, data-section (para useSectionTriggers) y ritmo vertical común.
  */
-export function Section({ id, labelledBy, children, tone = 'paper', className }: SectionProps) {
+export function Section({ id, labelledBy, children, tone = 'paper', className, bleed = false }: SectionProps) {
   return (
     <section
       id={id}
       data-section={id}
       data-tone={tone}
       aria-labelledby={labelledBy}
-      className={cx('px-gutter py-section', TONES[tone], className)}
+      className={cx(!bleed && 'px-gutter py-section', TONES[tone], className)}
     >
-      <div className="mx-auto flex w-full max-w-content flex-col gap-stack">{children}</div>
+      {bleed ? children : <div className="mx-auto flex w-full max-w-content flex-col gap-stack">{children}</div>}
     </section>
   )
 }

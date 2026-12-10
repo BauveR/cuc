@@ -8,9 +8,7 @@ igualmente por buena práctica y trazabilidad.
 
 | Archivo (`public/images/`) | Descripción | Autor | Origen |
 | -------------------------- | ----------- | ----- | ------ |
-| `office-*` | Oficina con ventanal | EVG Kowalievska | https://www.pexels.com/photo/1128207/ |
 | `barcelona-*` | Fachada modernista, Barcelona | Svitlana Shakalova | https://www.pexels.com/photo/34942067/ |
-| `network-*` | Cableado de servidor | Brett Sayles | https://www.pexels.com/photo/2881233/ |
 | `team-*` | Equipo revisando documentos | Ivan S | https://www.pexels.com/photo/8117465/ |
 
 ## Procesado

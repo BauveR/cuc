@@ -6,25 +6,31 @@ type List<T> = readonly T[]
 
 export interface HeroContent {
   readonly eyebrow: Text
+  /** Primera frase del titular (tinta). */
   readonly title: Text
+  /** Remate del titular en segunda línea (tono atenuado). */
+  readonly titleAccent: Text
   readonly lead: Text
   readonly primaryCta: Link
   readonly secondaryCta: Link
 }
 
-export type ServiceId =
-  | 'it-support'
-  | 'cybersecurity'
-  | 'cloud'
-  | 'web-development'
-  | 'integration-automation'
-  | 'digital-consulting'
+export type HighlightId =
+  | 'speed'
+  | 'tailored'
+  | 'flexibility'
+  | 'control'
+  | 'talent'
+  | 'closeness'
+  | 'scalability'
 
-export interface ServiceItem {
-  readonly id: ServiceId
+/** Argumento de valor: palabra clave + afirmación (+ matiz opcional). */
+export interface Highlight {
+  readonly id: HighlightId
+  /** Una o dos palabras; se muestran a gran escala en mayúsculas (CSS). */
   readonly title: Text
-  readonly summary: Text
-  readonly points: List<Text>
+  readonly claim: Text
+  readonly detail?: Text
 }
 
 export interface IntegrationGroup {

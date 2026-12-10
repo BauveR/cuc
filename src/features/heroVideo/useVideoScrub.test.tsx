@@ -65,4 +65,5 @@ describe('useVideoScrub', () => {
     unmount()
     expect(gsap.ticker.remove).toHaveBeenCalledWith(tick)
   })
+
 })

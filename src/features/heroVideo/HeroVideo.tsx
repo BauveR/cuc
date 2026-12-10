@@ -25,6 +25,7 @@ const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void
  * laterales (15 px) y el espacio libre queda arriba, bajo el header.
  * Se mide con svh (viewport visible): en móvil la barra del navegador no lo tapa.
  * Vive en el fondo fijo (detrás del 3D); las secciones opacas lo tapan al subir.
+ * Lleva encima el scrim del claim (degradado de tinta desde abajo).
  * - Primer paint: fotograma estático (AVIF/WebP) del encuadre que toca.
  * - El <video> se monta tras el load (no compite con el LCP) y nunca con
  *   reduced-motion o ahorro de datos: entonces se queda el fotograma.
@@ -76,6 +77,13 @@ export function HeroVideo() {
           className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 data-[loaded=true]:opacity-100"
         />
       )}
+      {/* Scrim del claim: fijo con el vídeo (parte de la imagen, no se desliza
+          con el scroll). Contraste verificado en tokens.test. */}
+      <div
+        aria-hidden="true"
+        data-testid="hero-scrim"
+        className="absolute inset-0 bg-linear-to-t from-inverse/85 via-inverse/55 via-75% to-transparent"
+      />
     </div>
   )
 }

@@ -30,6 +30,15 @@ describe('<HeroVideo />', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('lleva encima el scrim del claim: decorativo y fijo con el vídeo', () => {
+    setMatchMedia((q) => q.includes('prefers-reduced-motion'))
+    renderWithProviders(<HeroVideo />)
+    const scrim = screen.getByTestId('hero-scrim')
+    expect(scrim).toHaveAttribute('aria-hidden', 'true')
+    expect(scrim.parentElement).toBe(screen.getByTestId('hero-video'))
+    expect(scrim).toHaveClass('from-inverse/85', 'via-inverse/55', 'via-75%')
+  })
+
   it('usa el encuadre horizontal en recuadros anchos y el vertical en altos (al rotar)', () => {
     renderWithProviders(<HeroVideo />)
     expect(video()).toHaveAttribute('src', HERO_VIDEO.landscape.src)

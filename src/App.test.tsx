@@ -8,7 +8,7 @@ const { hero } = getContent()
 describe('<App />', () => {
   it('renderiza el claim como encabezado principal', () => {
     renderWithProviders(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: hero.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: `${hero.title} ${hero.titleAccent}` })).toBeInTheDocument()
   })
 
   it('expone el landmark main con el ancla del SkipLink y foco programático', () => {
@@ -18,9 +18,9 @@ describe('<App />', () => {
     expect(main).toHaveAttribute('tabindex', '-1')
   })
 
-  it('incluye el fondo 3D decorativo fuera del main', () => {
+  it('incluye la escena de fondo decorativa fuera del main', () => {
     renderWithProviders(<App />)
-    expect(screen.getByRole('main')).not.toContainElement(screen.getByTestId('hero-backdrop'))
+    expect(screen.getByRole('main')).not.toContainElement(screen.getByTestId('scene-backdrop'))
   })
 
   it('sin intro no hay cortinilla y la página es interactiva', () => {

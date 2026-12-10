@@ -31,10 +31,14 @@ describe('head tags', () => {
 describe('JSON-LD', () => {
   const data = buildJsonLd(content, SITE)
 
-  it('es un LocalBusiness en Barcelona con los servicios del contenido', () => {
+  it('es un LocalBusiness en Barcelona que ofrece el servicio de la sección', () => {
     expect(data).toMatchObject({ '@type': 'LocalBusiness', address: { addressLocality: 'Barcelona' } })
     const catalog = data['hasOfferCatalog'] as { itemListElement: unknown[] }
-    expect(catalog.itemListElement).toHaveLength(content.services.items.length)
+    expect(catalog.itemListElement).toEqual([
+      expect.objectContaining({
+        itemOffered: { '@type': 'Service', name: content.services.title, description: content.services.intro },
+      }),
+    ])
   })
 
   it('no puede cerrar la etiqueta <script> aunque el texto lo intente', () => {

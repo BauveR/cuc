@@ -14,6 +14,14 @@ describe('<IntegrationsSection />', () => {
     }
   })
 
+  it('titular y categorías van en tarjetas de cristal sobre el vídeo', () => {
+    renderWithProviders(<IntegrationsSection content={integrations} />)
+    const cards = screen.getByTestId('scrub-video').querySelectorAll('[data-glass]')
+    expect(cards).toHaveLength(integrations.items.length + 1)
+    expect(cards[0]).toContainElement(screen.getByRole('heading', { level: 2, name: integrations.title }))
+    for (const card of cards) expect(card).toHaveClass('backdrop-blur-[20px]')
+  })
+
   it('usa el ancla de integraciones', () => {
     renderWithProviders(<IntegrationsSection content={integrations} />)
     expect(screen.getByRole('region', { name: integrations.title })).toHaveAttribute('id', 'integraciones')

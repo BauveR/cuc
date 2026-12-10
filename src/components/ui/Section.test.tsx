@@ -22,4 +22,15 @@ describe('<Section />', () => {
     renderSection('inverse')
     expect(screen.getByRole('region')).toHaveClass('bg-inverse', 'text-on-inverse')
   })
+
+  it('a sangre (bleed): sin márgenes ni contenedor, el contenido va directo', () => {
+    renderWithProviders(
+      <Section id="servicios" labelledBy="t" bleed>
+        <h2 id="t">Título</h2>
+      </Section>,
+    )
+    const region = screen.getByRole('region')
+    expect(region).not.toHaveClass('px-gutter', 'py-section')
+    expect(screen.getByRole('heading').parentElement).toBe(region)
+  })
 })

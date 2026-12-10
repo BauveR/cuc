@@ -29,6 +29,11 @@
   --text-display: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.03em;
+  /* Titular del hero sobre el vídeo: escala editorial. Limitado también por
+     el alto visible (svh) para no desbordar pantallas anchas y bajas. */
+  --text-hero: clamp(3rem, min(1rem + 7.5vw, 15svh), 9rem);
+  --text-hero--line-height: 0.9;
+  --text-hero--letter-spacing: -0.045em;
   --text-headline: clamp(1.75rem, 1.1rem + 1.9vw, 3rem);
   --text-headline--line-height: 0.95;
   --text-headline--letter-spacing: -0.03em;

@@ -3,9 +3,9 @@ import { SECTION_IDS, getContent } from '@/content/site'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { SkipLink } from '@/components/layout/SkipLink'
-import { HeroBackdrop } from '@/features/hero3d/HeroBackdrop'
 import { IntroCurtain } from '@/features/intro/IntroCurtain'
 import { useSectionTriggers } from '@/features/scroll/useSectionTriggers'
+import { SceneBackdrop } from '@/features/wireScene/SceneBackdrop'
 import { Home } from '@/pages/Home'
 
 const content = getContent()
@@ -31,7 +31,7 @@ export function App({ onIntroLift }: AppProps) {
       */}
       <SkipLink label={content.layout.skipLink} />
       <Header content={content} introPending={introActive} />
-      <HeroBackdrop />
+      <SceneBackdrop />
       <main id={SECTION_IDS.main} ref={mainRef} tabIndex={-1} className="outline-none">
         <Home content={content} />
       </main>
