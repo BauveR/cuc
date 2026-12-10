@@ -78,3 +78,15 @@ Sustituye al primero (monitor retro oscuro, que se conserva en
 | `landscape-hd` | 2,5 MB |
 | `landscape` | 1,2 MB |
 | `portrait` | 0,8 MB |
+
+## Encadenado con Servicios (sin retraso inicial)
+
+Antes, al soltarse la escena de Servicios (último punto, 07) el vídeo tardaba
+en moverse: (1) margen inferior de Servicios y (2) el scrub empezaba en
+`top top`, así que el vídeo subía una pantalla entera congelado en el primer
+fotograma. Ahora:
+
+- Scrub de **`top bottom` → `bottom bottom`**: se mueve desde que asoma.
+- Servicios sin margen inferior cuando tiene escena (`motion-safe:lg:pb-0`):
+  el vídeo entra justo al soltarse el último paso.
+- Precarga a **3 pantallas** (`PRELOAD_MARGIN`): listo antes de asomar.

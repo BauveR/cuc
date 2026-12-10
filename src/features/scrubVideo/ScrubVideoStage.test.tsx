@@ -3,7 +3,7 @@ import { act, fireEvent } from '@testing-library/react'
 import { existsSync, statSync } from 'node:fs'
 import { axe, renderWithProviders, screen, setMatchMedia } from '@/test/renderWithProviders'
 import { INTEGRATIONS_VIDEO as CONFIG } from './integrations.config'
-import { ScrubVideoStage } from './ScrubVideoStage'
+import { PRELOAD_MARGIN, ScrubVideoStage } from './ScrubVideoStage'
 
 const afterLoad = vi.hoisted(() => ({ value: true }))
 const scrub = vi.hoisted(() => ({ calls: [] as unknown[][] }))
@@ -14,8 +14,10 @@ vi.mock('@/features/heroVideo/useVideoScrub', () => ({
 
 /** IntersectionObserver controlable: `enter()` simula acercarse al viewport. */
 let enter = (): void => undefined
+let ioOptions: IntersectionObserverInit | undefined
 class IO {
-  constructor(cb: IntersectionObserverCallback) {
+  constructor(cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+    ioOptions = options
     enter = () => cb([{ isIntersecting: true } as IntersectionObserverEntry], this as never)
   }
   observe = vi.fn()
@@ -43,8 +45,9 @@ describe('<ScrubVideoStage />', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('no descarga el vídeo hasta acercarse al viewport; luego lo monta sin controles', () => {
+  it('no descarga el vídeo hasta acercarse (3 pantallas); luego lo monta sin controles', () => {
     renderWithProviders(<ScrubVideoStage />)
+    expect(ioOptions?.rootMargin).toBe(PRELOAD_MARGIN)
     expect(video()).toBeNull()
     act(() => enter())
     expect(video()).toHaveAttribute('src', CONFIG.landscape.src)
@@ -52,7 +55,7 @@ describe('<ScrubVideoStage />', () => {
     expect(video()).not.toHaveAttribute('controls')
   })
 
-  it('al cargar datos aparece y activa el scrub mientras la escena está fija', () => {
+  it('al cargar datos aparece y avanza desde que la escena asoma hasta que se suelta', () => {
     renderWithProviders(<ScrubVideoStage />)
     act(() => enter())
     fireEvent.loadedMetadata(video() as HTMLVideoElement)
@@ -60,7 +63,7 @@ describe('<ScrubVideoStage />', () => {
     expect(video()).toHaveAttribute('data-loaded', 'true')
     const last = scrub.calls.at(-1) ?? []
     expect(last[2]).toBe(true)
-    expect(last[3]).toEqual({ start: 'top top', end: 'bottom bottom' })
+    expect(last[3]).toEqual({ start: 'top bottom', end: 'bottom bottom' })
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled() // despertar iOS
   })
 

@@ -9,6 +9,9 @@ import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { cx } from '@/lib/cx'
 import { INTEGRATIONS_VIDEO as CONFIG } from './integrations.config'
 
+/** Distancia al viewport a la que se empieza a descargar el vídeo. */
+export const PRELOAD_MARGIN = '300% 0px'
+
 /** iOS Safari no sirve fotogramas de un vídeo nunca reproducido: play+pause lo despierta. */
 const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void => {
   video
@@ -17,8 +20,12 @@ const prime = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>): void
     .catch(() => undefined)
 }
 
-/** Tramo del scrub: mientras la escena está fija (de entrar arriba a soltarse). */
-const RANGE = { start: 'top top', end: 'bottom bottom' } as const
+/**
+ * Tramo del scrub: desde que la escena ASOMA por abajo hasta que se suelta.
+ * Así el vídeo se mueve mientras sube (sin una pantalla congelado en el
+ * primer fotograma) y sigue mientras está fija.
+ */
+const RANGE = { start: 'top bottom', end: 'bottom bottom' } as const
 
 /**
  * Vídeo a pantalla completa que avanza con el scroll: la escena queda fija
@@ -37,7 +44,8 @@ export function ScrubVideoStage() {
   const portrait = useMediaQuery(CONFIG.portraitQuery)
   const hd = useMediaQuery(CONFIG.hdQuery)
   const reducedMotion = usePrefersReducedMotion()
-  const near = useNearViewport(trackRef)
+  // Precarga a 3 pantallas: debe estar listo al ASOMAR (empieza a moverse ya).
+  const near = useNearViewport(trackRef, PRELOAD_MARGIN)
   const afterLoad = useAfterLoad()
   const media: VideoRendition = portrait ? CONFIG.portrait : hd ? CONFIG.landscapeHd : CONFIG.landscape
   const animated = !reducedMotion && !prefersSaveData()

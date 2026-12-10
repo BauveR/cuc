@@ -38,7 +38,9 @@ export function ServicesSection({ content, imageAlt }: ServicesSectionProps) {
   useStepRelay(trackRef)
 
   return (
-    <Section id={SECTION_IDS.services} labelledBy={TITLE_ID}>
+    // Con escena, sin margen inferior: lo siguiente (vídeo de Integraciones)
+    // entra justo cuando se suelta el último paso.
+    <Section id={SECTION_IDS.services} labelledBy={TITLE_ID} className="motion-safe:lg:pb-0">
       <div ref={trackRef} data-parallax-track className="motion-safe:lg:h-[700svh]">
         <div className="grid gap-stack motion-safe:lg:sticky motion-safe:lg:top-header motion-safe:lg:h-[calc(100svh-var(--spacing-header))] motion-safe:lg:grid-cols-[3fr_4fr_3fr] motion-safe:lg:items-center motion-safe:lg:gap-gutter">
           <header data-step="0" data-side="start" className={cx('flex flex-col gap-4', CELL.start)}>
