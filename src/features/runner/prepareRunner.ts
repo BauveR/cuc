@@ -11,7 +11,7 @@ import {
 } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { createJellyMaterial, type JellyUniforms } from './jellyMaterial'
+import { createJellyDepthMaterial, createJellyMaterial, type JellyUniforms } from './jellyMaterial'
 import { LOOK, RUNNER } from './runner.config'
 import { addThickness } from './thickness'
 
@@ -25,7 +25,8 @@ export interface PreparedRunner {
 
 /**
  * Copia del GLB lista para animar: material gominola, capa interior (cara
- * de atrás, se ve el volumen a través del cuerpo), grosor por vértice y
+ * de atrás, se ve el volumen a través del cuerpo), pre-paso de profundidad
+ * (la capa frontal solo pinta la superficie más cercana), grosor por vértice y
  * clip de carrera en marcha. Clona la escena (con su esqueleto) para no
  * mutar la del caché de R3F.
  */
@@ -41,6 +42,7 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
 
   const front = createJellyMaterial(uniforms, FrontSide, 1)
   const back = createJellyMaterial(uniforms, BackSide, LOOK.back)
+  const depth = createJellyDepthMaterial(uniforms)
   for (const mesh of meshes) {
     addThickness(mesh, bones)
     mesh.castShadow = true
@@ -50,7 +52,12 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
     inner.material = back
     inner.renderOrder = 1
     inner.castShadow = false
-    mesh.parent?.add(inner)
+    // Pre-paso de profundidad entre la capa interior y la frontal.
+    const prepass = mesh.clone()
+    prepass.material = depth
+    prepass.renderOrder = 1.5
+    prepass.castShadow = false
+    mesh.parent?.add(inner, prepass)
   }
 
   const mixer = new AnimationMixer(root)
@@ -60,7 +67,7 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   run.timeScale = 0
   run.play()
 
-  const materials: Material[] = [front, back]
+  const materials: Material[] = [front, back, depth]
   return {
     root,
     mixer,

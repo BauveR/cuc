@@ -9,6 +9,7 @@ import {
   PointLight,
   Skeleton,
   SkinnedMesh,
+  type Material,
   type Object3D,
 } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -49,8 +50,10 @@ describe('<RunnerRig />', () => {
     const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated />)
     const scene = r.scene.instance
     const skinned = find(scene, isSkinned)
-    expect(skinned).toHaveLength(2) // cuerpo + capa interior
-    expect(skinned.map((m) => m.renderOrder).sort()).toEqual([1, 2])
+    expect(skinned).toHaveLength(3) // capa interior, pre-paso de profundidad y cuerpo
+    expect(skinned.map((m) => m.renderOrder).sort()).toEqual([1, 1.5, 2])
+    const prepass = skinned.find((m) => m.renderOrder === 1.5)?.material as Material
+    expect(prepass.colorWrite).toBe(false) // solo profundidad
     expect(skinned[0]?.geometry.getAttribute('aThick')).toBeDefined()
     expect(find(scene, isLight)).toHaveLength(2)
   })
