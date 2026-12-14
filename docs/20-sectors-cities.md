@@ -46,14 +46,14 @@ CDMX 9–12) y en el hueco central (5–8) **flotan los 6 sectores**: numerados,
 alternando izquierda/derecha (texto alineado a su lado) y entrando desde
 abajo con el scroll (`data-enter="up"`, de asomar a `top 75%`: van saliendo
 uno tras otro). El texto de la sección (antetítulo, titular, entradilla)
-encabeza esa columna central; CDMX queda sola a la derecha, más baja
-(`min(30svh, 16rem)`), para el escalonado.
+encabeza esa columna central. Las dos fotos van **a la misma altura**
+(ya no hay escalonado) en todos los anchos.
 
 | Ancho | Barcelona | Centro | Derecha |
 | ----- | --------- | ------ | ------- |
-| < 768 px | Texto arriba; fotos en 2 columnas | Sectores debajo (1–2 columnas) | CDMX bajada un margen |
-| ≥ 768 px | 1–5, filas 1–2 | Sectores en rejilla debajo (fila 3) | 8–12: texto + CDMX |
-| ≥ 1024 px | 1–4 | 5–8: texto + sectores flotando | 9–12: CDMX, más baja |
+| < 768 px | Texto arriba; fotos en 2 columnas | Sectores debajo (1–2 columnas) | CDMX, misma altura |
+| ≥ 768 px | Texto arriba; 1–5 | Sectores en rejilla debajo | 8–12: CDMX, misma altura |
+| ≥ 1024 px | 1–4 | 5–8: texto + sectores flotando | 9–12: CDMX, misma altura |
 
 Nota: `lg:col-span-4` resetea `grid-column` → hay que repetir `lg:col-start-*`.
 

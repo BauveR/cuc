@@ -16,10 +16,10 @@ interface SectorsSectionProps {
 
 /**
  * Sectores de pymes de Barcelona y CDMX. ≥ 1024 px: Barcelona pegada a la
- * izquierda y CDMX a la derecha (más baja); entre ellas, el titular y debajo
+ * izquierda y CDMX a la derecha, a la misma altura; entre ellas, el titular y debajo
  * los sectores flotando (alternan lado) y apareciendo con el scroll. Las fotos entran
  * cada una desde su lado con parallax interno a distinta velocidad.
- * Menos ancho: titular arriba, fotos en 2 columnas y sectores en rejilla debajo.
+ * Menos ancho: titular arriba, fotos alineadas y sectores en rejilla debajo.
  */
 export function SectorsSection({ content, media }: SectorsSectionProps) {
   const citiesRef = useRef<HTMLDivElement>(null)
@@ -28,7 +28,7 @@ export function SectorsSection({ content, media }: SectorsSectionProps) {
   return (
     <Section id={SECTION_IDS.sectors} labelledBy={TITLE_ID} tone="surface">
       <div ref={citiesRef} className="grid grid-cols-2 items-start gap-gutter overflow-x-clip md:grid-cols-12">
-        <div className="col-span-2 md:col-span-5 md:col-start-8 md:row-start-1 lg:col-span-4 lg:col-start-5 lg:px-stack">
+        <div className="col-span-2 md:col-span-12 lg:col-span-4 lg:col-start-5 lg:row-start-1 lg:px-stack">
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
         </div>
         <CityFrame
@@ -37,7 +37,7 @@ export function SectorsSection({ content, media }: SectorsSectionProps) {
           name={content.cities.barcelona}
           side="start"
           depth={8}
-          className="md:col-span-5 md:row-span-2 md:row-start-1 lg:col-span-4"
+          className="md:col-span-5 md:row-start-2 lg:col-span-4 lg:row-span-2 lg:row-start-1"
         />
         <CityFrame
           id="city-cdmx"
@@ -45,7 +45,7 @@ export function SectorsSection({ content, media }: SectorsSectionProps) {
           name={content.cities.cdmx}
           side="end"
           depth={5}
-          className="mt-section md:col-span-5 md:col-start-8 md:row-start-2 md:mt-stack lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:mt-[min(30svh,16rem)]"
+          className="md:col-span-5 md:col-start-8 md:row-start-2 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1"
         />
         <ul className="col-span-2 mt-section grid gap-x-gutter gap-y-stack sm:grid-cols-2 md:col-span-12 md:row-start-3 lg:col-span-4 lg:col-start-5 lg:row-start-2 lg:mt-stack lg:flex lg:flex-col lg:gap-y-8 lg:px-stack">
           {content.items.map((sector, i) => (
