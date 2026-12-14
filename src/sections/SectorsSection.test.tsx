@@ -31,6 +31,11 @@ describe('<SectorsSection />', () => {
     expect(new Set(depths).size).toBe(2)
   })
 
+  it('los sectores aparecen con el scroll (desde abajo), numerados', () => {
+    renderWithProviders(<SectorsSection content={sectors} media={media} />)
+    for (const item of screen.getAllByRole('listitem')) expect(item).toHaveAttribute('data-enter', 'up')
+  })
+
   it('no tiene violaciones de accesibilidad', async () => {
     const { container } = renderWithProviders(<SectorsSection content={sectors} media={media} />)
     expect(await axe(container)).toHaveNoViolations()
