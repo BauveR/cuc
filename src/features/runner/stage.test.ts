@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { RUNNER } from './runner.config'
+import { findSection, groundNdc } from './stage'
+
+const el = (top: number, height: number): Element => {
+  const div = document.createElement('div')
+  const r = { left: 0, top, width: 1000, height, right: 1000, bottom: top + height, x: 0, y: top }
+  vi.spyOn(div, 'getBoundingClientRect').mockReturnValue({ ...r, toJSON: () => r })
+  return div
+}
+
+describe('groundNdc', () => {
+  it('línea de la sección en NDC del lienzo (1 arriba, −1 abajo)', () => {
+    const stage = el(0, 800)
+    expect(groundNdc(el(0, 800), stage, 0.5)).toBeCloseTo(0)
+    expect(groundNdc(el(0, 800), stage, 0.75)).toBeCloseTo(-0.5)
+  })
+
+  it('sigue al scroll: si la sección sube, la línea sube', () => {
+    const stage = el(0, 800)
+    expect(groundNdc(el(-400, 800), stage, 0.5)).toBeCloseTo(1)
+  })
+
+  it('sin sección usa el propio lienzo; sin lienzo, solo el ratio', () => {
+    expect(groundNdc(null, el(0, 800), 0.25)).toBeCloseTo(0.5)
+    expect(groundNdc(null, null, 0.25)).toBeCloseTo(0.5)
+  })
+
+  it('el suelo del hero coincide con y = 0 de la cámara del config', () => {
+    const { fov, position, target } = RUNNER.camera
+    const camera = new PerspectiveCamera(fov, 1, 0.1, 100)
+    camera.position.set(position[0], position[1], position[2])
+    camera.lookAt(target[0], target[1], target[2])
+    camera.updateMatrixWorld()
+    const origin = new Vector3(0, 0, 0).project(camera)
+    expect(1 - RUNNER.stops[0].ground * 2).toBeCloseTo(origin.y, 2)
+  })
+})
+
+describe('findSection', () => {
+  it('busca la sección por id', () => {
+    const section = document.body.appendChild(Object.assign(document.createElement('section'), { id: 'inicio' }))
+    expect(findSection('inicio')).toBe(section)
+    expect(findSection('nada')).toBeNull()
+  })
+})

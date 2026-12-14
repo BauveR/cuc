@@ -3,7 +3,6 @@ import { RevealText } from '@/components/RevealText/RevealText'
 import { SafeLink } from '@/components/ui/SafeLink'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type HeroContent } from '@/content/site'
-import { HeroRunner } from '@/features/runner/HeroRunner'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
@@ -22,8 +21,6 @@ interface IntroSectionProps {
  * - Titular a gran escala en dos pesos (afirmación + remate ligero): jerarquía
  *   sin bajar el contraste, como haría un gris sobre vídeo.
  * - Fila inferior partida: entradilla a la izquierda, CTA a la derecha.
- * - Detrás del texto corre el personaje 3D (HeroRunner); `isolate` lo deja
- *   por encima de la escena de líneas y por debajo del titular.
  * El h1 lleva el texto completo para lectores (sr-only); las líneas visibles
  * se animan por separado y van aria-hidden.
  */
@@ -39,9 +36,8 @@ export function IntroSection({ content }: IntroSectionProps) {
       // El bloque llega justo al borde inferior del recuadro del vídeo (que acaba
       // a un gutter del viewport visible: 100svh − gutter). La sección empieza
       // bajo el header y mide 100lvh → sobran lvh − svh + header + gutter.
-      className="relative isolate flex min-h-lvh flex-col justify-end pb-[calc(100lvh-100svh+var(--spacing-header)+var(--spacing-gutter))]!"
+      className="flex min-h-lvh flex-col justify-end pb-[calc(100lvh-100svh+var(--spacing-header)+var(--spacing-gutter))]!"
     >
-      <HeroRunner />
       <div ref={blockRef} className="flex flex-col gap-6 px-gutter pb-gutter text-ink md:gap-8 md:px-8 md:pb-8">
         <p className="inline-flex items-center gap-2 self-start border border-ink/20 bg-paper/70 px-2.5 py-1 text-caption font-medium tracking-[0.14em] uppercase">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />

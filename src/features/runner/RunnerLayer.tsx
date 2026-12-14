@@ -9,20 +9,27 @@ import { supportsWebGL } from '@/lib/webgl'
 const RunnerCanvas = lazy(() => import('./RunnerCanvas'))
 
 /**
- * Personaje 3D tipo videojuego del hero (gominola que corre tras el cursor
- * y salta con un clic). Decorativo: aria-hidden y sin eventos propios.
+ * Capa fija de toda la página con el personaje 3D (gominola que corre tras
+ * el cursor y salta con un clic). Fija para poder pasar de una sección a
+ * otra; su suelo se ata a la sección donde está (ver stage.ts). Va encima
+ * del fondo de líneas y debajo del contenido. Decorativa: aria-hidden y sin
+ * eventos propios.
  * - Se monta tras el load (no compite con el LCP: el titular es texto).
  * - Sin WebGL o GPU sin capacidad: no aparece.
  * - Reduced-motion: pose fija.
  */
-export function HeroRunner() {
+export function RunnerLayer() {
   const reducedMotion = usePrefersReducedMotion()
   const canTry = useAfterLoad() && supportsWebGL()
   const gpu = useGpuTier(canTry)
   const dpr = canTry && gpu ? dprForGpu(gpu) : null
 
   return (
-    <div aria-hidden="true" data-testid="hero-runner" className="pointer-events-none absolute inset-0 -z-10">
+    <div
+      aria-hidden="true"
+      data-testid="runner-layer"
+      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"
+    >
       {dpr && (
         <Suspense fallback={null}>
           <RunnerCanvas dpr={dpr} animated={!reducedMotion} />

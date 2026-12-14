@@ -1,3 +1,5 @@
+import { SECTION_IDS } from '@/content/sections'
+
 /**
  * Personaje corredor del hero (gominola 3D). Valores portados del prototipo
  * de Blender + three (media-src/runner/corredor_web.html), estilo "lisa":
@@ -14,6 +16,11 @@ export const RUNNER = {
   startX: 1.3,
   /** Distancia mínima al objetivo para considerarse en marcha. */
   arrive: 0.05,
+  /**
+   * Secciones por las que pasa (en orden) y altura de su suelo (0 arriba,
+   * 1 abajo). Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
+   */
+  stops: [{ id: SECTION_IDS.intro, ground: 0.654 }],
   camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
   jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012 },
   /** Muelles: rigidez k y amortiguación d. */

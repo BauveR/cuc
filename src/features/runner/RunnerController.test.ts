@@ -35,7 +35,20 @@ describe('RunnerController', () => {
     camera.position.set(0, 0.9, 6)
     camera.updateMatrixWorld()
     const input: RunnerInput = { pointer: { x: -0.9, y: 0 }, jumps: 0 }
-    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60)
+    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60, -0.3)
     expect(hipsOf(controller.group)?.position.x).toBeGreaterThan(0) // el clip avanza
+  })
+
+  it('sube o baja con el suelo de su sección', () => {
+    const controller = new RunnerController(fakeGltf())
+    const camera = new PerspectiveCamera(30, 1, 0.1, 50)
+    camera.position.set(0, 0.9, 6)
+    camera.lookAt(0, 0.5, 0)
+    camera.updateMatrixWorld()
+    const input: RunnerInput = { pointer: null, jumps: 0 }
+    controller.tick(camera, input, 0, -0.308)
+    expect(controller.group.position.y).toBeCloseTo(0, 1)
+    controller.tick(camera, input, 0, 0.5) // la sección subió con el scroll
+    expect(controller.group.position.y).toBeGreaterThan(1)
   })
 })

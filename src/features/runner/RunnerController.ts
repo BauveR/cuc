@@ -1,4 +1,15 @@
-import { Group, Plane, PointLight, Raycaster, Vector2, Vector3, type Camera } from 'three'
+import {
+  Group,
+  Mesh,
+  Plane,
+  PlaneGeometry,
+  PointLight,
+  Raycaster,
+  ShadowMaterial,
+  Vector2,
+  Vector3,
+  type Camera,
+} from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyUniforms } from './jellyMaterial'
 import { RunnerMotion } from './motion'
@@ -11,12 +22,13 @@ const COLORED = [blue, turquoise] as const
 const FLOOR = new Plane(new Vector3(0, 0, 1), 0)
 
 /**
- * Personaje + las dos luces de color que lo acompañan, fuera de React.
- * `tick`: lee el puntero (x en el plano del personaje), avanza la física
+ * Personaje + las dos luces de color que lo acompañan + su sombra, fuera de
+ * React. `tick`: sube o baja todo al suelo de la sección (`groundNdc`, ver
+ * stage.ts), lee el puntero (x en el plano del personaje), avanza la física
  * (RunnerMotion), aplica la pose y actualiza los uniforms de translucidez.
  */
 export class RunnerController {
-  /** Raíz para la escena: luces + holder (posición/giro) → jelly (deformación). */
+  /** Raíz para la escena (su y = suelo): luces + sombra + holder (posición/giro) → jelly (deformación). */
   readonly group = new Group()
   private readonly holder = new Group()
   private readonly jelly = new Group()
@@ -24,6 +36,7 @@ export class RunnerController {
   private readonly motion = new RunnerMotion()
   private readonly runner: PreparedRunner
   private readonly lights: PointLight[]
+  private readonly shadow = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.1 }))
   private readonly caster = new Raycaster()
   private readonly ndc = new Vector2()
   private readonly hit = new Vector3()
@@ -37,12 +50,17 @@ export class RunnerController {
     })
     this.jelly.add(this.runner.root)
     this.holder.add(this.jelly)
-    this.group.add(...this.lights, this.holder)
+    this.shadow.rotation.x = -Math.PI / 2
+    this.shadow.receiveShadow = true
+    this.group.add(...this.lights, this.shadow, this.holder)
     this.uniforms.uSunDir.value.set(...sun.position).normalize()
     this.uniforms.uSunCol.value.setScalar(sun.intensity * 0.5)
   }
 
-  tick(camera: Camera, input: RunnerInput, dt: number): void {
+  tick(camera: Camera, input: RunnerInput, dt: number, groundNdc: number): void {
+    this.ndc.set(0, groundNdc)
+    this.caster.setFromCamera(this.ndc, camera)
+    if (this.caster.ray.intersectPlane(FLOOR, this.hit)) this.group.position.y = this.hit.y
     if (input.pointer) {
       this.ndc.set(input.pointer.x, input.pointer.y)
       this.caster.setFromCamera(this.ndc, camera)
@@ -66,7 +84,8 @@ export class RunnerController {
 
     this.lights.forEach((light, i) => {
       light.position.x = pose.x + (COLORED[i]?.offset[0] ?? 0)
-      this.uniforms.uLP.value[i]?.copy(light.position)
+      const lp = this.uniforms.uLP.value[i]
+      if (lp) light.getWorldPosition(lp) // el shader trabaja en coordenadas de mundo
       this.uniforms.uLC.value[i]?.copy(light.color).multiplyScalar(light.intensity * 0.25)
     })
   }
@@ -74,5 +93,7 @@ export class RunnerController {
   dispose(): void {
     this.runner.dispose()
     this.lights.forEach((light) => light.dispose())
+    this.shadow.geometry.dispose()
+    this.shadow.material.dispose()
   }
 }
