@@ -15,10 +15,10 @@ interface SectorsSectionProps {
 }
 
 /**
- * Sectores de pymes de Barcelona y CDMX: titular, las dos ciudades en
- * pareja (Barcelona a la izquierda, CDMX a la derecha y más baja) entrando
+ * Sectores de pymes de Barcelona y CDMX: las dos ciudades en pareja
+ * (Barcelona a la izquierda; a la derecha, titular y debajo CDMX), entrando
  * cada una desde su lado con parallax interno a distinta velocidad, y los
- * sectores con los que trabajamos.
+ * sectores con los que trabajamos. Móvil: titular arriba y fotos en 2 columnas.
  */
 export function SectorsSection({ content, media }: SectorsSectionProps) {
   const citiesRef = useRef<HTMLDivElement>(null)
@@ -26,15 +26,17 @@ export function SectorsSection({ content, media }: SectorsSectionProps) {
 
   return (
     <Section id={SECTION_IDS.sectors} labelledBy={TITLE_ID} tone="surface">
-      <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
       <div ref={citiesRef} className="grid grid-cols-2 items-start gap-gutter overflow-x-clip md:grid-cols-12">
+        <div className="col-span-2 md:col-span-5 md:col-start-8 md:row-start-1 md:self-end lg:col-span-4 lg:col-start-8">
+          <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
+        </div>
         <CityFrame
           id="city-barcelona"
           alt={media['city-barcelona']}
           name={content.cities.barcelona}
           side="start"
           depth={8}
-          className="md:col-span-5 lg:col-span-4 lg:col-start-2"
+          className="md:col-span-5 md:row-span-2 md:row-start-1 lg:col-span-4 lg:col-start-2"
         />
         <CityFrame
           id="city-cdmx"
@@ -42,7 +44,7 @@ export function SectorsSection({ content, media }: SectorsSectionProps) {
           name={content.cities.cdmx}
           side="end"
           depth={5}
-          className="mt-section md:col-span-5 md:col-start-8 md:mt-[min(30svh,16rem)] lg:col-span-4 lg:col-start-8"
+          className="mt-section md:col-span-5 md:col-start-8 md:row-start-2 md:mt-stack lg:col-span-4 lg:col-start-8"
         />
       </div>
       <ul className="grid gap-x-gutter gap-y-stack sm:grid-cols-2 lg:grid-cols-3">

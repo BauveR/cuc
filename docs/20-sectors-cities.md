@@ -41,11 +41,14 @@ Comprobado: sin EXIF/GPS en los ficheros publicados. 1920 px: 115–225 KB AVIF.
 
 ## Layout
 
-| Ancho | Barcelona | CDMX |
-| ----- | --------- | ---- |
-| < 768 px | 1 de 2 columnas | 1 de 2, bajada un margen de sección |
-| ≥ 768 px | columnas 1–5 | 8–12, bajada `min(30svh, 16rem)` |
-| ≥ 1024 px | 2–5 | 8–11 (no ocupan más de ~una pantalla) |
+El texto (antetítulo, titular y entradilla) va en la **columna derecha,
+encima de CDMX**: el titular ocupa el hueco que deja el escalonado.
+
+| Ancho | Barcelona | Derecha |
+| ----- | --------- | ------- |
+| < 768 px | Texto arriba a todo el ancho; fotos en 2 columnas | CDMX bajada un margen de sección |
+| ≥ 768 px | columnas 1–5, filas 1–2 | 8–12: fila 1 texto, fila 2 CDMX |
+| ≥ 1024 px | 2–5 | 8–11 (las fotos no superan ~una pantalla) |
 
 Nota: `lg:col-span-4` resetea `grid-column` → hay que repetir `lg:col-start-*`.
 
