@@ -11,7 +11,7 @@ Un personaje 3D tipo videojuego, de gominola, corre por el hero:
   sale estirado y se aplasta al caer ("splat"). Los clics en CTA y enlaces
   no lo hacen saltar.
 - En reposo **respira**. La superficie tiembla al arrancar, frenar o aterrizar.
-- **Aspecto gominola ("lisa")**: barniz húmedo y brillante, luz azul y verde
+- **Aspecto gominola ("lisa")**: barniz húmedo y brillante, luz azul y turquesa
   pastel que atraviesa brazos y piernas, tronco y cabeza más densos
   (grosor calculado desde el esqueleto) y burbujas de aire dentro.
 
@@ -111,3 +111,25 @@ funcionaba (se creaba un controlador nuevo), de ahí que pareciera aleatorio.
 
 `dispose()` ya no para el clip (el mixer se libera con el controlador). Test:
 `RunnerController.test.ts` simula el doble montaje.
+
+## Ajuste: luces pastel azul y turquesa
+
+Antes: luces azul (`#9fd0ff`) y verde (`#a8f0c0`) muy claras. Al cambiarles
+el color **no se notaba nada**: el cuerpo estaba sobreexpuesto (relleno 1.1,
+sol 1.3 y exposición 1.1) y el tone mapping ACES lleva lo muy iluminado a
+blanco. Subir las luces de color lo hacía aún más blanco (probado a 60).
+
+La clave es la exposición: bajar la luz neutra y dejar que dominen las de color.
+
+| Ajuste (`RUNNER.lights`) | Antes | Ahora |
+| ------------------------ | ----- | ----- |
+| `blue` | `#9fd0ff` · 6 | `#4f86ff` · 18 |
+| `turquoise` (antes `green`) | `#a8f0c0` · 5 | `#2fd9c8` · 16 |
+| `ground` (relleno de abajo) | `#d4f5dc` | `#d2f6f2` |
+| `ambient` (relleno cielo/suelo) | 1.1 (fijo en el canvas) | 0.4 |
+| `sun` | 1.3 | 0.9 |
+| `exposure` | 1.1 (fijo en el canvas) | 0.55 |
+
+Las luces son saturadas a propósito: sobre el cuerpo blanco el resultado
+se ve pastel. Resultado: turquesa en cuello y extremidades y azul en la cabeza.
+El cuerpo sigue claro y se le nota más el volumen.

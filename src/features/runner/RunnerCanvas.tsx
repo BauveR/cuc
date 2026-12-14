@@ -51,12 +51,12 @@ export default function RunnerCanvas({ dpr, animated }: RunnerCanvasProps) {
         shadows="percentage"
         camera={{ fov: CAM.fov, position: [...CAM.position], near: 0.1, far: 100 }}
         onCreated={({ camera }) => camera.lookAt(...CAM.target)}
-        gl={{ antialias: true, alpha: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
+        gl={{ antialias: true, alpha: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: lights.exposure }}
         className="pointer-events-none"
       >
         <AdaptiveQuality dpr={dpr} />
         <Environment />
-        <hemisphereLight args={[lights.sky, lights.ground, 1.1]} />
+        <hemisphereLight args={[lights.sky, lights.ground, lights.ambient]} />
         <directionalLight castShadow intensity={lights.sun.intensity} position={[...lights.sun.position]} />
         <mesh rotation-x={-Math.PI / 2} receiveShadow>
           <planeGeometry args={[40, 40]} />

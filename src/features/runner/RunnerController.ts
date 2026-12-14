@@ -6,8 +6,8 @@ import { prepareRunner, type PreparedRunner } from './prepareRunner'
 import { RUNNER } from './runner.config'
 import type { RunnerInput } from './usePointerInput'
 
-const { blue, green, sun } = RUNNER.lights
-const COLORED = [blue, green] as const
+const { blue, turquoise, sun } = RUNNER.lights
+const COLORED = [blue, turquoise] as const
 const FLOOR = new Plane(new Vector3(0, 0, 1), 0)
 
 /**

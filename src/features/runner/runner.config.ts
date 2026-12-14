@@ -20,10 +20,14 @@ export const RUNNER = {
   springs: { squash: [260, 9], lean: [140, 7], head: [90, 4] },
   lights: {
     sky: 0xcfe8ff,
-    ground: 0xd4f5dc,
-    blue: { color: 0x9fd0ff, intensity: 6, offset: [-1.6, 1.4, -0.6] },
-    green: { color: 0xa8f0c0, intensity: 5, offset: [1.6, 0.6, 1.2] },
-    sun: { intensity: 1.3, position: [2, 4, 3] },
+    ground: 0xd2f6f2,
+    /** Intensidad del relleno cielo/suelo (luz neutra: más = más blanco). */
+    ambient: 0.4,
+    /** Exposición global. Menos = el blanco no satura y se ven los colores. */
+    exposure: 0.55,
+    blue: { color: 0x4f86ff, intensity: 18, offset: [-1.6, 1.4, -0.6] },
+    turquoise: { color: 0x2fd9c8, intensity: 16, offset: [1.6, 0.6, 1.2] },
+    sun: { intensity: 0.9, position: [2, 4, 3] },
   },
 } as const
 
