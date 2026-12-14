@@ -36,18 +36,12 @@ vec3 jSSS(vec3 L, vec3 N, vec3 V, vec3 col, float thin) {
 
 export const VERTEX_HEAD = 'attribute float aThick;\nuniform float uWobble;\n'
 
-/** Temblor de gelatina (igual en el pre-paso de profundidad: misma silueta). */
-const WOBBLE = /* glsl */ `#include <skinning_vertex>
+/** Tras el skinning: temblor de gelatina + datos para la translucidez. */
+export const VERTEX_SKINNING = /* glsl */ `#include <skinning_vertex>
+  vJPos = position; vJN = normal; vThick = aThick;
   float jw = sin(uTime * 22.0 + transformed.y * 28.0) * 0.6
            + sin(uTime * 31.0 + transformed.x * 35.0 + transformed.z * 20.0) * 0.4;
-  transformed += normalize(objectNormal) * jw * uWobble;`
-
-export const DEPTH_VERTEX_HEAD = 'uniform float uTime;\nuniform float uWobble;\n'
-export const DEPTH_SKINNING = WOBBLE
-
-/** Tras el skinning: temblor de gelatina + datos para la translucidez. */
-export const VERTEX_SKINNING = /* glsl */ `${WOBBLE}
-  vJPos = position; vJN = normal; vThick = aThick;
+  transformed += normalize(objectNormal) * jw * uWobble;
   vJW  = (modelMatrix * vec4(transformed, 1.0)).xyz;
   vJWN = normalize(mat3(modelMatrix) * objectNormal);`
 

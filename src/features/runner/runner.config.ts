@@ -37,11 +37,8 @@ export const LOOK = {
   /** Opacidad de los bordes y anchura del borde blanco (menor = más ancho). */
   edge: 0.95,
   rim: 2.2,
-  /**
-   * Cuánto se ve la cara de atrás a través del cuerpo. Prototipo: 0.35; con
-   * `glow` 0.5 dibujaba dobles contornos en piernas y cabeza al correr.
-   */
-  back: 0.12,
+  /** Cuánto se ve la cara de atrás a través del cuerpo. */
+  back: 0.35,
   /** Fuerza de la translucidez. */
   sss: 0.9,
   /** Opacidad del centro (zonas finas) y de las gruesas (tronco, cabeza). */

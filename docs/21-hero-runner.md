@@ -100,18 +100,3 @@ luminoso", así que se veía opaco aunque `center` fuera 0.35.
 
 No era falta de algo que reflejar: los reflejos (RoomEnvironment) ya están.
 Lo que faltaba era dejar ver lo que hay detrás.
-
-## Ajuste: la carrera se veía rota con más transparencia
-
-Al bajar `glow` quedaron a la vista dos artefactos que el cuerpo opaco tapaba,
-y hacían parecer que el personaje "caminaba mal". La animación no cambió
-(clip y esqueleto comprobados: los muslos oscilan ±0,7 rad):
-
-| Problema | Causa | Solución |
-| -------- | ----- | -------- |
-| La extremidad de atrás aparece y desaparece encima de la de delante al cruzarse | Una sola malla transparente: los triángulos se pintan en orden fijo, no por profundidad | **Pre-paso de profundidad** (`createJellyDepthMaterial`, `renderOrder` 1.5): escribe solo profundidad, con el mismo temblor; la capa frontal pinta solo la superficie más cercana |
-| Dobles contornos en piernas y cabeza | La capa interior (cara de atrás) se transparentaba demasiado | `LOOK.back` 0.35 → **0.12** |
-
-Orden de dibujo: capa interior (1) → profundidad (1.5) → superficie (2).
-El pre-paso usa `polygonOffset`, para que la superficie no pierda el test de
-profundidad por redondeo.
