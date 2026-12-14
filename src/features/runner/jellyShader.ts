@@ -77,7 +77,7 @@ export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <
   float jfr = pow(1.0 - abs(dot(Nw, V)), ${f(LOOK.rim)});
   float ja = mix(mix(${f(LOOK.center)}, ${f(LOOK.thickAlpha)}, vThick), ${f(LOOK.edge)}, jfr);
   float lum = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);
-  ja = max(ja, smoothstep(0.9, 1.2, lum));
+  ja = max(ja, smoothstep(0.9, 1.2, lum) * ${f(LOOK.glow)});
   ja = max(ja, min(1.0, length(sss) * 0.5 + bub * 0.4));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), jfr * 0.15);
   gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)};`

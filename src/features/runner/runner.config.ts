@@ -44,6 +44,11 @@ export const LOOK = {
   /** Opacidad del centro (zonas finas) y de las gruesas (tronco, cabeza). */
   center: 0.35,
   thickAlpha: 0.85,
+  /**
+   * Cuánto opacan las zonas muy iluminadas (0…1). Sobre el papel claro casi
+   * todo el cuerpo es "muy luminoso": a 1 (prototipo) se veía opaco.
+   */
+  glow: 0.5,
   /** Cantidad de burbujas de aire (0 = ninguna). */
   bubbles: 0.35,
 } as const

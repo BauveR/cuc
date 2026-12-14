@@ -81,3 +81,22 @@ siendo seleccionables y clicables.
   Sin errores de consola ni peticiones externas.
 - `npm run check`: 74 ficheros y 356 tests; cobertura de líneas 93,3 %.
 - No verificado aún en móvil real.
+
+## Ajuste: más transparente sobre el papel (`LOOK.glow`)
+
+El shader del prototipo vuelve opaco todo píxel muy luminoso
+(`smoothstep(0.9, 1.2, lum)`), para que los brillos no se vean lavados.
+Sobre el fondo azul del prototipo solo afectaba a los brillos. Pero aquí el
+cuerpo es casi blanco bajo luz pastel clara: casi todo él es "muy
+luminoso", así que se veía opaco aunque `center` fuera 0.35.
+
+`LOOK.glow` escala esa regla. Comprobado en el navegador:
+
+| `glow` | Resultado |
+| ------ | --------- |
+| 1 (prototipo) | Cuerpo blanco casi opaco |
+| 0 | Muy transparente, tipo fantasma: piernas y brazos pierden forma |
+| **0.5** (elegido) | Se ven las líneas de la escena a través del cuerpo y la cara interior de la cabeza; mantiene la forma |
+
+No era falta de algo que reflejar: los reflejos (RoomEnvironment) ya están.
+Lo que faltaba era dejar ver lo que hay detrás.
