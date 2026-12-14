@@ -1,7 +1,10 @@
-import { Group, Mesh, Plane, PlaneGeometry, Raycaster, ShadowMaterial, Vector2, Vector3, type Camera } from 'three'
+import { Group, Mesh, PlaneGeometry, ShadowMaterial, type Camera } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { ArmLift } from './arms'
 import { ExitRun } from './exitRun'
+import { FloorProjector } from './floor'
 import { createJellyUniforms } from './jellyMaterial'
+import { Journey } from './journey'
 import { RunnerLights } from './lights'
 import { RunnerMotion } from './motion'
 import { prepareRunner, type PreparedRunner } from './prepareRunner'
@@ -10,14 +13,15 @@ import type { StageRead } from './stage'
 import type { RunnerInput } from './usePointerInput'
 
 const { sun } = RUNNER.lights
-const FLOOR = new Plane(new Vector3(0, 0, 1), 0)
 const SHADOW = 0.1
+/** Margen sobre el borde superior de la pantalla desde el que cae. */
+const ABOVE = 0.15
 
 /**
- * Personaje + luces de color + sombra, fuera de React. `tick`: sube o baja
- * todo al suelo de la sección (stage.ts), lee el puntero (x en el plano del
- * personaje), avanza la física (RunnerMotion) y la salida hacia el fondo
- * (ExitRun), aplica la pose y actualiza los uniforms de translucidez.
+ * Personaje + luces de color + sombra, fuera de React. `tick`: el viaje
+ * (Journey) decide la fase; el grupo sube o baja al suelo de la sección en
+ * la que está; física (RunnerMotion), salida al fondo (ExitRun), caída y
+ * brazos (ArmLift). Devuelve si debe ir por encima del contenido.
  */
 export class RunnerController {
   /** Raíz para la escena (su y = suelo): luces + sombra + holder (posición/giro) → jelly (deformación). */
@@ -27,16 +31,18 @@ export class RunnerController {
   private readonly uniforms = createJellyUniforms()
   private readonly motion = new RunnerMotion()
   private readonly exit = new ExitRun()
+  private readonly journey = new Journey()
   private readonly lights = new RunnerLights()
+  private readonly floor = new FloorProjector()
   private readonly runner: PreparedRunner
+  private readonly arms: ArmLift
   private readonly shadowMaterial = new ShadowMaterial({ opacity: SHADOW })
   private readonly shadow = new Mesh(new PlaneGeometry(40, 40), this.shadowMaterial)
-  private readonly caster = new Raycaster()
-  private readonly ndc = new Vector2()
-  private readonly hit = new Vector3()
+  private height = 0
 
   constructor(gltf: GLTF) {
     this.runner = prepareRunner(gltf, this.uniforms)
+    this.arms = new ArmLift(...this.runner.arms)
     this.jelly.add(this.runner.root)
     this.holder.add(this.jelly)
     this.shadow.rotation.x = -Math.PI / 2
@@ -46,40 +52,40 @@ export class RunnerController {
     this.uniforms.uSunCol.value.setScalar(sun.intensity * 0.5)
   }
 
-  tick(camera: Camera, input: RunnerInput, dt: number, stage: StageRead): void {
-    if (this.project(camera, 0, stage.ground)) this.group.position.y = this.hit.y
-    const leaving = stage.exit > 0
-    // En la salida el cursor ya no manda: corre al fondo desde donde lo dejaste.
-    if (input.pointer && !leaving && this.project(camera, input.pointer.x, input.pointer.y)) {
-      this.motion.targetX = this.hit.x
-    }
-    if (input.jumps > 0) {
-      input.jumps = 0
-      if (!leaving) this.motion.jump()
-    }
+  tick(camera: Camera, input: RunnerInput, dt: number, stage: StageRead): boolean {
+    const { exit, drop } = stage
+    const dropY = this.floor.yAt(camera, drop.ground, 0)
+    const ceiling = this.floor.yAt(camera, 1, dropY + 3) - dropY + ABOVE
+    const step = this.journey.step({ exit, active: drop.active, ceiling, height: this.height }, dt)
+    if (step.dropFrom !== null) this.motion.drop(step.dropFrom)
+    this.group.position.y = step.phase === 'hero' ? this.floor.yAt(camera, stage.ground, 0) : dropY
+    // El cursor solo manda con el personaje en su sitio (hero sin salir, o ya aterrizado).
+    const free = (step.phase === 'hero' && exit === 0) || step.phase === 'stop'
+    const hit = free && input.pointer ? this.floor.toFloor(camera, input.pointer.x, input.pointer.y) : null
+    if (hit) this.motion.targetX = hit.x
+    if (input.jumps > 0 && free) this.motion.jump()
+    input.jumps = 0
+
     const pose = this.motion.step(dt)
-    const out = this.exit.step(stage.exit, dt)
+    this.height = pose.y
+    const ran = this.exit.step(exit, dt)
+    const out = step.phase === 'hero' ? ran : { z: 0, away: 0, fade: 1, timeScale: 0 }
     this.uniforms.uTime.value += dt
     this.uniforms.uWobble.value = pose.wobble
     this.uniforms.uFade.value = out.fade
     this.shadowMaterial.opacity = SHADOW * out.fade
     this.group.visible = out.fade > 0
 
-    this.holder.position.set(pose.x, pose.y, out.z)
+    this.holder.position.set(pose.x, pose.y + step.flyY, out.z)
     this.holder.rotation.set(0, pose.rotY + (Math.PI - pose.rotY) * out.away, 0)
     this.jelly.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ)
     this.jelly.rotation.set(pose.lean, 0, 0)
     this.runner.run.timeScale = Math.max(pose.timeScale, out.timeScale)
     this.runner.mixer.update(dt)
     if (this.runner.head) this.runner.head.rotation.x += pose.head
+    this.arms.step(pose.y + step.flyY, dt)
     this.lights.follow(pose.x, out.z, this.uniforms)
-  }
-
-  /** Punto de pantalla (NDC) → plano del personaje (z = 0); deja el resultado en `hit`. */
-  private project(camera: Camera, x: number, y: number): boolean {
-    this.ndc.set(x, y)
-    this.caster.setFromCamera(this.ndc, camera)
-    return this.caster.ray.intersectPlane(FLOOR, this.hit) !== null
+    return step.phase !== 'hero'
   }
 
   dispose(): void {

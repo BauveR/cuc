@@ -1,4 +1,5 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useState } from 'react'
+import { cx } from '@/lib/cx'
 import { useGpuTier } from '@/features/hero3d/useGpuTier'
 import { dprForGpu } from '@/features/hero3d/quality'
 import { useAfterLoad } from '@/hooks/useAfterLoad'
@@ -11,9 +12,10 @@ const RunnerCanvas = lazy(() => import('./RunnerCanvas'))
 /**
  * Capa fija de toda la página con el personaje 3D (gominola que corre tras
  * el cursor y salta con un clic). Fija para poder pasar de una sección a
- * otra; su suelo se ata a la sección donde está (ver stage.ts). Va encima
- * del fondo de líneas y debajo del contenido. Decorativa: aria-hidden y sin
- * eventos propios.
+ * otra; su suelo se ata a la sección donde está (ver stage.ts). En el hero va
+ * encima del fondo de líneas y debajo del titular; al caer en otra sección
+ * sube por encima del contenido (sobre la foto), bajo el header (z-40).
+ * Decorativa: aria-hidden y sin eventos propios (no tapa clics).
  * - Se monta tras el load (no compite con el LCP: el titular es texto).
  * - Sin WebGL o GPU sin capacidad: no aparece.
  * - Reduced-motion: pose fija.
@@ -23,16 +25,18 @@ export function RunnerLayer() {
   const canTry = useAfterLoad() && supportsWebGL()
   const gpu = useGpuTier(canTry)
   const dpr = canTry && gpu ? dprForGpu(gpu) : null
+  const [lifted, setLifted] = useState(false)
 
   return (
     <div
       aria-hidden="true"
       data-testid="runner-layer"
-      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"
+      data-lifted={lifted}
+      className={cx('pointer-events-none fixed inset-x-0 top-0 h-lvh', lifted ? 'z-30' : '-z-10')}
     >
       {dpr && (
         <Suspense fallback={null}>
-          <RunnerCanvas dpr={dpr} animated={!reducedMotion} />
+          <RunnerCanvas dpr={dpr} animated={!reducedMotion} onLift={setLifted} />
         </Suspense>
       )}
     </div>

@@ -25,6 +25,7 @@ const fakeGltf = (): GLTF => {
   return { scene: new Group().add(mesh), animations: [run] } as unknown as GLTF
 }
 
+const IDLE = { ground: -0.3, active: false }
 const hipsOf = (root: Object3D): Object3D | undefined => root.getObjectByName('hips')
 
 describe('RunnerController', () => {
@@ -35,8 +36,25 @@ describe('RunnerController', () => {
     camera.position.set(0, 0.9, 6)
     camera.updateMatrixWorld()
     const input: RunnerInput = { pointer: { x: -0.9, y: 0 }, jumps: 0 }
-    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60, { ground: -0.3, exit: 0 })
+    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60, { ground: -0.3, exit: 0, drop: IDLE })
     expect(hipsOf(controller.group)?.position.x).toBeGreaterThan(0) // el clip avanza
+  })
+
+  it('cae en la sección de destino (por encima del contenido) y vuelve al hero', () => {
+    const controller = new RunnerController(fakeGltf())
+    const camera = new PerspectiveCamera(30, 1, 0.1, 50)
+    camera.position.set(0, 0.9, 6)
+    camera.lookAt(0, 0.5, 0)
+    camera.updateMatrixWorld()
+    const input: RunnerInput = { pointer: null, jumps: 0 }
+    const there = { ground: -0.308, exit: 1, drop: { ground: -0.2, active: true } }
+    expect(controller.tick(camera, input, 1 / 60, there)).toBe(true) // empieza a caer
+    for (let i = 0; i < 90; i++) controller.tick(camera, input, 1 / 60, there)
+    expect(controller.group.visible).toBe(true)
+    const away = { ...there, drop: { ground: -0.2, active: false } }
+    let lifted = true
+    for (let i = 0; i < 120 && lifted; i++) lifted = controller.tick(camera, input, 1 / 60, away)
+    expect(lifted).toBe(false) // voló y volvió al hero
   })
 
   it('sube o baja con el suelo de su sección', () => {
@@ -46,9 +64,9 @@ describe('RunnerController', () => {
     camera.lookAt(0, 0.5, 0)
     camera.updateMatrixWorld()
     const input: RunnerInput = { pointer: null, jumps: 0 }
-    controller.tick(camera, input, 0, { ground: -0.308, exit: 0 })
+    controller.tick(camera, input, 0, { ground: -0.308, exit: 0, drop: IDLE })
     expect(controller.group.position.y).toBeCloseTo(0, 1)
-    controller.tick(camera, input, 0, { ground: 0.5, exit: 0 }) // la sección subió con el scroll
+    controller.tick(camera, input, 0, { ground: 0.5, exit: 0, drop: IDLE }) // la sección subió con el scroll
     expect(controller.group.position.y).toBeGreaterThan(1)
   })
 })

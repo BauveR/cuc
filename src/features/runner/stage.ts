@@ -24,12 +24,19 @@ export const scrollProgress = (section: Element | null, start: number, end: numb
   return Math.min(1, Math.max(0, (scrolled - start) / (end - start)))
 }
 
+/** Sección en la que cae: su suelo (NDC) y si ya está en su sitio. */
+export interface DropRead {
+  readonly ground: number
+  readonly active: boolean
+}
+
 /** Lo que el personaje necesita saber de la página en cada frame. */
 export interface StageRead {
-  /** Suelo en NDC del lienzo. */
+  /** Suelo del hero en NDC del lienzo. */
   readonly ground: number
   /** Progreso de la salida del hero hacia el fondo (0…1). */
   readonly exit: number
+  readonly drop: DropRead
 }
 
 /** Hero: el suelo se queda quieto mientras corre al fondo (pinAt = inicio de la salida). */
@@ -38,10 +45,28 @@ export const readHero = (
   stage: Element | null,
   ground: number,
   exit: { readonly start: number; readonly end: number },
-): StageRead => ({
+): Omit<StageRead, 'drop'> => ({
   ground: groundNdc(hero, stage, ground, exit.start),
   exit: scrollProgress(hero, exit.start, exit.end),
 })
+
+/**
+ * Sección de destino: activa cuando su borde superior pasa `activeAt` de la
+ * pantalla y aún no ha salido por arriba. Suelo en su `anchor` (o en ella).
+ */
+export const readDrop = (
+  section: Element | null,
+  anchor: Element | null,
+  stage: Element | null,
+  ground: number,
+  activeAt: number,
+): DropRead => {
+  const c = stage?.getBoundingClientRect()
+  const s = section?.getBoundingClientRect()
+  if (!c || !s || c.height === 0) return { ground: -1, active: false }
+  const active = s.top - c.top <= activeAt * c.height && s.bottom > c.top
+  return { ground: groundNdc(anchor ?? section, stage, ground), active }
+}
 
 /** Elemento de una sección por id, resuelto una vez (el lienzo se monta tras el load). */
 export const findSection = (id: string): HTMLElement | null =>

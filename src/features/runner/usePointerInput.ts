@@ -13,13 +13,13 @@ const INTERACTIVE = 'a, button, input, select, textarea, label, [role="button"],
 
 /**
  * El personaje persigue el cursor en horizontal y salta con un clic/toque
- * dentro de su sección (`zone`). Escucha en window (el lienzo no recibe
+ * dentro de sus secciones (`zones`). Escucha en window (el lienzo no recibe
  * eventos: el texto y los CTA siguen siendo clicables); las coordenadas son
  * relativas al lienzo (`stage`). Pasivo: nunca bloquea el scroll.
  */
 export const usePointerInput = (
   stage: RefObject<HTMLElement | null>,
-  zone: RefObject<HTMLElement | null>,
+  zones: readonly RefObject<HTMLElement | null>[],
   enabled: boolean,
 ): RunnerInput => {
   const input = useMemo<RunnerInput>(() => ({ pointer: null, jumps: 0 }), [])
@@ -28,8 +28,10 @@ export const usePointerInput = (
     if (!enabled) return
     const locate = (e: PointerEvent): boolean => {
       const rect = stage.current?.getBoundingClientRect()
-      const z = zone.current?.getBoundingClientRect() ?? rect
-      if (!rect || !z || rect.width === 0 || e.clientY < z.top || e.clientY > z.bottom) return false
+      if (!rect || rect.width === 0) return false
+      const boxes = zones.flatMap((z) => (z.current ? [z.current.getBoundingClientRect()] : []))
+      const inside = (boxes.length ? boxes : [rect]).some((b) => e.clientY >= b.top && e.clientY <= b.bottom)
+      if (!inside) return false
       input.pointer = {
         x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
         y: -((e.clientY - rect.top) / rect.height) * 2 + 1,
@@ -47,7 +49,7 @@ export const usePointerInput = (
       window.removeEventListener('pointermove', locate)
       window.removeEventListener('pointerdown', onDown)
     }
-  }, [stage, zone, enabled, input])
+  }, [stage, zones, enabled, input])
 
   return input
 }

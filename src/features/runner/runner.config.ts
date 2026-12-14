@@ -17,10 +17,19 @@ export const RUNNER = {
   /** Distancia mínima al objetivo para considerarse en marcha. */
   arrive: 0.05,
   /**
-   * Secciones por las que pasa (en orden) y altura de su suelo (0 arriba,
-   * 1 abajo). Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
+   * Viaje entre secciones. Suelo = línea a `ground` (0 arriba, 1 abajo) del
+   * elemento `anchor` de la sección (o de la sección entera).
+   * Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
+   * `drops`: secciones en las que cae después (por ahora, Servicios: debajo
+   * del título, sobre la foto). Activa cuando su borde superior pasa
+   * `activeAt` de la pantalla.
    */
-  stops: [{ id: SECTION_IDS.intro, ground: 0.654 }],
+  hero: { id: SECTION_IDS.intro, ground: 0.654 },
+  drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 0.62, activeAt: 0.15 }],
+  /** Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba. */
+  journey: { flyKick: 2, flyAccel: 14 },
+  /** Brazos por la gravedad: rad por unidad/s de velocidad vertical, tope, eje del hueso y muelle. */
+  arms: { gain: 0.18, max: 1.2, axis: 'z', spring: [60, 6] },
   /**
    * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
    * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`

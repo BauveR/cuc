@@ -20,6 +20,8 @@ export interface PreparedRunner {
   readonly mixer: AnimationMixer
   readonly run: AnimationAction
   readonly head: Bone | undefined
+  /** Brazos (izquierdo, derecho). GLTFLoader quita el punto: upper_arm.L → upper_armL. */
+  readonly arms: readonly [Bone | undefined, Bone | undefined]
   readonly dispose: () => void
 }
 
@@ -61,11 +63,13 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   run.play()
 
   const materials: Material[] = [front, back]
+  const byName = (name: string) => bones.find((b) => b.name === name)
   return {
     root,
     mixer,
     run,
-    head: bones.find((b) => b.name === RUNNER.headBone),
+    head: byName(RUNNER.headBone),
+    arms: [byName('upper_armL'), byName('upper_armR')],
     // Sin stopAllAction: StrictMode desmonta y vuelve a montar el mismo
     // controlador (useMemo) y el clip quedaba parado → no caminaba al recargar.
     // Los materiales liberados se recompilan solos si se vuelven a usar.

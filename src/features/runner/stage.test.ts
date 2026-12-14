@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { RUNNER } from './runner.config'
-import { findSection, groundNdc, readHero, scrollProgress } from './stage'
+import { findSection, groundNdc, readDrop, readHero, scrollProgress } from './stage'
 
 const el = (top: number, height: number): Element => {
   const div = document.createElement('div')
@@ -34,7 +34,7 @@ describe('groundNdc', () => {
     camera.lookAt(target[0], target[1], target[2])
     camera.updateMatrixWorld()
     const origin = new Vector3(0, 0, 0).project(camera)
-    expect(1 - RUNNER.stops[0].ground * 2).toBeCloseTo(origin.y, 2)
+    expect(1 - RUNNER.hero.ground * 2).toBeCloseTo(origin.y, 2)
   })
 })
 
@@ -54,6 +54,21 @@ describe('salida del hero', () => {
     expect(later.ground).toBeCloseTo(atStart.ground)
     expect(later.exit).toBeCloseTo(0.75)
     expect(readHero(el(-50, 1000), stage, 0.5, exit).ground).toBeLessThan(atStart.ground)
+  })
+})
+
+describe('readDrop', () => {
+  it('activa cuando su borde superior pasa activeAt; suelo en el anchor', () => {
+    const stage = el(0, 1000)
+    expect(readDrop(el(300, 3000), null, stage, 0.5, 0.15).active).toBe(false)
+    const read = readDrop(el(100, 3000), el(200, 600), stage, 0.5, 0.15)
+    expect(read.active).toBe(true)
+    expect(read.ground).toBeCloseTo(1 - (500 / 1000) * 2) // 200 + 600 × 0.5
+  })
+
+  it('inactiva si ya salió por arriba o falta algo', () => {
+    expect(readDrop(el(-3100, 3000), null, el(0, 1000), 0.5, 0.15).active).toBe(false)
+    expect(readDrop(null, null, el(0, 1000), 0.5, 0.15)).toEqual({ ground: -1, active: false })
   })
 })
 

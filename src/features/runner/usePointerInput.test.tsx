@@ -20,9 +20,10 @@ const setup = (enabled = true) => {
   )
   const stage = { current: screen.getByTestId('stage') }
   const zone = { current: screen.getByTestId('zone') }
+  const zones = [zone, { current: null }]
   mockRect(stage.current, STAGE)
   mockRect(zone.current, ZONE)
-  const { result } = renderHook(() => usePointerInput(stage, zone, enabled))
+  const { result } = renderHook(() => usePointerInput(stage, zones, enabled))
   return { input: (): RunnerInput => result.current, getByText: (text: string) => screen.getByText(text) }
 }
 

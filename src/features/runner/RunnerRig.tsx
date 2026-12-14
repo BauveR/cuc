@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useHeroGltf } from '@/features/hero3d/useHeroGltf'
 import { RunnerController } from './RunnerController'
@@ -12,17 +12,23 @@ interface RunnerRigProps {
   readonly animated: boolean
   /** Suelo y progreso de salida (ver stage.ts); se lee en cada frame. */
   readonly readStage: () => StageRead
+  /** Se llama solo cuando cambia: true = por encima del contenido. */
+  readonly onLift: (lifted: boolean) => void
 }
 
 /** Carga el GLB (Suspense) y mueve el personaje en cada frame (RunnerController). */
-export function RunnerRig({ input, animated, readStage }: RunnerRigProps) {
+export function RunnerRig({ input, animated, readStage, onLift }: RunnerRigProps) {
   const gltf = useHeroGltf(RUNNER.url)
   const controller = useMemo(() => new RunnerController(gltf), [gltf])
 
   useEffect(() => () => controller.dispose(), [controller])
-  useFrame(({ camera }, delta) =>
-    controller.tick(camera, input, animated ? Math.min(delta, 0.05) : 0, readStage()),
-  )
+  const lifted = useRef(false)
+  useFrame(({ camera }, delta) => {
+    const lift = controller.tick(camera, input, animated ? Math.min(delta, 0.05) : 0, readStage())
+    if (lift === lifted.current) return
+    lifted.current = lift
+    onLift(lift)
+  })
 
   return <primitive object={controller.group} />
 }
