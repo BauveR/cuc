@@ -39,14 +39,18 @@ export interface StageRead {
   readonly drop: DropRead
 }
 
-/** Hero: el suelo se queda quieto mientras corre al fondo (pinAt = inicio de la salida). */
+/**
+ * Hero: el suelo se queda quieto mientras corre al fondo (pinAt = inicio de
+ * la salida). Sin animación (`pin` false) no corre: el suelo sigue al hero.
+ */
 export const readHero = (
   hero: Element | null,
   stage: Element | null,
   ground: number,
   exit: { readonly start: number; readonly end: number },
+  pin = true,
 ): Omit<StageRead, 'drop'> => ({
-  ground: groundNdc(hero, stage, ground, exit.start),
+  ground: groundNdc(hero, stage, ground, pin ? exit.start : Infinity),
   exit: scrollProgress(hero, exit.start, exit.end),
 })
 

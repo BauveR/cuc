@@ -16,8 +16,10 @@ interface RunnerStage {
 /**
  * Localiza las secciones del viaje (una vez: el lienzo se monta tras el
  * load, con la página ya pintada) y lee su posición respecto al lienzo.
+ * `animated` false (reduced-motion): sin carrera al fondo, el suelo del hero
+ * sigue al scroll.
  */
-export const useRunnerStage = (stage: RefObject<HTMLElement | null>): RunnerStage => {
+export const useRunnerStage = (stage: RefObject<HTMLElement | null>, animated: boolean): RunnerStage => {
   const [els] = useState(() => {
     const drop = findSection(DROP.id)
     return { hero: findSection(HERO.id), drop, anchor: drop?.querySelector(DROP.anchor) ?? null }
@@ -27,10 +29,10 @@ export const useRunnerStage = (stage: RefObject<HTMLElement | null>): RunnerStag
 
   const read = useCallback(
     (): StageRead => ({
-      ...readHero(els.hero, stage.current, HERO.ground, exit),
+      ...readHero(els.hero, stage.current, HERO.ground, exit, animated),
       drop: readDrop(els.drop, els.anchor, stage.current, DROP.ground, DROP.activeAt),
     }),
-    [els, stage],
+    [els, stage, animated],
   )
   return { hero, drop, read }
 }

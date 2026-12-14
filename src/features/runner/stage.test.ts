@@ -55,6 +55,13 @@ describe('salida del hero', () => {
     expect(later.exit).toBeCloseTo(0.75)
     expect(readHero(el(-50, 1000), stage, 0.5, exit).ground).toBeLessThan(atStart.ground)
   })
+
+  it('sin animación el suelo no se fija: sigue al hero', () => {
+    const stage = el(0, 1000)
+    const exit = { start: 0.1, end: 0.5 }
+    const atStart = readHero(el(-100, 1000), stage, 0.5, exit, false)
+    expect(readHero(el(-400, 1000), stage, 0.5, exit, false).ground).toBeGreaterThan(atStart.ground)
+  })
 })
 
 describe('readDrop', () => {

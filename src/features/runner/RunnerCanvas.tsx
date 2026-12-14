@@ -38,7 +38,7 @@ interface RunnerCanvasProps {
  */
 export default function RunnerCanvas({ dpr, animated, onLift }: RunnerCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null)
-  const stage = useRunnerStage(stageRef)
+  const stage = useRunnerStage(stageRef, animated)
   const heroInView = useInViewport(stage.hero)
   const dropInView = useInViewport(stage.drop)
   const visible = usePageVisible()
