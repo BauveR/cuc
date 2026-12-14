@@ -37,7 +37,7 @@ export interface FooterContent {
   readonly rights: Text
 }
 
-export type ImageId = 'barcelona' | 'team'
+export type ImageId = 'city-barcelona' | 'city-cdmx' | 'team'
 
 /** Imágenes con alt: las del catálogo + la compuesta por capas (parallax). */
 export type MediaId = ImageId | 'mirror'

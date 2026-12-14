@@ -20,7 +20,7 @@ export function Home({ content }: HomeProps) {
       <ServicesSection content={content.services} imageAlt={media.mirror} />
       <IntegrationsSection content={content.integrations} />
       <ProcessSection content={content.process} />
-      <SectorsSection content={content.sectors} image={{ id: 'barcelona', alt: media.barcelona }} />
+      <SectorsSection content={content.sectors} media={media} />
       <CasesSection content={content.cases} image={{ id: 'team', alt: media.team }} />
       <CtaSection content={content.cta} />
     </>

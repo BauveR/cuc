@@ -8,7 +8,6 @@ igualmente por buena práctica y trazabilidad.
 
 | Archivo (`public/images/`) | Descripción | Autor | Origen |
 | -------------------------- | ----------- | ----- | ------ |
-| `barcelona-*` | Fachada modernista, Barcelona | Svitlana Shakalova | https://www.pexels.com/photo/34942067/ |
 | `team-*` | Equipo revisando documentos | Ivan S | https://www.pexels.com/photo/8117465/ |
 
 ## Procesado
@@ -22,6 +21,10 @@ igualmente por buena práctica y trazabilidad.
 
 - `public/images/parallax-*`: foto del responsable del proyecto (espejo de
   tráfico, Tokio), separada en capas y sin metadatos (ver `docs/15-parallax.md`).
+
+- `public/images/city-*`: fotos del responsable del proyecto (Barcelona y
+  Ciudad de México al atardecer), recortadas a 4:5 y **sin metadatos** (los
+  originales llevaban GPS, modelo y fecha; ver `docs/20-sectors-cities.md`).
 
 ## Vídeo
 

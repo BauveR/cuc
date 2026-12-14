@@ -11,10 +11,11 @@ interface ImageMeta {
 
 /**
  * Catálogo de imágenes servidas desde /public/images (CSP img-src 'self').
- * Fuente: Pexels (licencia Pexels). Créditos en docs/CREDITS.md.
+ * Fuente: Pexels (licencia Pexels) y fotos propias. Créditos en docs/CREDITS.md.
  */
 export const IMAGES: Readonly<Record<ImageId, ImageMeta>> = {
-  barcelona: { width: 1920, height: 1280 },
+  'city-barcelona': { width: 1920, height: 2400 },
+  'city-cdmx': { width: 1920, height: 2400 },
   team: { width: 1920, height: 1281 },
 }
 

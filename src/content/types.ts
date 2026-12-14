@@ -11,6 +11,7 @@ import type {
   IntegrationGroup,
   ProcessStep,
   Sector,
+  SectorCities,
   Highlight,
 } from './section-types.ts'
 
@@ -59,7 +60,7 @@ export interface SiteContent {
   readonly services: WithItems<Highlight>
   readonly integrations: WithItems<IntegrationGroup>
   readonly process: SectionHeading & { readonly steps: readonly ProcessStep[] }
-  readonly sectors: WithItems<Sector>
+  readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }
   readonly cases: WithItems<CaseStudy> & { readonly labels: CaseLabels }
   readonly cta: CtaContent
   readonly contact: ContactContent
