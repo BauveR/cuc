@@ -36,18 +36,12 @@ vec3 jSSS(vec3 L, vec3 N, vec3 V, vec3 col, float thin) {
 
 export const VERTEX_HEAD = 'attribute float aThick;\nuniform float uWobble;\n'
 
-/** Temblor de gelatina (igual en el pre-paso de profundidad: misma silueta). */
-const WOBBLE = /* glsl */ `#include <skinning_vertex>
+/** Tras el skinning: temblor de gelatina + datos para la translucidez. */
+export const VERTEX_SKINNING = /* glsl */ `#include <skinning_vertex>
+  vJPos = position; vJN = normal; vThick = aThick;
   float jw = sin(uTime * 22.0 + transformed.y * 28.0) * 0.6
            + sin(uTime * 31.0 + transformed.x * 35.0 + transformed.z * 20.0) * 0.4;
-  transformed += normalize(objectNormal) * jw * uWobble;`
-
-export const DEPTH_VERTEX_HEAD = 'uniform float uTime;\nuniform float uWobble;\n'
-export const DEPTH_SKINNING = WOBBLE
-
-/** Tras el skinning: temblor de gelatina + datos para la translucidez. */
-export const VERTEX_SKINNING = /* glsl */ `${WOBBLE}
-  vJPos = position; vJN = normal; vThick = aThick;
+  transformed += normalize(objectNormal) * jw * uWobble;
   vJW  = (modelMatrix * vec4(transformed, 1.0)).xyz;
   vJWN = normalize(mat3(modelMatrix) * objectNormal);`
 
@@ -83,7 +77,7 @@ export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <
   float jfr = pow(1.0 - abs(dot(Nw, V)), ${f(LOOK.rim)});
   float ja = mix(mix(${f(LOOK.center)}, ${f(LOOK.thickAlpha)}, vThick), ${f(LOOK.edge)}, jfr);
   float lum = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);
-  ja = max(ja, smoothstep(0.9, 1.2, lum) * ${f(LOOK.glow)});
+  ja = max(ja, smoothstep(0.9, 1.2, lum));
   ja = max(ja, min(1.0, length(sss) * 0.5 + bub * 0.4));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), jfr * 0.15);
   gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)};`

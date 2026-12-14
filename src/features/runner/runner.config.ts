@@ -37,21 +37,13 @@ export const LOOK = {
   /** Opacidad de los bordes y anchura del borde blanco (menor = más ancho). */
   edge: 0.95,
   rim: 2.2,
-  /**
-   * Cuánto se ve la cara de atrás a través del cuerpo. Prototipo: 0.35; con
-   * `glow` 0.5 dibujaba dobles contornos en piernas y cabeza al correr.
-   */
-  back: 0.12,
+  /** Cuánto se ve la cara de atrás a través del cuerpo. */
+  back: 0.35,
   /** Fuerza de la translucidez. */
   sss: 0.9,
   /** Opacidad del centro (zonas finas) y de las gruesas (tronco, cabeza). */
   center: 0.35,
   thickAlpha: 0.85,
-  /**
-   * Cuánto opacan las zonas muy iluminadas (0…1). Sobre el papel claro casi
-   * todo el cuerpo es "muy luminoso": a 1 (prototipo) se veía opaco.
-   */
-  glow: 0.5,
   /** Cantidad de burbujas de aire (0 = ninguna). */
   bubbles: 0.35,
 } as const
