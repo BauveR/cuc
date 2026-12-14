@@ -66,9 +66,9 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
     mixer,
     run,
     head: bones.find((b) => b.name === RUNNER.headBone),
-    dispose: () => {
-      mixer.stopAllAction()
-      materials.forEach((m) => m.dispose())
-    },
+    // Sin stopAllAction: StrictMode desmonta y vuelve a montar el mismo
+    // controlador (useMemo) y el clip quedaba parado → no caminaba al recargar.
+    // Los materiales liberados se recompilan solos si se vuelven a usar.
+    dispose: () => materials.forEach((m) => m.dispose()),
   }
 }

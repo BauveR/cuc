@@ -100,3 +100,14 @@ luminoso", así que se veía opaco aunque `center` fuera 0.35.
 
 No era falta de algo que reflejar: los reflejos (RoomEnvironment) ya están.
 Lo que faltaba era dejar ver lo que hay detrás.
+
+## Arreglo: no caminaba tras recargar
+
+En desarrollo, `StrictMode` monta, desmonta y vuelve a montar `RunnerRig`.
+El desmontaje llamaba a `dispose()`, que hacía `mixer.stopAllAction()`. El
+remontaje reutiliza el mismo `RunnerController` (memoizado), así que el clip
+`Run` quedaba parado: se deslizaba sin mover las piernas. Tras un hot-reload sí
+funcionaba (se creaba un controlador nuevo), de ahí que pareciera aleatorio.
+
+`dispose()` ya no para el clip (el mixer se libera con el controlador). Test:
+`RunnerController.test.ts` simula el doble montaje.
