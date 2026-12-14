@@ -1,5 +1,12 @@
-import { Color, FrontSide, MeshPhysicalMaterial, Vector3, type Side } from 'three'
-import { fragmentTail, GLSL_COMMON, VERTEX_HEAD, VERTEX_SKINNING } from './jellyShader'
+import { Color, FrontSide, MeshBasicMaterial, MeshPhysicalMaterial, Vector3, type Side } from 'three'
+import {
+  DEPTH_SKINNING,
+  DEPTH_VERTEX_HEAD,
+  fragmentTail,
+  GLSL_COMMON,
+  VERTEX_HEAD,
+  VERTEX_SKINNING,
+} from './jellyShader'
 import { LOOK } from './runner.config'
 
 /** Uniforms compartidos por todas las capas de la gominola (se actualizan por frame). */
@@ -44,5 +51,32 @@ export const createJellyMaterial = (uniforms: JellyUniforms, side: Side, alphaMu
   }
   // Clave de caché propia: front y back compilan programas distintos.
   material.customProgramCacheKey = () => `jelly-${side}-${alphaMul}`
+  return material
+}
+
+/**
+ * Pre-paso de profundidad: escribe solo la profundidad del cuerpo (sin color)
+ * antes de la capa frontal, que así pinta únicamente la superficie más
+ * cercana. Sin él, al cruzarse piernas y brazos el orden fijo de triángulos
+ * hace que la extremidad de atrás aparezca y desaparezca encima de la de
+ * delante (se ve "caminar mal"). Transparent: va en la lista transparente,
+ * ordenada por renderOrder (después de la capa interior).
+ */
+export const createJellyDepthMaterial = (uniforms: JellyUniforms): MeshBasicMaterial => {
+  // polygonOffset: un pelo más atrás, para que la capa frontal (misma
+  // geometría, otro programa) nunca pierda el test de profundidad por redondeo.
+  const material = new MeshBasicMaterial({
+    colorWrite: false,
+    transparent: true,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  })
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uTime: uniforms.uTime, uWobble: uniforms.uWobble })
+    shader.vertexShader =
+      DEPTH_VERTEX_HEAD + shader.vertexShader.replace('#include <skinning_vertex>', DEPTH_SKINNING)
+  }
+  material.customProgramCacheKey = () => 'jelly-depth'
   return material
 }
