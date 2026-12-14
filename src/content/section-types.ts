@@ -51,6 +51,12 @@ export interface Sector {
   readonly description: Text
 }
 
+/** Nombre visible de cada ciudad (pie de su foto en Sectores). */
+export interface SectorCities {
+  readonly barcelona: Text
+  readonly cdmx: Text
+}
+
 export interface CaseStudy {
   readonly id: string
   readonly sector: Text

@@ -26,7 +26,7 @@ describe('<ResponsiveImage />', () => {
 
   it('no tiene violaciones de accesibilidad', async () => {
     const { container } = renderWithProviders(
-      <ResponsiveImage id="barcelona" alt={media.barcelona} sizes="100vw" />,
+      <ResponsiveImage id="team" alt={media.team} sizes="100vw" />,
     )
     expect(await axe(container)).toHaveNoViolations()
   })

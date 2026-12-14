@@ -2,8 +2,9 @@ import type { SiteContent } from '../types.ts'
 
 export const sectors: SiteContent['sectors'] = {
   eyebrow: 'Sectores',
-  title: 'Pymes de Barcelona, cada una con sus retos',
-  intro: 'Conocemos el tejido empresarial de la ciudad y adaptamos la tecnología a cada sector.',
+  title: 'Barcelona–CDMX, cada una con sus retos',
+  intro: 'Conocemos el tejido empresarial de ambas ciudades y adaptamos la tecnología a cada sector.',
+  cities: { barcelona: 'Barcelona', cdmx: 'Ciudad de México' },
   items: [
     {
       id: 'retail',
