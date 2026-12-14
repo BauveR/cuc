@@ -44,7 +44,7 @@ export const LOOK = {
   /** Cuánto se ve la cara de atrás a través del cuerpo. */
   back: 0.35,
   /** Fuerza de la translucidez. */
-  sss: 0.9,
+  sss: 0.2,
   /** Opacidad del centro (zonas finas) y de las gruesas (tronco, cabeza). */
   center: 0.35,
   thickAlpha: 0.85,

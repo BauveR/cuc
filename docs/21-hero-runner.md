@@ -133,3 +133,16 @@ La clave es la exposición: bajar la luz neutra y dejar que dominen las de color
 Las luces son saturadas a propósito: sobre el cuerpo blanco el resultado
 se ve pastel. Resultado: turquesa en cuello y extremidades y azul en la cabeza.
 El cuerpo sigue claro y se le nota más el volumen.
+
+## Ajuste: el cuerpo como la cabeza (`LOOK.sss` 0.9 → 0.2)
+
+La cabeza se veía de cristal y el cuerpo blanco lechoso. Motivo: la
+translucidez (`sss`) se aplica según `aThick`. La cabeza queda lejos de su
+hueso y cuenta como "gruesa": no recibe translucidez. Brazos, piernas y
+tronco son "finos": se les sumaba luz crema y, además, la regla
+`ja = max(ja, length(sss) * 0.5 …)` los volvía casi opacos.
+
+Con `sss` 0.2 el cuerpo queda como la cabeza: cristal blanco-azulado,
+burbujas visibles y las líneas de la escena a través. El tinte turquesa que
+"atravesaba" las extremidades es ahora más sutil; el color de las luces se ve
+sobre todo en los bordes y en el sombreado.
