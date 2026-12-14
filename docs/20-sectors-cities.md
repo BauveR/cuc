@@ -47,7 +47,8 @@ alternando izquierda/derecha (texto alineado a su lado) y entrando desde
 abajo con el scroll (`data-enter="up"`, de asomar a `top 75%`: van saliendo
 uno tras otro). El texto de la sección (antetítulo, titular, entradilla)
 encabeza esa columna central. Las dos fotos van **a la misma altura**
-(ya no hay escalonado) en todos los anchos.
+(ya no hay escalonado) en todos los anchos y, en pantalla ancha, **empiezan
+donde termina ese texto** (fila 2, alineadas con el primer sector).
 
 | Ancho | Barcelona | Centro | Derecha |
 | ----- | --------- | ------ | ------- |
