@@ -1,0 +1,49 @@
+/**
+ * Personaje corredor del hero (gominola 3D). Valores portados del prototipo
+ * de Blender + three (media-src/runner/corredor_web.html), estilo "lisa":
+ * goma húmeda y brillante, sin azúcar.
+ */
+export const RUNNER = {
+  url: '/models/runner.glb',
+  clip: 'Run',
+  /** Hueso que bambolea encima de la animación. */
+  headBone: 'head',
+  /** Unidades/segundo al perseguir el cursor. */
+  speed: 2.2,
+  /** Posición inicial (x): a la derecha, lejos del titular. */
+  startX: 1.3,
+  /** Distancia mínima al objetivo para considerarse en marcha. */
+  arrive: 0.05,
+  camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
+  jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012 },
+  /** Muelles: rigidez k y amortiguación d. */
+  springs: { squash: [260, 9], lean: [140, 7], head: [90, 4] },
+  lights: {
+    sky: 0xcfe8ff,
+    ground: 0xd4f5dc,
+    blue: { color: 0x9fd0ff, intensity: 6, offset: [-1.6, 1.4, -0.6] },
+    green: { color: 0xa8f0c0, intensity: 5, offset: [1.6, 0.6, 1.2] },
+    sun: { intensity: 1.3, position: [2, 4, 3] },
+  },
+} as const
+
+/** Aspecto de la gominola (preset "lisa"). */
+export const LOOK = {
+  color: 0xf7f9ff,
+  /** Color de la luz que atraviesa el cuerpo. */
+  inside: 0xfff4ea,
+  roughness: 0.12,
+  clearcoat: 1,
+  /** Opacidad de los bordes y anchura del borde blanco (menor = más ancho). */
+  edge: 0.95,
+  rim: 2.2,
+  /** Cuánto se ve la cara de atrás a través del cuerpo. */
+  back: 0.35,
+  /** Fuerza de la translucidez. */
+  sss: 0.9,
+  /** Opacidad del centro (zonas finas) y de las gruesas (tronco, cabeza). */
+  center: 0.35,
+  thickAlpha: 0.85,
+  /** Cantidad de burbujas de aire (0 = ninguna). */
+  bubbles: 0.35,
+} as const
