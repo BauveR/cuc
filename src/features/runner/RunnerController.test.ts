@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import {
+  AnimationClip,
+  Bone,
+  BoxGeometry,
+  Group,
+  NumberKeyframeTrack,
+  PerspectiveCamera,
+  Skeleton,
+  SkinnedMesh,
+  type Object3D,
+} from 'three'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RunnerController } from './RunnerController'
+import type { RunnerInput } from './usePointerInput'
+
+/** GLB falso: caja con esqueleto root → hips y un clip "Run" que mueve hips. */
+const fakeGltf = (): GLTF => {
+  const [root, hips] = ['root', 'hips'].map((name) => Object.assign(new Bone(), { name })) as [Bone, Bone]
+  root.add(hips)
+  const mesh = new SkinnedMesh(new BoxGeometry(0.4, 1, 0.3))
+  mesh.add(root)
+  mesh.bind(new Skeleton([root, hips]))
+  const run = new AnimationClip('Run', 1, [new NumberKeyframeTrack('hips.position[x]', [0, 1], [0, 0.5])])
+  return { scene: new Group().add(mesh), animations: [run] } as unknown as GLTF
+}
+
+const hipsOf = (root: Object3D): Object3D | undefined => root.getObjectByName('hips')
+
+describe('RunnerController', () => {
+  it('sigue corriendo tras dispose + reutilización (doble montaje de StrictMode)', () => {
+    const controller = new RunnerController(fakeGltf())
+    controller.dispose() // desmontaje simulado: el mismo controlador se vuelve a montar
+    const camera = new PerspectiveCamera(30, 1, 0.1, 50)
+    camera.position.set(0, 0.9, 6)
+    camera.updateMatrixWorld()
+    const input: RunnerInput = { pointer: { x: -0.9, y: 0 }, jumps: 0 }
+    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60)
+    expect(hipsOf(controller.group)?.position.x).toBeGreaterThan(0) // el clip avanza
+  })
+})
