@@ -59,3 +59,11 @@ Configuración (`runner.config.ts`):
   que revisarlo a mano.
 - Móvil (sin escena fija en Servicios, foto apilada) y ajuste fino del punto
   de aterrizaje si la x guardada cae fuera de la foto.
+
+## Ajuste: aterriza donde termina la foto
+
+`drops[0].ground` 0.62 → **1**: ahora queda de pie sobre el borde inferior de
+la foto, no a media altura junto al título. Comprobado en vista estrecha
+(< 1024 px, foto apilada): aterriza justo en el pie de la foto, dentro de la
+pantalla. En escritorio la foto fija acaba cerca del pie de la pantalla, así
+que el personaje queda abajo.

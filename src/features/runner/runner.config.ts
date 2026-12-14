@@ -20,12 +20,12 @@ export const RUNNER = {
    * Viaje entre secciones. Suelo = línea a `ground` (0 arriba, 1 abajo) del
    * elemento `anchor` de la sección (o de la sección entera).
    * Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
-   * `drops`: secciones en las que cae después (por ahora, Servicios: debajo
-   * del título, sobre la foto). Activa cuando su borde superior pasa
+   * `drops`: secciones en las que cae después (por ahora, Servicios: de pie
+   * justo donde termina la foto, ground 1). Activa cuando su borde superior pasa
    * `activeAt` de la pantalla.
    */
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
-  drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 0.62, activeAt: 0.15 }],
+  drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
   /** Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba. */
   journey: { flyKick: 2, flyAccel: 14 },
   /** Brazos por la gravedad: rad por unidad/s de velocidad vertical, tope, eje del hueso y muelle. */
