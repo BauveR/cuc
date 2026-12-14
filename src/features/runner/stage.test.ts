@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { RUNNER } from './runner.config'
-import { findSection, groundNdc } from './stage'
+import { findSection, groundNdc, readHero, scrollProgress } from './stage'
 
 const el = (top: number, height: number): Element => {
   const div = document.createElement('div')
@@ -35,6 +35,25 @@ describe('groundNdc', () => {
     camera.updateMatrixWorld()
     const origin = new Vector3(0, 0, 0).project(camera)
     expect(1 - RUNNER.stops[0].ground * 2).toBeCloseTo(origin.y, 2)
+  })
+})
+
+describe('salida del hero', () => {
+  it('progreso entre dos fracciones scrolleadas', () => {
+    expect(scrollProgress(el(100, 1000), 0.1, 0.5)).toBe(0) // aún no ha subido
+    expect(scrollProgress(el(-300, 1000), 0.1, 0.5)).toBeCloseTo(0.5)
+    expect(scrollProgress(el(-900, 1000), 0.1, 0.5)).toBe(1)
+    expect(scrollProgress(null, 0.1, 0.5)).toBe(0)
+  })
+
+  it('el suelo se queda quieto desde el inicio de la salida', () => {
+    const stage = el(0, 1000)
+    const exit = { start: 0.1, end: 0.5 }
+    const atStart = readHero(el(-100, 1000), stage, 0.5, exit)
+    const later = readHero(el(-400, 1000), stage, 0.5, exit)
+    expect(later.ground).toBeCloseTo(atStart.ground)
+    expect(later.exit).toBeCloseTo(0.75)
+    expect(readHero(el(-50, 1000), stage, 0.5, exit).ground).toBeLessThan(atStart.ground)
   })
 })
 

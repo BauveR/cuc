@@ -9,10 +9,10 @@ import { usePageVisible } from '@/hooks/usePageVisible'
 import { applyRoomEnvironment } from './roomEnvironment'
 import { RunnerRig } from './RunnerRig'
 import { RUNNER } from './runner.config'
-import { findSection, groundNdc } from './stage'
+import { findSection, readHero } from './stage'
 import { usePointerInput } from './usePointerInput'
 
-const { camera: CAM, lights, stops } = RUNNER
+const { camera: CAM, lights, stops, exit } = RUNNER
 const [HERO] = stops
 
 /** Reflejos del barniz (ver applyRoomEnvironment). */
@@ -41,7 +41,7 @@ export default function RunnerCanvas({ dpr, animated }: RunnerCanvasProps) {
   const visible = usePageVisible()
   const active = inView && visible
   const input = usePointerInput(stageRef, zoneRef, animated && active)
-  const readGround = useCallback(() => groundNdc(zoneRef.current, stageRef.current, HERO.ground), [zoneRef])
+  const readStage = useCallback(() => readHero(zoneRef.current, stageRef.current, HERO.ground, exit), [zoneRef])
 
   useEffect(() => {
     if (!active) return
@@ -71,7 +71,7 @@ export default function RunnerCanvas({ dpr, animated }: RunnerCanvasProps) {
         <directionalLight castShadow intensity={lights.sun.intensity} position={[...lights.sun.position]} />
         <ModelErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <RunnerRig input={input} animated={animated} readGround={readGround} />
+            <RunnerRig input={input} animated={animated} readStage={readStage} />
           </Suspense>
         </ModelErrorBoundary>
       </Canvas>

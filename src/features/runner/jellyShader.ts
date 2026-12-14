@@ -8,7 +8,7 @@ import { LOOK } from './runner.config'
  */
 export const GLSL_COMMON = /* glsl */ `
 varying vec3 vJPos; varying vec3 vJN; varying vec3 vJW; varying vec3 vJWN; varying float vThick;
-uniform float uTime;
+uniform float uTime; uniform float uFade;
 uniform vec3 uLP[2]; uniform vec3 uLC[2]; uniform vec3 uSunDir; uniform vec3 uSunCol;
 vec3 jHash3(vec3 p) {
   p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
@@ -80,4 +80,4 @@ export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <
   ja = max(ja, smoothstep(0.9, 1.2, lum) * ${f(LOOK.glow)});
   ja = max(ja, min(1.0, length(sss) * 0.5 + bub * 0.4));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), jfr * 0.15);
-  gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)};`
+  gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)} * uFade;`

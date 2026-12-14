@@ -31,7 +31,7 @@ describe('material gominola', () => {
     const front = compile(FrontSide, 1)
     const back = compile(BackSide, 0.35)
     expect(back.material.depthWrite).toBe(false)
-    expect(back.shader.fragmentShader).toContain('* 0.350;')
+    expect(back.shader.fragmentShader).toContain('* 0.350 * uFade;')
     expect(back.material.customProgramCacheKey()).not.toBe(front.material.customProgramCacheKey())
   })
 })

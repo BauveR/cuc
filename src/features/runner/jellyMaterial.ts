@@ -6,6 +6,8 @@ import { LOOK } from './runner.config'
 export const createJellyUniforms = () => ({
   uTime: { value: 0 },
   uWobble: { value: 0 },
+  /** Opacidad global (la salida lo desvanece). */
+  uFade: { value: 1 },
   /** Luces de color que atraviesan el cuerpo: posición y color×intensidad. */
   uLP: { value: [new Vector3(), new Vector3()] },
   uLC: { value: [new Color(), new Color()] },

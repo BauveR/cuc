@@ -21,6 +21,12 @@ export const RUNNER = {
    * 1 abajo). Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
    */
   stops: [{ id: SECTION_IDS.intro, ground: 0.654 }],
+  /**
+   * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
+   * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`
+   * unidades hacia el fondo.
+   */
+  exit: { start: 0.03, end: 0.5, depth: 14 },
   camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
   jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012 },
   /** Muelles: rigidez k y amortiguación d. */
