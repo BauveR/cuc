@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BackSide, Bone, BoxGeometry, FrontSide, Mesh, type WebGLProgramParametersWithUniforms } from 'three'
 import { createJellyMaterial, createJellyUniforms } from './jellyMaterial'
+import { fragmentTail } from './jellyShader'
 import { addThickness, boneSegments } from './thickness'
 
 const compile = (side: typeof FrontSide | typeof BackSide, alpha: number) => {
@@ -33,6 +34,18 @@ describe('material gominola', () => {
     expect(back.material.depthWrite).toBe(false)
     expect(back.shader.fragmentShader).toContain('* 0.350 * uFade;')
     expect(back.material.customProgramCacheKey()).not.toBe(front.material.customProgramCacheKey())
+  })
+})
+
+describe('aspecto propio (la lombriz rosa)', () => {
+  it('otro color = otro programa; el corredor sigue con el suyo', async () => {
+    const { WORM_LOOK } = await import('@/features/worm/worm.config')
+    const uniforms = createJellyUniforms()
+    const runner = createJellyMaterial(uniforms, FrontSide, 1)
+    const worm = createJellyMaterial(uniforms, FrontSide, 1, WORM_LOOK)
+    expect(worm.customProgramCacheKey()).not.toBe(runner.customProgramCacheKey())
+    expect(worm.color.getHex()).toBe(WORM_LOOK.color)
+    expect(fragmentTail(1, WORM_LOOK)).not.toBe(fragmentTail(1))
   })
 })
 

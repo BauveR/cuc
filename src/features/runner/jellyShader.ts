@@ -1,6 +1,9 @@
 import { Color } from 'three'
 import { LOOK } from './runner.config'
 
+/** Aspecto de una gominola (el corredor usa LOOK; la lombriz, el suyo en rosa). */
+export type JellyLook = { readonly [K in keyof typeof LOOK]: number }
+
 /**
  * GLSL de la gominola, inyectado en MeshPhysicalMaterial (onBeforeCompile).
  * Gelatina de cristal: el lienzo va sobre el DOM (no puede refractar la
@@ -38,7 +41,7 @@ const vec = (hex: number) => {
 }
 
 /** Final del fragment: refracción teñida, translucidez y opacidad por grosor/borde. */
-export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <dithering_fragment>
+export const fragmentTail = (alphaMul: number, look: JellyLook = LOOK): string => /* glsl */ `#include <dithering_fragment>
   vec3 V = normalize(cameraPosition - vJW);
   vec3 Nw = normalize(vJWN) * (gl_FrontFacing ? 1.0 : -1.0);
   float ndv = clamp(dot(Nw, V), 0.0, 1.0);
@@ -46,18 +49,18 @@ export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <
 
   // Absorción (Beer-Lambert): más recorrido dentro = más azul y más oscuro.
   float path = mix(0.3, 0.75, vThick) * mix(1.0, 0.6, pow(1.0 - ndv, 2.0));
-  vec3 tint = mix(${vec(LOOK.shallow)}, ${vec(LOOK.deep)}, smoothstep(0.05, 1.4, path));
+  vec3 tint = mix(${vec(look.shallow)}, ${vec(look.deep)}, smoothstep(0.05, 1.4, path));
   tint *= mix(1.1, 0.75, path);
 
   // Lo que se ve a través: el entorno refractado (dos muestras = bandas de cristal).
   vec3 seen = vec3(0.35);
   #ifdef ENVMAP_TYPE_PMREM
-    vec3 r1 = refract(-V, Nw, ${f(1 / LOOK.ior)});
-    vec3 r2 = refract(-V, Nw, ${f(1 / (LOOK.ior * LOOK.ior))});
+    vec3 r1 = refract(-V, Nw, ${f(1 / look.ior)});
+    vec3 r2 = refract(-V, Nw, ${f(1 / (look.ior * look.ior))});
     seen = textureLod(envMap, envMapRotation * r1, 1.5).rgb * 0.6
          + textureLod(envMap, envMapRotation * r2, 3.0).rgb * 0.4;
   #endif
-  gl_FragColor.rgb += seen * tint * ${f(LOOK.refraction)};
+  gl_FragColor.rgb += seen * tint * ${f(look.refraction)};
 
   vec3 sss = vec3(0.0);
   for (int i = 0; i < 2; i++) {
@@ -66,12 +69,12 @@ export const fragmentTail = (alphaMul: number): string => /* glsl */ `#include <
     sss += jSSS(normalize(Lv), Nw, V, uLC[i] * att, thin);
   }
   sss += jSSS(uSunDir, Nw, V, uSunCol, thin);
-  sss = (sss + 0.06 * thin) * ${vec(LOOK.shallow)} * ${f(LOOK.sss)};
+  sss = (sss + 0.06 * thin) * ${vec(look.shallow)} * ${f(look.sss)};
   gl_FragColor.rgb += sss;
 
-  float jfr = pow(1.0 - ndv, ${f(LOOK.rim)});
-  float ja = mix(mix(${f(LOOK.center)}, ${f(LOOK.thickAlpha)}, vThick), ${f(LOOK.edge)}, jfr);
+  float jfr = pow(1.0 - ndv, ${f(look.rim)});
+  float ja = mix(mix(${f(look.center)}, ${f(look.thickAlpha)}, vThick), ${f(look.edge)}, jfr);
   float lum = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);
-  ja = max(ja, smoothstep(0.85, 1.2, lum) * ${f(LOOK.glow)});
+  ja = max(ja, smoothstep(0.85, 1.2, lum) * ${f(look.glow)});
   gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.9, 1.0, 1.0), jfr * 0.2);
   gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)} * uFade;`

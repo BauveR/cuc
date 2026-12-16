@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { GpuState } from '@/features/hero3d/useGpuTier'
+import { resetWebGLCache } from '@/lib/webgl'
+import { axe, renderWithProviders, screen, setMatchMedia } from '@/test/renderWithProviders'
+import { WormLayer } from './WormLayer'
+
+const gpu = vi.hoisted(() => ({ state: undefined as GpuState }))
+vi.mock('@/features/hero3d/useGpuTier', () => ({ useGpuTier: () => gpu.state }))
+vi.mock('@/hooks/useAfterLoad', () => ({ useAfterLoad: () => true }))
+vi.mock('./WormCanvas', () => ({
+  default: ({ animated }: { animated: boolean }) => <div data-testid="worm-canvas" data-animated={String(animated)} />,
+}))
+
+const withWebGL = (available: boolean) =>
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => (available ? {} : null)) as never)
+
+describe('<WormLayer />', () => {
+  beforeEach(() => {
+    resetWebGLCache()
+    gpu.state = { tier: 2, isMobile: false }
+  })
+  afterEach(() => {
+    resetWebGLCache()
+    setMatchMedia(() => false)
+  })
+
+  it('decorativa, sin eventos, con la parte de arriba fundida; carga el lienzo', async () => {
+    withWebGL(true)
+    const { container } = renderWithProviders(<WormLayer className="absolute" />)
+    const layer = screen.getByTestId('worm-layer')
+    expect(layer).toHaveAttribute('aria-hidden', 'true')
+    expect(layer).toHaveClass('pointer-events-none', 'absolute')
+    expect(layer.className).toContain('mask-image')
+    expect(await screen.findByTestId('worm-canvas')).toHaveAttribute('data-animated', 'true')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('con reduced-motion aparece en reposo (sin animar)', async () => {
+    withWebGL(true)
+    setMatchMedia((q) => q.includes('prefers-reduced-motion'))
+    renderWithProviders(<WormLayer />)
+    expect(await screen.findByTestId('worm-canvas')).toHaveAttribute('data-animated', 'false')
+  })
+
+  it('sin WebGL o sin GPU capaz, no aparece', () => {
+    withWebGL(false)
+    renderWithProviders(<WormLayer />)
+    expect(screen.queryByTestId('worm-canvas')).toBeNull()
+    resetWebGLCache()
+    withWebGL(true)
+    gpu.state = { tier: 0, isMobile: false }
+    renderWithProviders(<WormLayer />)
+    expect(screen.queryByTestId('worm-canvas')).toBeNull()
+  })
+})

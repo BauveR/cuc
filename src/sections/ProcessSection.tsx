@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Heading } from '@/components/ui/Heading'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type SiteContent } from '@/content/site'
+import { WormLayer } from '@/features/worm/WormLayer'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { ProcessStep } from './process/ProcessStep'
 import { StepCounter } from './process/StepCounter'
@@ -20,7 +21,8 @@ interface ProcessSectionProps {
  * cuelga del header) con contador del paso
  * activo; a la derecha, los pasos en una <ol> sobre un raíl que se rellena
  * con el scroll. Cada paso se enciende al cruzar la línea de lectura.
- * Con reduced-motion: todo visible y sin atenuar, raíl lleno.
+ * Detrás del título, la lombriz de gominola (WormLayer). Con reduced-motion:
+ * todo visible y sin atenuar, raíl lleno, la lombriz ya en reposo.
  */
 export function ProcessSection({ content }: ProcessSectionProps) {
   const list = useRef<HTMLOListElement>(null)
@@ -32,7 +34,9 @@ export function ProcessSection({ content }: ProcessSectionProps) {
   return (
     <Section id={SECTION_IDS.process} labelledBy={TITLE_ID}>
       <div className="grid gap-stack md:grid-cols-12 md:gap-gutter">
-        <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start">
+        <div className="relative flex flex-col gap-10 pb-44 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start md:pb-52">
+          {/* Fondo: la lombriz cae por detrás del título y reposa bajo el contador. */}
+          <WormLayer className="absolute inset-x-0 bottom-0 -z-10 h-[30rem] md:h-[40rem]" />
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
           <StepCounter active={active ?? steps.length - 1} total={steps.length} />
         </div>

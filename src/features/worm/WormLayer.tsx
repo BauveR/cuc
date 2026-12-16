@@ -1,0 +1,37 @@
+import { Suspense, lazy } from 'react'
+import { useGpuTier } from '@/features/hero3d/useGpuTier'
+import { dprForGpu } from '@/features/hero3d/quality'
+import { useAfterLoad } from '@/hooks/useAfterLoad'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { cx } from '@/lib/cx'
+import { supportsWebGL } from '@/lib/webgl'
+
+// Chunk propio (vendor-three ya compartido con el corredor).
+const WormCanvas = lazy(() => import('./WormCanvas'))
+
+/**
+ * Capa de fondo con la lombriz de gominola rosa (detrás del texto, sin
+ * eventos, decorativa). Se monta tras el load; sin WebGL o GPU sin
+ * capacidad, no aparece. La parte de arriba se funde (máscara) para que
+ * al caer no se vea el borde del lienzo.
+ */
+export function WormLayer({ className }: { readonly className?: string }) {
+  const reducedMotion = usePrefersReducedMotion()
+  const canTry = useAfterLoad() && supportsWebGL()
+  const gpu = useGpuTier(canTry)
+  const dpr = canTry && gpu ? dprForGpu(gpu) : null
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="worm-layer"
+      className={cx('pointer-events-none [mask-image:linear-gradient(to_bottom,transparent,black_30%)]', className)}
+    >
+      {dpr && (
+        <Suspense fallback={null}>
+          <WormCanvas dpr={dpr} animated={!reducedMotion} />
+        </Suspense>
+      )}
+    </div>
+  )
+}
