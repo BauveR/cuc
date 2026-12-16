@@ -1,35 +1,35 @@
 import { Plane, Raycaster, Vector2, Vector3, type Camera } from 'three'
+import type { BowlWorld } from './bowlWorld'
+import { HEARTS } from './hearts.config'
+import { nearestTarget, type Held } from './pointerTargets'
 import { WORM } from './worm.config'
-import type { Point, WormChain } from './wormChain'
 import type { WormInput } from './useWormInput'
 
 const { wobble: W, radius, drag } = WORM
-/** Distancia del rayo a un punto para cogerla (holgura sobre el radio). */
-const GRAB = radius * 2.2
 const FLOOR = new Plane(new Vector3(0, 1, 0), 0)
 const caster = new Raycaster()
 const ndc = new Vector2()
 const at = new Vector3()
 
 /**
- * Cursor y lombriz: encima → mano; pulsado → la coge por ese punto y la lleva
- * (elástica) por un plano de frente; al soltar cae con su impulso, limitado.
- * `pin(k)` interpola el agarre en cada subpaso. Cerca → se aparta.
+ * Cursor y gominolas (lombriz y corazones): encima → mano; pulsado → coge lo
+ * que hay debajo y lo lleva (elástico) por un plano de frente; al soltar cae
+ * con su impulso, limitado. `pin(k)` interpola el agarre en cada subpaso.
+ * Cerca sin cogerlas → tiemblan y se apartan.
  */
 export class WormPointer {
-  private index = -1
+  /** El cursor está sobre alguna (último frame). */
+  hovering = false
+  private held: Held | null = null
   private readonly plane = new Plane(new Vector3(0, 0, 1), 0)
   private readonly from = new Vector3()
   private readonly to = new Vector3()
 
-  constructor(private readonly chain: WormChain) {}
+  constructor(private readonly world: BowlWorld) {}
 
-  /** El cursor está sobre ella (último frame). */
-  hovering = false
+  get dragging(): boolean { return this.held !== null } // prettier-ignore
 
-  get dragging(): boolean { return this.index >= 0 } // prettier-ignore
-
-  /** Devuelve el temblor extra de este frame. */
+  /** Devuelve el temblor extra de la lombriz este frame. */
   update(camera: Camera, input: WormInput, dt: number): number {
     if (!input.pointer) {
       input.hovering = this.hovering = false
@@ -37,64 +37,59 @@ export class WormPointer {
       return 0
     }
     caster.setFromCamera(ndc.set(input.pointer.x, input.pointer.y), camera)
-    if (this.dragging) {
+    if (this.held) {
       if (!input.pressed) return this.release(), 0
       this.from.copy(this.to)
       // Elástico: el agarre persigue al cursor (no salta con él).
       if (caster.ray.intersectPlane(this.plane, at)) this.to.lerp(at.setY(Math.max(at.y, radius)), Math.min(1, dt * drag.follow))
+      this.held.touch()
       return W.poke * dt * 60
     }
-    const near = this.nearest()
-    input.hovering = this.hovering = near.d < GRAB
-    if (input.pressed && input.hovering) return this.grab(near.i), W.poke * 4
+    const near = nearestTarget(caster.ray, this.world)
+    input.hovering = this.hovering = near !== null
+    if (input.pressed && near) return this.grab(near), W.poke * 4
     return this.poke(dt)
   }
 
-  /** Subpaso `k` (0…1) del frame: el punto cogido va del agarre anterior al actual. */
+  /** Subpaso `k` (0…1) del frame: lo cogido va del agarre anterior al actual. */
   pin(k: number): void {
-    if (!this.dragging) return
+    if (!this.held) return
     const p = new Vector3().lerpVectors(this.from, this.to, k)
-    this.chain.pin(this.index, { x: p.x, y: p.y, z: p.z })
+    this.held.pin({ x: p.x, y: p.y, z: p.z })
   }
 
-  private nearest(): { i: number; d: number } {
-    return this.chain.points.reduce(
-      (best, p, i) => {
-        const d = caster.ray.distanceToPoint(at.set(p.x, p.y, p.z))
-        return d < best.d ? { i, d } : best
-      },
-      { i: -1, d: Infinity },
-    )
-  }
-
-  private grab(i: number): void {
-    const p = this.chain.points[i] as Point
-    this.index = i
-    this.plane.constant = -p.z
-    this.from.set(p.x, p.y, p.z)
+  private grab(held: Held): void {
+    this.held = held
+    this.plane.constant = -held.at.z
+    this.from.set(held.at.x, held.at.y, held.at.z)
     this.to.copy(this.from)
   }
 
   private release(): void {
-    if (!this.dragging) return
-    this.index = -1
-    this.chain.pin(0, null)
-    this.chain.clampSpeed(drag.throw)
+    this.held?.pin(null)
+    this.held = null
   }
 
-  /** Cerca sin cogerla: la aparta un poco (en el suelo) y devuelve el temblor extra. */
+  /** Cerca sin cogerlas: las aparta un poco (en el suelo); devuelve el temblor extra de la lombriz. */
   private poke(dt: number): number {
     if (!caster.ray.intersectPlane(FLOOR, at)) return 0
+    const near = (x: number, z: number, cb: (f: number, ux: number, uz: number) => void) => {
+      const d = Math.hypot(x - at.x, z - at.z)
+      if (d < W.near && d > 0) cb(1 - d / W.near, (x - at.x) / d, (z - at.z) / d)
+    }
     let extra = 0
-    this.chain.points.forEach((p, i) => {
-      const dx = p.x - at.x
-      const dz = p.z - at.z
-      const d = Math.hypot(dx, dz)
-      if (d >= W.near || d === 0) return
-      const f = 1 - d / W.near
-      extra = Math.max(extra, W.poke * f * dt * 60)
-      this.chain.push(i, (dx / d) * f * 0.6, (dz / d) * f * 0.6, dt)
-    })
+    this.world.chain.points.forEach((p, i) =>
+      near(p.x, p.z, (f, ux, uz) => {
+        extra = Math.max(extra, W.poke * f * dt * 60)
+        this.world.chain.push(i, ux * f * 0.6, uz * f * 0.6, dt)
+      }),
+    )
+    for (const h of this.world.hearts.filter((b) => b.dropped)) {
+      near(h.p.x, h.p.z, (f, ux, uz) => {
+        h.jiggle += HEARTS.wobble.touch * f * dt * 60
+        h.push(ux * f * 0.4, uz * f * 0.4, dt)
+      })
+    }
     return extra
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { WORM } from './worm.config'
+import { BowlWorld } from './bowlWorld'
 import { WormChain } from './wormChain'
 import { WormPointer } from './wormPointer'
 import type { WormInput } from './useWormInput'
@@ -26,7 +27,7 @@ const input = (pointer: WormInput['pointer'], pressed = false): WormInput => ({ 
 describe('WormPointer', () => {
   it('encima de la lombriz → hovering (mano); lejos, no', () => {
     const cam = camera()
-    const pointer = new WormPointer(lying())
+    const pointer = new WormPointer(new BowlWorld(lying()))
     const over = input(ndcOf(cam, 0, WORM.radius, 0))
     pointer.update(cam, over, DT)
     expect(over.hovering).toBe(true)
@@ -38,7 +39,7 @@ describe('WormPointer', () => {
   it('pulsada la coge, la levanta con el cursor (elástica) y al soltar cae', () => {
     const cam = camera()
     const chain = lying()
-    const pointer = new WormPointer(chain)
+    const pointer = new WormPointer(new BowlWorld(chain))
     const st = input(ndcOf(cam, 0, WORM.radius, 0))
     pointer.update(cam, st, DT)
     st.pressed = true

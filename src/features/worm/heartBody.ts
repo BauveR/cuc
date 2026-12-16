@@ -23,6 +23,9 @@ export class HeartBody {
   jiggle = 0
   /** Límite lateral (|x|), el mismo que la lombriz. */
   xLimit = Infinity
+  /** Cogido con el cursor: se queda donde diga. */
+  private held: Point | null = null
+  private lastDt = 1 / 120
 
   constructor(readonly radius: number) {}
 
@@ -32,8 +35,25 @@ export class HeartBody {
     this.dropped = true
   }
 
+  /** Cogerlo y llevarlo a `at` (null = soltarlo: sigue con su velocidad, limitada a `throwSpeed`). */
+  pin(at: Point | null, throwSpeed = MAX_SPEED): void {
+    this.held = at && { ...at }
+    if (at) return
+    const v = Math.hypot(this.p.x - this.q.x, this.p.y - this.q.y, this.p.z - this.q.z) / this.lastDt
+    if (v <= throwSpeed) return
+    const k = throwSpeed / v
+    const { p, q } = this
+    Object.assign(q, { x: p.x - (p.x - q.x) * k, y: p.y - (p.y - q.y) * k, z: p.z - (p.z - q.z) * k })
+  }
+
+  /** Empujarlo (u/s) —el cursor que pasa cerca—. */
+  push(vx: number, vz: number, dt: number): void {
+    Object.assign(this.q, { x: this.q.x - vx * dt, z: this.q.z - vz * dt })
+  }
+
   step(dt: number): number {
     if (!this.dropped) return 0
+    this.lastDt = dt
     const { p, q } = this
     const v = [(p.x - q.x) * drag, (p.y - q.y) * drag - gravity * dt * dt, (p.z - q.z) * drag]
     const k = Math.min(1, (MAX_SPEED * dt) / (Math.hypot(...v) || 1))
@@ -41,6 +61,7 @@ export class HeartBody {
     Object.assign(q, p)
     const x = Math.min(this.xLimit, Math.max(-this.xLimit, p.x + vx))
     Object.assign(p, { x, y: p.y + vy, z: Math.min(depth[1], Math.max(depth[0], p.z + vz)) })
+    if (this.held) Object.assign(p, this.held)
     if (!settle(p, this.radius)) return 0
     const hit = -vy / Math.max(dt, 1e-6)
     this.impact = Math.max(this.impact, hit)

@@ -43,7 +43,7 @@ export class WormController {
     const rest = WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))
     const chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
     this.world = new BowlWorld(chain)
-    this.pointer = new WormPointer(chain)
+    this.pointer = new WormPointer(this.world)
     this.tube = new WormTube(rest.length, WORM.radius)
     this.hearts = new HeartsView(heart, this.world.hearts, this.uniforms)
     this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
