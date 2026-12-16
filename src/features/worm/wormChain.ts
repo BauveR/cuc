@@ -1,6 +1,6 @@
 import { WORM } from './worm.config'
 
-const { gravity, drag, friction, bounce } = WORM.fall
+const { gravity, drag, friction, bounce, depth } = WORM.fall
 const { iterations, bend } = WORM.solver
 
 export interface Point {
@@ -13,8 +13,8 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
 
 /**
  * Cuerda de gelatina (Verlet): puntos con gravedad, tramos de longitud fija,
- * flexión mínima (no se dobla del todo sobre sí misma) y suelo y = radio con
- * rozamiento. Sin three: se testea sola. `step` devuelve la velocidad del
+ * flexión mínima (no se dobla del todo sobre sí misma), suelo y = radio con
+ * rozamiento y límites de profundidad (no se acerca de más a la cámara). Sin three: se testea sola. `step` devuelve la velocidad del
  * impacto más fuerte de este paso (para el temblor).
  */
 export class WormChain {
@@ -64,7 +64,7 @@ export class WormChain {
       const span = ((this.lengths[i] ?? 0) + (this.lengths[i + 1] ?? 0)) * bend
       this.keep(pts[i] as Point, pts[i + 2] as Point, span, false)
     }
-    for (const p of pts) p.y = Math.max(p.y, this.floor)
+    for (const p of pts) Object.assign(p, { y: Math.max(p.y, this.floor), z: Math.min(depth[1], Math.max(depth[0], p.z)) })
   }
 
   /** Lleva a y b a distancia `len` (exacta) o al menos `len` (exact = false). */

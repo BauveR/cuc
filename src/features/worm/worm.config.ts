@@ -11,8 +11,12 @@ export const WORM = {
   url: '/models/lombriz.glb',
   /** Radio del cuerpo: los puntos de la cadena no bajan del suelo menos de esto. */
   radius: 0.05,
-  /** Caída: gravedad, amortiguación del aire y rozamiento del suelo (por paso). */
-  fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25 },
+  /**
+   * Caída: gravedad, amortiguación del aire, rozamiento del suelo y rebote
+   * (por paso); `depth`: límites en z (hacia el fondo / hacia la cámara): si se
+   * acerca demasiado, la perspectiva la baja y se corta por abajo.
+   */
+  fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25, depth: [-0.3, 0.1] },
   /** Iteraciones de las restricciones y flexión mínima (fracción de dos tramos rectos). */
   solver: { iterations: 10, bend: 0.88 },
   /**
@@ -20,17 +24,17 @@ export const WORM = {
    * arriba a `top`, flotando (`bob` de amplitud a `bobRate` rad/s). `sway`:
    * un poco de profundidad para que al caer no se pliegue en un plano.
    */
-  start: { top: 1.5, bob: 0.02, bobRate: 1.6, sway: 0.015 },
+  start: { top: 1.25, bob: 0.015, bobRate: 1.4, sway: 0.015 },
   /**
    * Temblor de la superficie (shader): base en reposo, por impacto (u/s), con
    * el cursor cerca (distancia, extra), caída por segundo y velocidad del
    * temblor (1 = la del corredor; más bajo = más lento y gelatinoso).
    */
-  wobble: { rest: 0.0006, impact: 0.003, max: 0.01, near: 0.35, poke: 0.004, decay: 1.2, speed: 0.32 },
+  wobble: { rest: 0.0004, impact: 0.0012, max: 0.004, near: 0.35, poke: 0.0015, decay: 1.5, speed: 0.25 },
   /** "Boing" del cuerpo al caer: muelle (k, d) de aplastar/estirar, impulso por impacto y tope. */
-  squash: { spring: [55, 2.6], kick: 0.05, max: 0.28 },
-  /** Suelo (y = 0) a ~91 % del lienzo, que acaba casi al final de la sección. */
-  camera: { fov: 30, position: [0, 1.3, 3.4], target: [0, 0.8, 0] },
+  squash: { spring: [40, 5.5], kick: 0.015, max: 0.08 },
+  /** Suelo (y = 0) a ~85 % del lienzo (margen para lo que queda más cerca), casi al final de la sección. */
+  camera: { fov: 30, position: [0, 1.3, 3.4], target: [0, 0.68, 0] },
   lights: {
     sky: 0xffe4f1,
     ground: 0xffd6e8,

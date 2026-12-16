@@ -33,6 +33,7 @@ describe('WormChain (cuerda de gelatina)', () => {
     for (const p of chain.points) {
       expect(p.y).toBeGreaterThanOrEqual(WORM.radius - 1e-6)
       expect(p.y).toBeLessThan(WORM.radius + 0.12) // tumbada (algún bucle encima, como mucho)
+      expect(p.z).toBeLessThanOrEqual(WORM.fall.depth[1]) // no se acerca de más: no se corta abajo
     }
   })
 
@@ -53,5 +54,8 @@ describe('WormChain (cuerda de gelatina)', () => {
     chain.push(5, 2, 0, DT)
     run(chain, 5)
     expect(chain.points[5]?.x).toBeGreaterThan(x)
+    for (let i = 0; i < 30; i++) chain.push(5, 0, 3, DT) // empujada hacia la cámara
+    run(chain, 60)
+    expect(Math.max(...chain.points.map((p) => p.z))).toBeLessThanOrEqual(WORM.fall.depth[1] + 1e-9)
   })
 })

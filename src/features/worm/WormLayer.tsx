@@ -25,7 +25,7 @@ export function WormLayer({ className }: { readonly className?: string }) {
     <div
       aria-hidden="true"
       data-testid="worm-layer"
-      className={cx('pointer-events-none [mask-image:linear-gradient(to_bottom,transparent,black_30%)]', className)}
+      className={cx('pointer-events-none [mask-image:linear-gradient(to_bottom,transparent,black_15%)]', className)}
     >
       {dpr && (
         <Suspense fallback={null}>
