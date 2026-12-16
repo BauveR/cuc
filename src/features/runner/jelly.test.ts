@@ -16,12 +16,12 @@ const compile = (side: typeof FrontSide | typeof BackSide, alpha: number) => {
 }
 
 describe('material gominola', () => {
-  it('inyecta temblor, translucidez y burbujas y comparte los uniforms', () => {
+  it('inyecta temblor, refracción teñida y translucidez y comparte los uniforms', () => {
     const { material, shader, uniforms } = compile(FrontSide, 1)
     expect(shader.vertexShader).toContain('attribute float aThick')
     expect(shader.vertexShader).toContain('uWobble')
     expect(shader.fragmentShader).toContain('jSSS(')
-    expect(shader.fragmentShader).toContain('jWorley(')
+    expect(shader.fragmentShader).toContain('refract(-V, Nw')
     expect(shader.uniforms['uTime']).toBe(uniforms.uTime)
     expect(material.transparent).toBe(true)
     expect(material.depthWrite).toBe(true)

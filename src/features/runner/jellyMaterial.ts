@@ -18,8 +18,8 @@ export const createJellyUniforms = () => ({
 export type JellyUniforms = ReturnType<typeof createJellyUniforms>
 
 /**
- * Material gominola: físico (barniz, brillo húmedo) + translucidez, burbujas
- * y opacidad según grosor y borde. `side` BackSide = capa interior que deja
+ * Material gominola: físico (barniz, brillo húmedo) + refracción teñida,
+ * translucidez y opacidad según grosor y borde. `side` BackSide = capa interior que deja
  * ver el volumen a través del cuerpo (más tenue: `alphaMul`).
  */
 export const createJellyMaterial = (uniforms: JellyUniforms, side: Side, alphaMul: number): MeshPhysicalMaterial => {
@@ -29,10 +29,7 @@ export const createJellyMaterial = (uniforms: JellyUniforms, side: Side, alphaMu
     metalness: 0,
     clearcoat: LOOK.clearcoat,
     clearcoatRoughness: 0.05,
-    sheen: 0.5,
-    sheenRoughness: 0.8,
-    sheenColor: 0xffffff,
-    envMapIntensity: 0.6,
+    envMapIntensity: 1,
     transparent: true,
     depthWrite: side === FrontSide,
     side,
