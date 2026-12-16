@@ -1,14 +1,13 @@
-import { BackSide, FrontSide, Group } from 'three'
-import type { Camera, Object3D } from 'three'
+import { Group, type Camera } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { createJellyMaterial, createJellyUniforms } from '@/features/runner/jellyMaterial'
+import { createJellyUniforms } from '@/features/runner/jellyMaterial'
 import { GroundShadow } from '@/features/runner/shadow'
-import { WORM, WORM_LOOK } from './worm.config'
 import { Spring } from '@/features/runner/spring'
+import { WORM } from './worm.config'
 import { WormChain, liftShape } from './wormChain'
-import { floorHit, jellify, wormLights } from './wormParts'
-import { WormRig } from './wormRig'
+import { floorHit, tubeMeshes, wormLights, wormMaterials } from './wormParts'
+import { readSkeleton } from './wormRig'
+import { WormTube } from './wormTube'
 
 const { wobble: W, squash: S, start } = WORM
 /** Subpasos de la física (estable con dt grandes). */
@@ -16,19 +15,17 @@ const STEP = 1 / 120
 
 /**
  * Lombriz de gominola fuera de React. Antes de caer flota de frente con la
- * forma del modelo; luego cadena de gelatina (WormChain) → huesos (WormRig),
+ * forma del modelo; luego cadena de gelatina (WormChain) → tubo liso (WormTube),
  * "boing" amortiguado del cuerpo al caer, y temblor lento en el shader
  * (uWobble) por impactos, en reposo y con el cursor cerca (que la aparta).
  */
 export class WormController {
   readonly group = new Group()
   private readonly uniforms = createJellyUniforms()
-  private readonly materials = [
-    createJellyMaterial(this.uniforms, FrontSide, 1, WORM_LOOK),
-    createJellyMaterial(this.uniforms, BackSide, WORM_LOOK.back, WORM_LOOK),
-  ] as const
-  private readonly root: Object3D
-  private readonly rig: WormRig
+  private readonly materials = wormMaterials(this.uniforms)
+  /** Cuerpo (tubo): su escala hace el boing y su y la flotación. */
+  private readonly root = new Group()
+  private readonly tube: WormTube
   private readonly chain: WormChain
   private readonly shadow = new GroundShadow()
   private readonly lights = wormLights(this.uniforms)
@@ -38,12 +35,12 @@ export class WormController {
   private started = false
 
   constructor(gltf: GLTF) {
-    this.root = cloneSkinned(gltf.scene)
-    jellify(this.root, this.materials)
-    this.rig = new WormRig(this.root)
-    this.chain = new WormChain(liftShape(this.rig.rest), this.rig.lengths)
+    const { rest, lengths } = readSkeleton(gltf.scene)
+    this.chain = new WormChain(liftShape(rest), lengths)
+    this.tube = new WormTube(rest.length, WORM.radius)
+    this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
     this.group.add(this.root, this.shadow, ...this.lights)
-    this.rig.pose(this.chain.points)
+    this.tube.update(this.chain.points)
   }
 
   /** Empieza a caer; `settled` (reduced-motion): directamente en reposo. */
@@ -52,7 +49,7 @@ export class WormController {
     this.started = true
     this.root.position.y = 0
     if (settled) for (let i = 0; i < 900; i++) this.chain.step(STEP)
-    this.rig.pose(this.chain.points)
+    this.tube.update(this.chain.points)
   }
 
   /** `pointer`: NDC del cursor sobre el lienzo (o null). */
@@ -74,7 +71,7 @@ export class WormController {
     // "Boing" lento al caer: aplasta y estira conservando volumen (pivota en el suelo).
     const sy = 1 + Math.max(-S.max, Math.min(S.max, this.squash.step(0, dt)))
     this.root.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
-    this.rig.pose(this.chain.points)
+    this.tube.update(this.chain.points)
   }
 
   /** El cursor cerca: tiembla más y la aparta un poco. */
@@ -96,5 +93,6 @@ export class WormController {
     this.materials.forEach((m) => m.dispose())
     this.lights.forEach((l) => l.dispose())
     this.shadow.release()
+    this.tube.geometry.dispose()
   }
 }

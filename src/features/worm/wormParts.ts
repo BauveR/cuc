@@ -1,29 +1,20 @@
-import { BufferAttribute, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three'
-import type { Camera, Material, Mesh, Object3D } from 'three'
-import type { JellyUniforms } from '@/features/runner/jellyMaterial'
-import { WORM } from './worm.config'
+import { BackSide, FrontSide, Mesh, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three'
+import type { BufferGeometry, Camera, Material } from 'three'
+import { createJellyMaterial, type JellyUniforms } from '@/features/runner/jellyMaterial'
+import { WORM, WORM_LOOK } from './worm.config'
 
 const { lights: L } = WORM
-/** Grosor fijo: el cuerpo es un tubo uniforme (el corredor lo mide por hueso). */
-const THICK = 0.55
+/** Gominola rosa: capa exterior y capa interior (cara de atrás, más tenue), como el corredor. */
+export const wormMaterials = (uniforms: JellyUniforms): readonly [Material, Material] => [
+  createJellyMaterial(uniforms, FrontSide, 1, WORM_LOOK),
+  createJellyMaterial(uniforms, BackSide, WORM_LOOK.back, WORM_LOOK),
+]
 
-/** Capa exterior + interior (cara de atrás), como el corredor. Sin culling: los huesos se alejan del bind. */
-export const jellify = (root: Object3D, [front, back]: readonly [Material, Material]): void => {
-  const meshes: Mesh[] = []
-  root.traverse((o) => {
-    if ((o as Mesh).isMesh) meshes.push(o as Mesh)
-  })
-  for (const mesh of meshes) {
-    const geo = mesh.geometry
-    if (!geo.getAttribute('aThick')) {
-      geo.setAttribute('aThick', new BufferAttribute(new Float32Array(geo.getAttribute('position').count).fill(THICK), 1))
-    }
-    Object.assign(mesh, { material: front, renderOrder: 2, castShadow: true, frustumCulled: false })
-    const inner = mesh.clone()
-    Object.assign(inner, { material: back, renderOrder: 1, castShadow: false })
-    mesh.parent?.add(inner)
-  }
-}
+/** Capa exterior + interior (cara de atrás) del tubo, como el corredor. */
+export const tubeMeshes = (geometry: BufferGeometry, [front, back]: readonly [Material, Material]): Mesh[] => [
+  Object.assign(new Mesh(geometry, front), { renderOrder: 2, castShadow: true, frustumCulled: false }),
+  Object.assign(new Mesh(geometry, back), { renderOrder: 1, frustumCulled: false }),
+]
 
 /** Luces de color fijas (rosa delante, violeta detrás) y su reflejo en los uniforms de translucidez. */
 export const wormLights = (uniforms: JellyUniforms): PointLight[] => {

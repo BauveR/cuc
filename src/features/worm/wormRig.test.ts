@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Bone, Group, Vector3 } from 'three'
-import { WormRig } from './wormRig'
-import type { Point } from './wormChain'
+import { readSkeleton } from './wormRig'
 
-/** Rig como el del GLB: base → seg_00 → seg_01 → seg_02, tramos en y. */
+/** Rig como el del GLB: base (girada) → seg_00 → seg_01 → seg_02, tramos en y. */
 const rig = () => {
   const root = new Group()
   const base = new Bone()
@@ -17,35 +16,22 @@ const rig = () => {
     parent.add(b)
     parent = b
   }
-  return { root, base }
+  return root
 }
 
-describe('WormRig', () => {
-  it('lee la cadena y sus longitudes (el último tramo repite el anterior)', () => {
-    const r = new WormRig(rig().root)
-    expect(r.bones).toHaveLength(4)
-    expect(r.lengths).toEqual([0.05, 0.0875, 0.0875, 0.0875])
-    // Pose del modelo: huesos + punta, en recto hacia arriba (0 → 0.05 → … → 0.3125).
-    expect(r.rest).toHaveLength(5)
-    expect(r.rest.at(-1)?.y).toBeCloseTo(0.3125)
+describe('readSkeleton', () => {
+  it('lee las longitudes de la cadena (el último tramo repite el anterior)', () => {
+    expect(readSkeleton(rig()).lengths).toEqual([0.05, 0.0875, 0.0875, 0.0875])
   })
 
-  it('pone cada hueso en su punto: tumbada en zigzag sobre el suelo', () => {
-    const { root } = rig()
-    const r = new WormRig(root)
-    const pts: Point[] = [
-      { x: 0, y: 0.05, z: 0 },
-      { x: 0.05, y: 0.05, z: 0 },
-      { x: 0.11, y: 0.05, z: 0.06 },
-      { x: 0.17, y: 0.05, z: 0 },
-      { x: 0.25, y: 0.05, z: 0 },
-    ]
-    r.pose(pts)
-    root.updateMatrixWorld(true)
-    r.bones.forEach((bone, i) => {
-      const at = bone.getWorldPosition(new Vector3())
-      const p = pts[i] as Point
-      expect(at.distanceTo(new Vector3(p.x, p.y, p.z))).toBeLessThan(0.01)
-    })
+  it('devuelve la pose del modelo: huesos + punta', () => {
+    const { rest } = readSkeleton(rig())
+    expect(rest).toHaveLength(5)
+    expect(rest[0]?.y).toBeCloseTo(0)
+    expect(rest.at(-1)?.y).toBeCloseTo(0.3125)
+  })
+
+  it('sin esqueleto, cadena vacía', () => {
+    expect(readSkeleton(new Group()).rest).toEqual([])
   })
 })
