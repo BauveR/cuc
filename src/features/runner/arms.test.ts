@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { Bone, Vector3 } from 'three'
 import { ArmLift } from './arms'
-import { RUNNER } from './runner.config'
+import { GESTURES } from './gestures.config'
 
 const DT = 1 / 60
-const { max, hang } = RUNNER.arms
+const { max, hang } = GESTURES.arms
 
 const run = (arms: ArmLift, vy: number, frames: number) => {
   let angle = 0

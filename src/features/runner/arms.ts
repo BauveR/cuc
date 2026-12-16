@@ -1,9 +1,9 @@
 import type { Bone } from 'three'
 import { ARM_AXIS, childBone, posed, type PosedBone } from './bonePose'
-import { RUNNER } from './runner.config'
+import { GESTURES } from './gestures.config'
 import { Spring } from './spring'
 
-const { gain, max, hang, hangGain, flutter, blend, spring } = RUNNER.arms
+const { gain, max, hang, hangGain, flutter, blend, spring } = GESTURES.arms
 
 interface Arm {
   readonly upper: PosedBone

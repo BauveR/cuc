@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { Bone } from 'three'
 import { ArmGestures } from './gestures'
-import { RUNNER } from './runner.config'
+import { GESTURES } from './gestures.config'
 import { Wave } from './wave'
 
 const DT = 1 / 60
-const { delay, raise, hold, lower, upper } = RUNNER.wave
+const { delay, raise, hold, lower, upper } = GESTURES.wave
 
 const rig = () => {
   const [arm, fore] = [new Bone(), new Bone()]

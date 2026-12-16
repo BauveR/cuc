@@ -17,7 +17,7 @@ export const childBone = (bone: Bone | undefined): Bone | undefined =>
  * de la carrera en el que esté. Se aplica después del mixer.
  */
 export class PosedBone {
-  private readonly rest: Quaternion
+  readonly rest: Quaternion
 
   constructor(readonly bone: Bone) {
     this.rest = bone.quaternion.clone()
@@ -28,8 +28,29 @@ export class PosedBone {
     if (weight <= 0) return
     target.copy(this.rest)
     for (const [axis, angle] of turns) target.multiply(turn.setFromAxisAngle(axis, angle))
-    this.bone.quaternion.slerp(target, Math.min(1, weight))
+    this.blendTo(weight, target)
   }
+
+  /** Mezcla hacia una orientación fija (p. ej. la calculada con `aim`). */
+  blendTo(weight: number, q: Quaternion): void {
+    if (weight > 0) this.bone.quaternion.slerp(q, Math.min(1, weight))
+  }
+}
+
+const UP = new Vector3(0, 1, 0)
+const from = new Vector3()
+const to = new Vector3()
+
+/**
+ * Orientación que apunta el hueso (su eje y) hacia `dir`, dada en el marco
+ * del cuerpo (+x izquierda del personaje, +y arriba, +z hacia delante).
+ * `parent`: orientación ya calculada del hueso padre (antebrazo → brazo).
+ */
+export const aim = (rest: Quaternion, dir: readonly [number, number, number], parent?: Quaternion): Quaternion => {
+  to.set(...dir).normalize()
+  if (parent) to.applyQuaternion(parent.clone().invert())
+  from.copy(UP).applyQuaternion(rest)
+  return new Quaternion().setFromUnitVectors(from, to).multiply(rest)
 }
 
 export const posed = (bone: Bone | undefined): PosedBone | null => (bone ? new PosedBone(bone) : null)

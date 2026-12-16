@@ -45,7 +45,7 @@ export class RunnerController {
 
   constructor(gltf: GLTF) {
     this.runner = prepareRunner(gltf, this.uniforms)
-    this.arms = new ArmGestures(...this.runner.arms)
+    this.arms = new ArmGestures(...this.runner.arms, this.runner.head)
     this.jelly.add(this.runner.root)
     this.holder.add(this.jelly)
     this.group.add(...this.lights.list, this.shadow, this.holder)
@@ -87,7 +87,7 @@ export class RunnerController {
     this.runner.run.timeScale = Math.max(pose.timeScale, out.timeScale)
     this.runner.update(dt)
     if (this.runner.head) this.runner.head.rotation.x += pose.head
-    this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt)
+    this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt, step.phase === 'stop' && pose.timeScale < 0.1)
     this.lights.follow(pose.x, out.z, this.uniforms)
     return step.phase !== 'hero'
   }

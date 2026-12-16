@@ -33,17 +33,6 @@ export const RUNNER = {
    */
   journey: { flyKick: 2, flyAccel: 14, dropSize: 0.5, sizeRate: 4 },
   /**
-   * Saludo al cargar: espera (s, tras la cortinilla), subir/agitar/bajar (s),
-   * brazo arriba (rad), codo doblado ± vaivén (rad) y su ritmo (rad/s).
-   */
-  wave: { delay: 1.2, raise: 0.45, hold: 1.6, lower: 0.5, upper: 1.75, bend: 0.75, swing: 0.35, rate: 11 },
-  /**
-   * Brazos movidos por el aire: rad por u/s cayendo y tope; al subir cuelgan
-   * (rad por u/s y tope); aleteo (rad); ángulo con el que la pose pasa del
-   * todo a la del aire; muelle (k, d).
-   */
-  arms: { gain: 0.18, max: 1.5, hangGain: 0.05, hang: 0.25, flutter: 0.12, blend: 0.4, spring: [60, 10] },
-  /**
    * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
    * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`
    * unidades hacia el fondo.

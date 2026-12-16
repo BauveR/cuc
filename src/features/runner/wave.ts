@@ -1,8 +1,8 @@
 import type { Bone } from 'three'
 import { ARM_AXIS, childBone, posed } from './bonePose'
-import { RUNNER } from './runner.config'
+import { GESTURES } from './gestures.config'
 
-const { delay, raise, hold, lower, upper: UP, bend, swing, rate } = RUNNER.wave
+const { delay, raise, hold, lower, upper: UP, bend, swing, rate } = GESTURES.wave
 const TOTAL = raise + hold + lower
 /** Brazo derecho: el giro positivo lo abre hacia fuera (ver arms.ts). */
 const SIDE = 1
