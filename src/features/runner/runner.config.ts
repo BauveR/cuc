@@ -26,8 +26,12 @@ export const RUNNER = {
    */
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
   drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
-  /** Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba. */
-  journey: { flyKick: 2, flyAccel: 14 },
+  /**
+   * Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba.
+   * Fuera del hero se ve a `dropSize` de su tamaño (encoge al caer, a
+   * `sizeRate` por segundo: ~0.5 al aterrizar) y lo recupera al volver.
+   */
+  journey: { flyKick: 2, flyAccel: 14, dropSize: 0.5, sizeRate: 4 },
   /**
    * Saludo al cargar: espera (s, tras la cortinilla), subir/agitar/bajar (s),
    * brazo arriba (rad), codo doblado ± vaivén (rad) y su ritmo (rad/s).

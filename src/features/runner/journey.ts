@@ -1,5 +1,7 @@
 import { RUNNER } from './runner.config'
 
+const { dropSize, sizeRate } = RUNNER.journey
+
 /**
  * - `hero`: en el hero (sigue al cursor; al bajar corre al fondo: ExitRun).
  * - `drop`: cae desde arriba en la siguiente sección.
@@ -27,6 +29,8 @@ export interface JourneyStep {
   readonly flyY: number
   /** Velocidad de ese vuelo (u/s; 0 fuera de él). */
   readonly flyV: number
+  /** Escala del personaje: entera en el hero, `dropSize` fuera (encoge al caer). */
+  readonly size: number
 }
 
 /**
@@ -37,6 +41,7 @@ export class Journey {
   phase: Phase = 'hero'
   private flyY = 0
   private flyV = 0
+  private size = 1
 
   step({ exit, active, ceiling, height }: JourneyInput, dt: number): JourneyStep {
     let dropFrom: number | null = null
@@ -53,7 +58,10 @@ export class Journey {
       else this.advanceFly(ceiling, dt)
     }
     if (dt === 0 && this.phase === 'drop') this.phase = 'stop'
-    return { phase: this.phase, dropFrom, flyY: this.flyY, flyV: this.phase === 'fly' ? this.flyV : 0 }
+    const size = this.phase === 'hero' ? 1 : dropSize
+    this.size = dt === 0 ? size : this.size + (size - this.size) * Math.min(1, dt * sizeRate)
+    const flyV = this.phase === 'fly' ? this.flyV : 0
+    return { phase: this.phase, dropFrom, flyY: this.flyY, flyV, size: this.size }
   }
 
   private startFly(): void {

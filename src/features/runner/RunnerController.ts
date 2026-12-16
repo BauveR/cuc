@@ -80,6 +80,7 @@ export class RunnerController {
     this.shadow.fade(out.fade)
     this.group.visible = out.fade > 0
     this.holder.position.set(pose.x, pose.y + step.flyY, out.z)
+    this.holder.scale.setScalar(step.size)
     this.holder.rotation.set(0, pose.rotY + (Math.PI - pose.rotY) * out.away, 0)
     this.jelly.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ)
     this.jelly.rotation.set(pose.lean, 0, 0)
