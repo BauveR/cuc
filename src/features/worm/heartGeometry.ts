@@ -36,10 +36,11 @@ const relax = (pos: Float32Array, near: number[][], k: number): void => {
 }
 
 /**
- * La superficie de corazon.glb es muy rugosa (dientes de sierra visibles con
- * el shader de gominola). Se une por posición, se suaviza, se devuelve a su
- * tamaño y se recalculan las normales; queda una malla simple (sin
- * esqueleto: no se anima), centrada, con el grosor del shader.
+ * La superficie del corazón original (media-src/hearts/corazon.glb) es muy
+ * rugosa (dientes de sierra con el shader de gominola). Se une por posición,
+ * se suaviza, se devuelve a su tamaño y se recalculan las normales; queda una
+ * malla simple (sin esqueleto: no se anima), centrada. La usa
+ * scripts/bake-heart.ts al generar public/models/corazon.glb.
  */
 export const smoothHeart = (source: BufferGeometry): BufferGeometry => {
   const plain = source.clone()

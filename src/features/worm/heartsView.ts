@@ -1,11 +1,10 @@
-import { BackSide, Euler, FrontSide, Group, Mesh, Quaternion, Vector3 } from 'three'
+import { BackSide, BufferAttribute, Euler, FrontSide, Group, Mesh, Quaternion, Vector3 } from 'three'
 import type { BufferGeometry, Material } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyMaterial, type JellyUniforms } from '@/features/runner/jellyMaterial'
 import { Spring } from '@/features/runner/spring'
 import { HEARTS } from './hearts.config'
 import type { HeartBody } from './heartBody'
-import { smoothHeart } from './heartGeometry'
 
 const { scale, tumble, settle, rest, squash: S } = HEARTS
 const turn = new Quaternion()
@@ -18,13 +17,19 @@ interface Heart {
   readonly squash: Spring
 }
 
-/** El cuerpo del corazón del GLB (sin la pieza de brillo: el material ya brilla), suavizado. */
+/**
+ * La malla del corazón (ya suavizada, simplificada y centrada por
+ * scripts/bake-heart.ts) con el grosor que usa el shader de gominola.
+ */
 const heartGeometry = (gltf: GLTF): BufferGeometry | null => {
   let found: Mesh | null = null
   gltf.scene.traverse((o) => {
-    if (!found && (o as Mesh).isMesh && !/brillo/i.test(o.name)) found = o as Mesh
+    if (!found && (o as Mesh).isMesh) found = o as Mesh
   })
-  return found ? smoothHeart((found as Mesh).geometry) : null
+  if (!found) return null
+  const geo = (found as Mesh).geometry.clone()
+  geo.setAttribute('aThick', new BufferAttribute(new Float32Array(geo.getAttribute('position').count).fill(0.5), 1))
+  return geo
 }
 
 /**

@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'meshoptimizer'
 import draco3d from 'draco3dgltf'
 import { checkModel } from '../config/model-budget.ts'
 
-const FILES = ['public/models/hero.glb', 'public/models/runner.glb']
+const FILES = ['public/models/hero.glb', 'public/models/runner.glb', 'public/models/corazon.glb']
 
 await MeshoptDecoder.ready
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
