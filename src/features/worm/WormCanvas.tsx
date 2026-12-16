@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, invalidate, useThree } from '@react-three/fiber'
 import { ACESFilmicToneMapping } from 'three'
 import { ModelErrorBoundary } from '@/features/hero3d/ModelErrorBoundary'
@@ -21,34 +21,28 @@ function Environment() {
 interface WormCanvasProps {
   readonly dpr: DprRange
   readonly animated: boolean
+  /** Cuántas formas deben haber caído al bowl (1 = la lombriz … 5 = todas). */
+  readonly drops: number
 }
 
 /**
- * Lienzo transparente de la lombriz (chunk diferido). Solo dibuja en
- * pantalla y con la pestaña visible; flota arriba con su forma y cae la
- * primera vez que se ve el suelo (casi al final de la sección). Con
- * reduced-motion pinta un fotograma (en reposo). Si el GLB falla, nada.
+ * Lienzo transparente del bowl (chunk diferido). Solo dibuja en pantalla y
+ * con la pestaña visible (las caídas pendientes esperan a que se vea). Con
+ * reduced-motion pinta un fotograma, todo en reposo. Si el GLB falla, nada.
  */
-export default function WormCanvas({ dpr, animated }: WormCanvasProps) {
+export default function WormCanvas({ dpr, animated, drops }: WormCanvasProps) {
   const stage = useRef<HTMLDivElement>(null)
-  const floor = useRef<HTMLSpanElement>(null)
   const inView = useInViewport(stage)
-  const floorInView = useInViewport(floor)
   const visible = usePageVisible()
-  const [seen, setSeen] = useState(false)
   const active = inView && visible
   const input = useWormInput(stage, animated && active)
 
-  // Cae cuando se ve el suelo; una vez vista se queda "vista" (estado derivado, sin efecto).
-  if (floorInView && !seen) setSeen(true)
   useEffect(() => {
-    if (seen) invalidate()
-  }, [seen])
+    if (active) invalidate() // sin animación: un fotograma con lo que haya caído
+  }, [active, drops])
 
   return (
-    <div ref={stage} className="relative size-full">
-      {/* A la altura del suelo: al verse, cae (antes flota arriba con su forma). */}
-      <span ref={floor} className="absolute inset-x-0 bottom-[12%] h-px" />
+    <div ref={stage} className="size-full">
       <Canvas
         frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
         dpr={[dpr[0], dpr[1]]}
@@ -63,7 +57,7 @@ export default function WormCanvas({ dpr, animated }: WormCanvasProps) {
         <directionalLight castShadow intensity={lights.sun.intensity} position={[...lights.sun.position]} />
         <ModelErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <WormModel input={input} animated={animated} seen={seen} />
+            <WormModel input={input} animated={animated} drops={drops} />
           </Suspense>
         </ModelErrorBoundary>
       </Canvas>

@@ -10,12 +10,18 @@ import { supportsWebGL } from '@/lib/webgl'
 const WormCanvas = lazy(() => import('./WormCanvas'))
 
 /**
- * Capa de fondo con la lombriz de gominola rosa (detrás del texto, sin
- * eventos, decorativa). Se monta tras el load; sin WebGL o GPU sin
+ * Capa de fondo con el bowl de cristal y las gominolas (lombriz y corazones)
+ * que caen una por paso (detrás del texto, sin eventos, decorativa). Se monta tras el load; sin WebGL o GPU sin
  * capacidad, no aparece. La parte de arriba se funde (máscara) para que
  * al caer no se vea el borde del lienzo.
  */
-export function WormLayer({ className }: { readonly className?: string }) {
+interface WormLayerProps {
+  readonly className?: string
+  /** Cuántas formas deben haber caído al bowl (una por paso leído). */
+  readonly drops: number
+}
+
+export function WormLayer({ className, drops }: WormLayerProps) {
   const reducedMotion = usePrefersReducedMotion()
   const canTry = useAfterLoad() && supportsWebGL()
   const gpu = useGpuTier(canTry)
@@ -29,7 +35,7 @@ export function WormLayer({ className }: { readonly className?: string }) {
     >
       {dpr && (
         <Suspense fallback={null}>
-          <WormCanvas dpr={dpr} animated={!reducedMotion} />
+          <WormCanvas dpr={dpr} animated={!reducedMotion} drops={reducedMotion ? 5 : drops} />
         </Suspense>
       )}
     </div>

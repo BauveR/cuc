@@ -1,26 +1,27 @@
 import { Group, type Camera } from 'three'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyUniforms } from '@/features/runner/jellyMaterial'
 import { Spring } from '@/features/runner/spring'
+import { BowlWorld } from './bowlWorld'
+import { HeartsView } from './heartsView'
+import type { WormInput } from './useWormInput'
 import { WORM, WORM_SHAPE } from './worm.config'
 import { WormChain } from './wormChain'
-import { liftShape } from './wormShape'
 import { floorHit, tubeMeshes, wormMaterials, wormScenery } from './wormParts'
-import type { WormInput } from './useWormInput'
 import { WormPointer } from './wormPointer'
+import { liftShape } from './wormShape'
 import { WormTube } from './wormTube'
 
 const { wobble: W, squash: S, start } = WORM
-/** Subpasos de la física (estable con dt grandes). */
-const STEP = 1 / 120
 /** Borde derecho del lienzo cerca del suelo (NDC): límite lateral de la cadena. */
 const EDGE = { x: 1, y: -0.6 }
 
 /**
- * Lombriz de gominola fuera de React. Antes de caer flota de frente con la
- * forma del modelo; luego cadena de gelatina (WormChain) → tubo liso (WormTube),
- * "boing" amortiguado del cuerpo al caer, temblor lento en el shader
- * (uWobble) y el cursor (WormPointer): cogerla, arrastrarla, soltarla o
- * apartarla al pasar cerca.
+ * El bowl de "Cómo trabajamos" fuera de React: la lombriz (flota de frente
+ * con la forma del modelo hasta su paso; luego cadena → tubo liso) y los
+ * corazones (HeartsView), que caen uno por paso leído (BowlWorld). Boing y
+ * temblor lento en el shader; el cursor (WormPointer) coge, arrastra, suelta
+ * o aparta la lombriz.
  */
 export class WormController {
   readonly group = new Group()
@@ -29,32 +30,32 @@ export class WormController {
   /** Cuerpo (tubo): su escala hace el boing y su y la flotación. */
   private readonly root = new Group()
   private readonly tube: WormTube
-  private readonly chain: WormChain
-  /** Plato de cristal, sombra y luces de color. */
+  private readonly world: BowlWorld
+  private readonly hearts: HeartsView
+  /** Bowl de cristal, sombra y luces de color. */
   private readonly scenery = wormScenery(this.uniforms)
   private readonly squash = new Spring(S.spring[0], S.spring[1])
   private readonly pointer: WormPointer
   private wobble = 0
   private time = 0
-  private started = false
 
-  constructor() {
+  constructor(heart: GLTF) {
     const rest = WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))
-    this.chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
-    this.pointer = new WormPointer(this.chain)
+    const chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
+    this.world = new BowlWorld(chain)
+    this.pointer = new WormPointer(chain)
     this.tube = new WormTube(rest.length, WORM.radius)
+    this.hearts = new HeartsView(heart, this.world.hearts, this.uniforms)
     this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
-    this.group.add(this.root, ...this.scenery.objects)
-    this.tube.update(this.chain.points)
+    this.group.add(this.root, this.hearts.group, ...this.scenery.objects)
+    this.tube.update(chain.points)
   }
 
-  /** Empieza a caer; `settled` (reduced-motion): directamente en reposo. */
-  start(settled = false): void {
-    if (this.started) return
-    this.started = true
-    this.root.position.y = 0
-    if (settled) for (let i = 0; i < 900; i++) this.chain.step(STEP)
-    this.tube.update(this.chain.points)
+  /** Cuántas formas deben haber caído (1 = la lombriz; 5 = todas). `settled`: ya en reposo (reduced-motion). */
+  drop(count: number, settled = false): void {
+    if (settled) this.world.settleAll()
+    else this.world.want = Math.max(this.world.want, count)
+    if (settled) this.render(0)
   }
 
   /** Mano sobre la lombriz / agarrándola (para el cursor del documento). */
@@ -66,32 +67,29 @@ export class WormController {
     this.time += dt
     this.uniforms.uTime.value += dt * W.speed
     // No sale por los lados: borde visible del lienzo a la altura del suelo.
-    this.chain.xLimit = (floorHit(camera, EDGE)?.x ?? Infinity) - WORM.radius * 2
+    this.world.xLimit = (floorHit(camera, EDGE)?.x ?? Infinity) - WORM.radius * 2
     const extra = dt > 0 ? this.pointer.update(camera, input, dt) : 0
-    if (this.pointer.dragging) this.start() // cogerla mientras flota también la suelta
-    // Antes de caer: de frente con su forma, flotando.
-    if (!this.started) {
-      this.root.position.y = Math.sin(this.time * start.bobRate) * start.bob
-      this.uniforms.uWobble.value = W.rest
-      return
-    }
-    let impact = 0
-    for (let t = 0; t < dt - 1e-6; t += STEP) {
-      const h = Math.min(STEP, dt - t)
-      this.pointer.pin((t + h) / dt)
-      impact = Math.max(impact, this.chain.step(h))
-    }
+    if (this.pointer.dragging) this.world.start() // cogerla mientras flota también la suelta
+    const impact = this.world.step(dt, (k) => this.pointer.pin(k))
     this.wobble = Math.min(W.max, this.wobble * Math.exp(-W.decay * dt) + impact * W.impact * dt * 60 + extra)
     this.squash.v -= impact * S.kick
+    this.render(dt)
+  }
+
+  private render(dt: number): void {
+    // Antes de caer: de frente con su forma, flotando.
+    this.root.position.y = this.world.started ? 0 : Math.sin(this.time * start.bobRate) * start.bob
     this.uniforms.uWobble.value = W.rest + this.wobble
     // "Boing" lento al caer: aplasta y estira conservando volumen (pivota en el suelo).
     const sy = 1 + Math.max(-S.max, Math.min(S.max, this.squash.step(0, dt)))
     this.root.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy))
-    this.tube.update(this.chain.points)
+    this.tube.update(this.world.chain.points)
+    this.hearts.update(dt)
   }
 
   dispose(): void {
     this.materials.forEach((m) => m.dispose())
+    this.hearts.dispose()
     this.scenery.dispose()
     this.tube.geometry.dispose()
   }

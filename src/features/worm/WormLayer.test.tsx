@@ -14,7 +14,7 @@ vi.mock('./WormCanvas', () => ({
 const withWebGL = (available: boolean) =>
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation((() => (available ? {} : null)) as never)
 
-describe('<WormLayer />', () => {
+describe('<WormLayer drops={1} />', () => {
   beforeEach(() => {
     resetWebGLCache()
     gpu.state = { tier: 2, isMobile: false }
@@ -26,7 +26,7 @@ describe('<WormLayer />', () => {
 
   it('decorativa, sin eventos, con la parte de arriba fundida; carga el lienzo', async () => {
     withWebGL(true)
-    const { container } = renderWithProviders(<WormLayer className="absolute" />)
+    const { container } = renderWithProviders(<WormLayer className="absolute" drops={1} />)
     const layer = screen.getByTestId('worm-layer')
     expect(layer).toHaveAttribute('aria-hidden', 'true')
     expect(layer).toHaveClass('pointer-events-none', 'absolute')
@@ -38,18 +38,18 @@ describe('<WormLayer />', () => {
   it('con reduced-motion aparece en reposo (sin animar)', async () => {
     withWebGL(true)
     setMatchMedia((q) => q.includes('prefers-reduced-motion'))
-    renderWithProviders(<WormLayer />)
+    renderWithProviders(<WormLayer drops={1} />)
     expect(await screen.findByTestId('worm-canvas')).toHaveAttribute('data-animated', 'false')
   })
 
   it('sin WebGL o sin GPU capaz, no aparece', () => {
     withWebGL(false)
-    renderWithProviders(<WormLayer />)
+    renderWithProviders(<WormLayer drops={1} />)
     expect(screen.queryByTestId('worm-canvas')).toBeNull()
     resetWebGLCache()
     withWebGL(true)
     gpu.state = { tier: 0, isMobile: false }
-    renderWithProviders(<WormLayer />)
+    renderWithProviders(<WormLayer drops={1} />)
     expect(screen.queryByTestId('worm-canvas')).toBeNull()
   })
 })

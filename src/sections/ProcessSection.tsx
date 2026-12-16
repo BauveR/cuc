@@ -3,6 +3,7 @@ import { Heading } from '@/components/ui/Heading'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type SiteContent } from '@/content/site'
 import { WormLayer } from '@/features/worm/WormLayer'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { ProcessStep } from './process/ProcessStep'
 import { StepCounter } from './process/StepCounter'
@@ -21,24 +22,32 @@ interface ProcessSectionProps {
  * cuelga del header) con contador del paso
  * activo; a la derecha, los pasos en una <ol> sobre un raíl que se rellena
  * con el scroll. Cada paso se enciende al cruzar la línea de lectura.
- * Detrás del título, la lombriz de gominola (WormLayer). Con reduced-motion:
- * todo visible y sin atenuar, raíl lleno, la lombriz ya en reposo.
+ * Bajo el contador, un bowl de cristal (WormLayer) en el que cae una
+ * gominola por paso leído. Con reduced-motion: todo visible y sin atenuar,
+ * raíl lleno, todas las gominolas ya en el bowl.
  */
 export function ProcessSection({ content }: ProcessSectionProps) {
   const list = useRef<HTMLOListElement>(null)
   const fill = useRef<HTMLSpanElement>(null)
   const reducedMotion = usePrefersReducedMotion()
-  const active = useStepProgress({ list, fill }, reducedMotion)
+  const { active, reached } = useStepProgress({ list, fill }, reducedMotion)
   const { steps } = content
+  // Una forma al bowl por paso leído; sin columna fija (móvil) el bowl no se ve
+  // al leer los pasos: caen todas, en cascada, cuando aparece.
+  const desktop = useMediaQuery('(min-width: 48rem)')
+  const drops = desktop ? reached + 1 : steps.length
 
   return (
     <Section id={SECTION_IDS.process} labelledBy={TITLE_ID}>
-      <div className="relative grid gap-stack md:grid-cols-12 md:gap-gutter">
-        {/* Fondo (columna izquierda): flota arriba y cae casi al final de la sección. */}
-        <WormLayer className="absolute bottom-[-3rem] left-0 -z-10 h-[34rem] w-full md:h-[52rem] md:w-5/12" />
-        <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start md:pb-40">
+      <div className="grid gap-stack md:grid-cols-12 md:gap-gutter">
+        {/* ≥ md: columna fija de la altura de la pantalla (con tope: más baja que la lista, si no deja de ser fija); el bowl, al fondo. */}
+        <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:h-[min(calc(100svh-var(--spacing-header)-7rem),46rem)] md:self-start">
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
           <StepCounter active={active ?? steps.length - 1} total={steps.length} />
+          {/* El bowl, abajo y a la vista mientras se leen los pasos (al final de la sección, abajo del todo). */}
+          <div className="relative h-[17rem] md:h-auto md:min-h-[14rem] md:flex-1">
+            <WormLayer drops={drops} className="absolute inset-x-0 bottom-0 -z-10 h-[40rem] md:h-[44rem]" />
+          </div>
         </div>
         <div className="relative md:col-span-7">
           <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-ink/15" />

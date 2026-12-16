@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useHeroGltf } from '@/features/hero3d/useHeroGltf'
+import { HEARTS } from './hearts.config'
 import type { WormInput } from './useWormInput'
 import { WormController } from './WormController'
 
@@ -7,18 +9,19 @@ interface WormModelProps {
   readonly input: WormInput
   /** false con reduced-motion: aparece ya en reposo, sin caer. */
   readonly animated: boolean
-  /** La zona ya se ha visto: empieza a caer (una sola vez). */
-  readonly seen: boolean
+  /** Cuántas formas deben haber caído (1 = la lombriz … 5 = todas). */
+  readonly drops: number
 }
 
-/** Crea la lombriz, la deja caer al verse y la mueve en cada frame. */
-export function WormModel({ input, animated, seen }: WormModelProps) {
-  const controller = useMemo(() => new WormController(), [])
+/** Carga el corazón (Suspense), suelta las formas que tocan y mueve el bowl en cada frame. */
+export function WormModel({ input, animated, drops }: WormModelProps) {
+  const heart = useHeroGltf(HEARTS.url)
+  const controller = useMemo(() => new WormController(heart), [heart])
 
   useEffect(() => () => controller.dispose(), [controller])
   useEffect(() => {
-    if (seen) controller.start(!animated)
-  }, [controller, seen, animated])
+    if (drops > 0) controller.drop(drops, !animated)
+  }, [controller, drops, animated])
   const cursor = useRef<string | null>(null)
   useEffect(
     () => () => {
