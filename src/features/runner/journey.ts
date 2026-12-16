@@ -25,6 +25,8 @@ export interface JourneyStep {
   readonly dropFrom: number | null
   /** Subida extra del vuelo de vuelta. */
   readonly flyY: number
+  /** Velocidad de ese vuelo (u/s; 0 fuera de él). */
+  readonly flyV: number
 }
 
 /**
@@ -51,7 +53,7 @@ export class Journey {
       else this.advanceFly(ceiling, dt)
     }
     if (dt === 0 && this.phase === 'drop') this.phase = 'stop'
-    return { phase: this.phase, dropFrom, flyY: this.flyY }
+    return { phase: this.phase, dropFrom, flyY: this.flyY, flyV: this.phase === 'fly' ? this.flyV : 0 }
   }
 
   private startFly(): void {

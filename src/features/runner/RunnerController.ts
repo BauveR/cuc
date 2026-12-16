@@ -85,7 +85,7 @@ export class RunnerController {
     this.runner.run.timeScale = Math.max(pose.timeScale, out.timeScale)
     this.runner.mixer.update(dt)
     if (this.runner.head) this.runner.head.rotation.x += pose.head
-    this.arms.step(pose.y + step.flyY, dt)
+    this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt)
     this.lights.follow(pose.x, out.z, this.uniforms)
     return step.phase !== 'hero'
   }

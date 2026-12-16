@@ -28,8 +28,12 @@ export const RUNNER = {
   drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
   /** Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba. */
   journey: { flyKick: 2, flyAccel: 14 },
-  /** Brazos por la gravedad: rad por unidad/s de velocidad vertical, tope, eje del hueso y muelle. */
-  arms: { gain: 0.18, max: 1.2, axis: 'z', spring: [60, 6] },
+  /**
+   * Brazos movidos por el aire: rad por u/s cayendo y tope; al subir cuelgan
+   * (rad por u/s y tope); aleteo (rad); ángulo con el que la pose pasa del
+   * todo a la del aire; eje del hueso; muelle (k, d).
+   */
+  arms: { gain: 0.18, max: 1.5, hangGain: 0.05, hang: 0.25, flutter: 0.12, blend: 0.4, axis: [0, 0, 1], spring: [60, 10] },
   /**
    * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
    * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`

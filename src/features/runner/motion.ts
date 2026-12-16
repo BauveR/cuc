@@ -30,7 +30,7 @@ export class RunnerMotion {
   private x: number = RUNNER.startX
   private y = 0
   private rotY = 0
-  private velY = 0
+  velY = 0
   private prevVel = 0
   private airborne = false
   /** Cuenta atrás del impulso (se encoge antes de saltar). */
