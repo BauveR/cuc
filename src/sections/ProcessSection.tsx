@@ -44,9 +44,9 @@ export function ProcessSection({ content }: ProcessSectionProps) {
         <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:h-[min(calc(100svh-var(--spacing-header)-7rem),46rem)] md:self-start">
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
           <StepCounter active={active ?? steps.length - 1} total={steps.length} />
-          {/* El bowl, abajo y a la vista mientras se leen los pasos (al final de la sección, abajo del todo). */}
+          {/* El bowl, abajo y a la vista mientras se leen los pasos; su lienzo baja 7 rem por debajo de la columna (más abajo sin que la columna deje de ser fija). */}
           <div className="relative h-[17rem] md:h-auto md:min-h-[14rem] md:flex-1">
-            <WormLayer drops={drops} className="absolute inset-x-0 bottom-0 -z-10 h-[40rem] md:h-[44rem]" />
+            <WormLayer drops={drops} className="absolute inset-x-0 bottom-0 -z-10 h-[40rem] md:-bottom-28 md:h-[44rem]" />
           </div>
         </div>
         <div className="relative md:col-span-7">
