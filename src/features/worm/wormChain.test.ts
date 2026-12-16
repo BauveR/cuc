@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { WORM } from './worm.config'
-import { WormChain, liftShape, type Point } from './wormChain'
+import { WormChain, type Point } from './wormChain'
+import { liftShape } from './wormShape'
 
 const DT = 1 / 120
 const LENGTHS = Array.from({ length: 15 }, () => 0.085)

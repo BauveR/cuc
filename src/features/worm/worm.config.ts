@@ -30,6 +30,8 @@ export const WORM = {
    * temblor (1 = la del corredor; más bajo = más lento y gelatinoso).
    */
   wobble: { rest: 0.0004, impact: 0.0012, max: 0.004, near: 0.35, poke: 0.0015, decay: 1.5, speed: 0.25 },
+  /** Arrastre: lo que tarda el agarre en alcanzar al cursor (1/s; elástico) y velocidad máxima al soltarla (u/s). */
+  drag: { follow: 14, throw: 3.5 },
   /** "Boing" del cuerpo al caer: muelle (k, d) de aplastar/estirar, impulso por impacto y tope. */
   squash: { spring: [40, 5.5], kick: 0.015, max: 0.08 },
   /** Suelo (y = 0) a ~85 % del lienzo (margen para lo que queda más cerca), casi al final de la sección. */

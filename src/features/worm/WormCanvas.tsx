@@ -1,14 +1,14 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, invalidate, useThree } from '@react-three/fiber'
 import { ACESFilmicToneMapping } from 'three'
 import { ModelErrorBoundary } from '@/features/hero3d/ModelErrorBoundary'
 import type { DprRange } from '@/features/hero3d/quality'
 import { applyRoomEnvironment } from '@/features/runner/roomEnvironment'
-import { usePointerInput } from '@/features/runner/usePointerInput'
 import { useInViewport } from '@/hooks/useInViewport'
 import { usePageVisible } from '@/hooks/usePageVisible'
 import { WORM } from './worm.config'
 import { WormModel } from './WormModel'
+import { useWormInput } from './useWormInput'
 
 const { camera: CAM, lights } = WORM
 
@@ -37,8 +37,7 @@ export default function WormCanvas({ dpr, animated }: WormCanvasProps) {
   const visible = usePageVisible()
   const [seen, setSeen] = useState(false)
   const active = inView && visible
-  const zones = useMemo(() => [stage], [])
-  const input = usePointerInput(stage, zones, animated && active)
+  const input = useWormInput(stage, animated && active)
 
   // Cae cuando se ve el suelo; una vez vista se queda "vista" (estado derivado, sin efecto).
   if (floorInView && !seen) setSeen(true)
