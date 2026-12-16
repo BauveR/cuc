@@ -14,17 +14,16 @@ import type { StageRead } from './stage'
 import type { RunnerInput } from './usePointerInput'
 
 const { sun } = RUNNER.lights
-/** Margen sobre el borde superior desde el que cae, y a los lados (medio cuerpo). */
+/** Margen sobre el borde superior desde el que cae, y a los lados (medio cuerpo: en móvil no se sale). */
 const ABOVE = 0.15
 const SIDE = 0.35
 /** Sin animación (reduced-motion) no corre al fondo: pose normal. */
 const STILL = { z: 0, away: 0, fade: 1, timeScale: 0 }
 
 /**
- * Personaje + luces de color + sombra, fuera de React. `tick`: el viaje
- * (Journey) decide la fase; el grupo sube o baja al suelo de la sección en
- * la que está; física (RunnerMotion), salida al fondo (ExitRun), caída y
- * brazos (ArmLift). Devuelve si debe ir por encima del contenido.
+ * Personaje + luces + sombra, fuera de React. `tick`: Journey decide la fase
+ * y el suelo; física, salida al fondo, tamaño y gestos. Devuelve si debe ir
+ * por encima del contenido.
  */
 export class RunnerController {
   /** Raíz para la escena (su y = suelo): luces + sombra + holder (posición/giro) → jelly (deformación). */
@@ -57,15 +56,16 @@ export class RunnerController {
     const { exit, drop } = stage
     const dropY = this.floor.yAt(camera, drop.ground, 0)
     const ceiling = this.floor.yAt(camera, 1, dropY + 3) - dropY + ABOVE
-    const step = this.journey.step({ exit, active: drop.active, ceiling, height: this.height }, dt)
+    const heroY = this.floor.yAt(camera, stage.home, 0)
+    const heroInView = stage.home < 1 - 2 * RUNNER.journey.returnAt
+    const step = this.journey.step({ exit, active: drop.active, ceiling, height: this.height, heroAbove: heroY - dropY, heroInView }, dt)
     if (step.dropFrom !== null) this.motion.drop(step.dropFrom)
-    const ground = step.phase === 'hero' ? stage.ground : drop.ground
-    this.group.position.y = step.phase === 'hero' ? this.floor.yAt(camera, ground, 0) : dropY
-    // Dentro de la pantalla (móvil en vertical: startX quedaría fuera): entra corriendo.
+    const inHero = step.phase === 'hero'
+    const ground = inHero ? (step.runOut ? stage.ground : stage.home) : drop.ground
+    this.group.position.y = inHero ? this.floor.yAt(camera, ground, 0) : dropY + (heroY - dropY) * step.flyK
     const edge = (this.floor.toFloor(camera, 1, ground)?.x ?? Infinity) - SIDE
     this.motion.targetX = Math.max(-edge, Math.min(edge, this.motion.targetX))
-    // El cursor solo manda con el personaje en su sitio (hero sin salir, o ya aterrizado).
-    const free = (step.phase === 'hero' && exit === 0) || step.phase === 'stop'
+    const free = (inHero && (exit === 0 || !step.runOut)) || step.phase === 'stop'
     const hit = free && input.pointer ? this.floor.toFloor(camera, input.pointer.x, input.pointer.y) : null
     if (hit) this.motion.targetX = hit.x
     if (input.jumps > 0 && free) this.motion.jump()
@@ -73,13 +73,13 @@ export class RunnerController {
     const pose = this.motion.step(dt)
     this.height = pose.y
     const ran = this.exit.step(exit, dt)
-    const out = step.phase === 'hero' && dt > 0 ? ran : STILL
+    const out = step.runOut && dt > 0 ? ran : STILL
     this.uniforms.uTime.value += dt
     this.uniforms.uWobble.value = pose.wobble
     this.uniforms.uFade.value = out.fade
     this.shadow.fade(out.fade)
     this.group.visible = out.fade > 0
-    this.holder.position.set(pose.x, pose.y + step.flyY, out.z)
+    this.holder.position.set(pose.x, pose.y, out.z)
     this.holder.scale.setScalar(step.size)
     this.holder.rotation.set(0, pose.rotY + (Math.PI - pose.rotY) * out.away, 0)
     this.jelly.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ)
@@ -89,7 +89,7 @@ export class RunnerController {
     if (this.runner.head) this.runner.head.rotation.x += pose.head
     this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt, step.phase === 'stop' && pose.timeScale < 0.1)
     this.lights.follow(pose.x, out.z, this.uniforms)
-    return step.phase !== 'hero'
+    return !inHero
   }
 
   dispose(): void {

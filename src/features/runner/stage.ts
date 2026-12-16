@@ -32,8 +32,10 @@ export interface DropRead {
 
 /** Lo que el personaje necesita saber de la página en cada frame. */
 export interface StageRead {
-  /** Suelo del hero en NDC del lienzo. */
+  /** Suelo del hero en NDC del lienzo (fijo mientras corre al fondo). */
   readonly ground: number
+  /** Suelo del hero sin fijar: sigue al hero como contenido (tras volver). */
+  readonly home: number
   /** Progreso de la salida del hero hacia el fondo (0…1). */
   readonly exit: number
   readonly drop: DropRead
@@ -51,6 +53,7 @@ export const readHero = (
   pin = true,
 ): Omit<StageRead, 'drop'> => ({
   ground: groundNdc(hero, stage, ground, pin ? exit.start : Infinity),
+  home: groundNdc(hero, stage, ground),
   exit: scrollProgress(hero, exit.start, exit.end),
 })
 

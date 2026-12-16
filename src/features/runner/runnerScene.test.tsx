@@ -41,7 +41,7 @@ const find = <T extends Object3D>(root: Object3D, test: (o: Object3D) => o is T)
 }
 const isSkinned = (o: Object3D): o is SkinnedMesh => o instanceof SkinnedMesh
 const isLight = (o: Object3D): o is PointLight => o instanceof PointLight
-const stage = () => ({ ground: -0.308, exit: 0, drop: { ground: -0.3, active: false } }) // y = 0 del mundo con la cámara del config
+const stage = () => ({ ground: -0.308, home: -0.308, exit: 0, drop: { ground: -0.3, active: false } }) // y = 0 del mundo con la cámara del config
 
 describe('<RunnerRig />', () => {
   it('gominola de dos capas con grosor, y dos luces de color', async () => {

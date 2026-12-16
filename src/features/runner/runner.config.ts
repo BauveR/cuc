@@ -27,11 +27,13 @@ export const RUNNER = {
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
   drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
   /**
-   * Vuelo de vuelta al hero: impulso inicial y aceleración hacia arriba.
    * Fuera del hero se ve a `dropSize` de su tamaño (encoge al caer, a
-   * `sizeRate` por segundo: ~0.5 al aterrizar) y lo recupera al volver.
+   * `sizeRate` por segundo: ~0.5 al aterrizar). Vuelta: vuela del suelo de
+   * la sección al del hero en `flyTime` s, creciendo, y se posa con un
+   * pequeño salto de `plop` unidades; sale cuando el suelo del hero está ya
+   * a `returnAt` (fracción desde arriba) de la pantalla, para verlo llegar.
    */
-  journey: { flyKick: 2, flyAccel: 14, dropSize: 0.5, sizeRate: 4 },
+  journey: { dropSize: 0.5, sizeRate: 4, flyTime: 1.1, plop: 0.12, returnAt: 0.3 },
   /**
    * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
    * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`
