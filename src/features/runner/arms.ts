@@ -1,25 +1,20 @@
-import { Quaternion, Vector3, type Bone } from 'three'
+import type { Bone } from 'three'
+import { ARM_AXIS, childBone, posed, type PosedBone } from './bonePose'
 import { RUNNER } from './runner.config'
 import { Spring } from './spring'
 
-const { gain, max, hang, hangGain, flutter, blend, axis, spring } = RUNNER.arms
-const AXIS = new Vector3(...axis)
-const turn = new Quaternion()
-const target = new Quaternion()
+const { gain, max, hang, hangGain, flutter, blend, spring } = RUNNER.arms
 
 interface Arm {
-  readonly bones: readonly Bone[]
-  /** Pose de reposo (brazos colgando) de brazo y antebrazo. */
-  readonly rest: readonly Quaternion[]
+  readonly upper: PosedBone
+  readonly fore: PosedBone | null
   /** Sentido del giro que abre el brazo hacia fuera (verificado con el GLB). */
   readonly side: 1 | -1
 }
 
 const arm = (bone: Bone | undefined, side: 1 | -1): Arm | null => {
-  if (!bone) return null
-  const fore = bone.children.find((c): c is Bone => (c as Bone).isBone)
-  const bones = fore ? [bone, fore] : [bone]
-  return { bones, rest: bones.map((b) => b.quaternion.clone()), side }
+  const upper = posed(bone)
+  return upper && { upper, fore: posed(childBone(bone)), side }
 }
 
 /**
@@ -28,9 +23,9 @@ const arm = (bone: Bone | undefined, side: 1 | -1): Arm | null => {
  * - Cayendo (vy < 0): se abren hacia arriba, con un aleteo leve.
  * - Subiendo (abducción, despegue del salto): cuelgan pegados al cuerpo.
  * No se suma a la carrera (congelada a media zancada daba brazos
- * asimétricos): mezcla la pose animada hacia reposo + apertura simétrica,
- * más cuanto más actúa el aire. Muelle amortiguado y topes: al aterrizar
- * bajan sin cruzarse por dentro del cuerpo. Se aplica tras el mixer.
+ * asimétricos): mezcla hacia reposo + apertura simétrica (PosedBone), más
+ * cuanto más actúa el aire. Muelle amortiguado y topes: al aterrizar bajan
+ * sin cruzarse por dentro del cuerpo.
  */
 export class ArmLift {
   private readonly spring = new Spring(spring[0], spring[1])
@@ -47,15 +42,11 @@ export class ArmLift {
     const goal = vy < 0 ? Math.min(-vy * gain, max) : -Math.min(vy * hangGain, hang)
     const angle = Math.max(-hang, Math.min(max, this.spring.step(goal, dt)))
     const weight = Math.min(1, Math.abs(angle) / blend)
-    if (weight === 0) return angle
     const air = Math.max(0, angle) / max
-    for (const { bones, rest, side } of this.arms) {
+    for (const { upper, fore, side } of this.arms) {
       const wave = Math.sin(this.time * 17 + (side < 0 ? 0 : 1.9)) * flutter * air
-      bones.forEach((bone, i) => {
-        target.copy(rest[i] as Quaternion)
-        if (i === 0) target.multiply(turn.setFromAxisAngle(AXIS, side * (angle + wave)))
-        bone.quaternion.slerp(target, weight)
-      })
+      upper.blend(weight, [ARM_AXIS, side * (angle + wave)])
+      fore?.blend(weight)
     }
     return angle
   }

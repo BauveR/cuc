@@ -1,8 +1,8 @@
 import { Group, type Camera } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { ArmLift } from './arms'
 import { ExitRun } from './exitRun'
 import { FloorProjector } from './floor'
+import { ArmGestures } from './gestures'
 import { createJellyUniforms } from './jellyMaterial'
 import { Journey } from './journey'
 import { RunnerLights } from './lights'
@@ -38,13 +38,14 @@ export class RunnerController {
   private readonly lights = new RunnerLights()
   private readonly floor = new FloorProjector()
   private readonly runner: PreparedRunner
-  private readonly arms: ArmLift
+  /** Gestos de los brazos (saludo, aire): `arms.greet()` saluda. */
+  readonly arms: ArmGestures
   private readonly shadow = new GroundShadow()
   private height = 0
 
   constructor(gltf: GLTF) {
     this.runner = prepareRunner(gltf, this.uniforms)
-    this.arms = new ArmLift(...this.runner.arms)
+    this.arms = new ArmGestures(...this.runner.arms)
     this.jelly.add(this.runner.root)
     this.holder.add(this.jelly)
     this.group.add(...this.lights.list, this.shadow, this.holder)
@@ -83,7 +84,7 @@ export class RunnerController {
     this.jelly.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ)
     this.jelly.rotation.set(pose.lean, 0, 0)
     this.runner.run.timeScale = Math.max(pose.timeScale, out.timeScale)
-    this.runner.mixer.update(dt)
+    this.runner.update(dt)
     if (this.runner.head) this.runner.head.rotation.x += pose.head
     this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt)
     this.lights.follow(pose.x, out.z, this.uniforms)
