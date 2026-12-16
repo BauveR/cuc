@@ -15,7 +15,13 @@ export const WORM = {
    * (por paso); `depth`: límites en z (hacia el fondo / hacia la cámara): si se
    * acerca demasiado, la perspectiva la baja y se corta por abajo.
    */
-  fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25, depth: [-0.3, 0.1] },
+  fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25, depth: [-0.75, 0.42] },
+  /**
+   * Plato de cristal sobre el que cae (bajo y curvo): centro (x, z), radio,
+   * cuánto sube el borde, grosor de la base, labio y curvatura (más = centro
+   * más plano). Fuera del plato, el suelo.
+   */
+  plate: { center: [0, -0.15], radius: 0.62, depth: 0.1, base: 0.02, lip: 0.014, power: 2.6 },
   /** Iteraciones de las restricciones y flexión mínima (fracción de dos tramos rectos). */
   solver: { iterations: 10, bend: 0.88 },
   /**

@@ -1,11 +1,10 @@
 import { Group, type Camera } from 'three'
 import { createJellyUniforms } from '@/features/runner/jellyMaterial'
-import { GroundShadow } from '@/features/runner/shadow'
 import { Spring } from '@/features/runner/spring'
 import { WORM, WORM_SHAPE } from './worm.config'
 import { WormChain } from './wormChain'
 import { liftShape } from './wormShape'
-import { floorHit, tubeMeshes, wormLights, wormMaterials } from './wormParts'
+import { floorHit, tubeMeshes, wormMaterials, wormScenery } from './wormParts'
 import type { WormInput } from './useWormInput'
 import { WormPointer } from './wormPointer'
 import { WormTube } from './wormTube'
@@ -31,8 +30,8 @@ export class WormController {
   private readonly root = new Group()
   private readonly tube: WormTube
   private readonly chain: WormChain
-  private readonly shadow = new GroundShadow()
-  private readonly lights = wormLights(this.uniforms)
+  /** Plato de cristal, sombra y luces de color. */
+  private readonly scenery = wormScenery(this.uniforms)
   private readonly squash = new Spring(S.spring[0], S.spring[1])
   private readonly pointer: WormPointer
   private wobble = 0
@@ -45,7 +44,7 @@ export class WormController {
     this.pointer = new WormPointer(this.chain)
     this.tube = new WormTube(rest.length, WORM.radius)
     this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
-    this.group.add(this.root, this.shadow, ...this.lights)
+    this.group.add(this.root, ...this.scenery.objects)
     this.tube.update(this.chain.points)
   }
 
@@ -93,8 +92,7 @@ export class WormController {
 
   dispose(): void {
     this.materials.forEach((m) => m.dispose())
-    this.lights.forEach((l) => l.dispose())
-    this.shadow.release()
+    this.scenery.dispose()
     this.tube.geometry.dispose()
   }
 }

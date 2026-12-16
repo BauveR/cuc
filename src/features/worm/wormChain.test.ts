@@ -11,6 +11,8 @@ const ARCH: Point[] = Array.from({ length: 16 }, (_, i) => {
   return { x: -Math.cos(a) * 0.17, y: Math.sin(a) * 0.55, z: 0 }
 })
 const startShape = () => liftShape(ARCH)
+/** Suelo plano: aquí se prueba la mecánica de la cuerda (el plato tiene sus tests). */
+const FLAT = () => 0
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
 const run = (chain: WormChain, steps: number) => {
   let impact = 0
@@ -28,7 +30,7 @@ describe('WormChain (cuerda de gelatina)', () => {
   })
 
   it('cae, golpea el suelo (impacto) y se queda tumbada sobre él', () => {
-    const chain = new WormChain(startShape(), LENGTHS)
+    const chain = new WormChain(startShape(), LENGTHS, FLAT)
     expect(run(chain, 240)).toBeGreaterThan(1)
     run(chain, 600)
     for (const p of chain.points) {
@@ -39,7 +41,7 @@ describe('WormChain (cuerda de gelatina)', () => {
   })
 
   it('conserva la longitud de los tramos y acaba en reposo', () => {
-    const chain = new WormChain(startShape(), LENGTHS)
+    const chain = new WormChain(startShape(), LENGTHS, FLAT)
     run(chain, 900)
     chain.points.slice(1).forEach((p, i) => expect(gap(p, chain.points[i] as Point)).toBeCloseTo(0.085, 2))
     const before = chain.points.map((p) => ({ ...p }))
@@ -49,7 +51,7 @@ describe('WormChain (cuerda de gelatina)', () => {
   })
 
   it('un empujón la mueve hacia donde se empuja', () => {
-    const chain = new WormChain(startShape(), LENGTHS)
+    const chain = new WormChain(startShape(), LENGTHS, FLAT)
     run(chain, 900)
     const x = chain.points[5]?.x ?? 0
     chain.push(5, 2, 0, DT)

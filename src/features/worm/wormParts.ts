@@ -1,6 +1,8 @@
 import { BackSide, FrontSide, Mesh, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three'
-import type { BufferGeometry, Camera, Material } from 'three'
+import type { BufferGeometry, Camera, Material, Object3D } from 'three'
 import { createJellyMaterial, type JellyUniforms } from '@/features/runner/jellyMaterial'
+import { GroundShadow } from '@/features/runner/shadow'
+import { createPlate } from './plateMesh'
 import { WORM, WORM_LOOK } from './worm.config'
 
 const { lights: L } = WORM
@@ -15,6 +17,21 @@ export const tubeMeshes = (geometry: BufferGeometry, [front, back]: readonly [Ma
   Object.assign(new Mesh(geometry, front), { renderOrder: 2, castShadow: true, frustumCulled: false }),
   Object.assign(new Mesh(geometry, back), { renderOrder: 1, frustumCulled: false }),
 ]
+
+/** Lo que rodea a la lombriz: plato de cristal, sombra en el suelo y luces de color. */
+export const wormScenery = (uniforms: JellyUniforms): { readonly objects: Object3D[]; readonly dispose: () => void } => {
+  const plate = createPlate()
+  const shadow = new GroundShadow()
+  const lights = wormLights(uniforms)
+  return {
+    objects: [plate.group, shadow, ...lights],
+    dispose: () => {
+      plate.dispose()
+      shadow.release()
+      lights.forEach((l) => l.dispose())
+    },
+  }
+}
 
 /** Luces de color fijas (rosa delante, violeta detrás) y su reflejo en los uniforms de translucidez. */
 export const wormLights = (uniforms: JellyUniforms): PointLight[] => {

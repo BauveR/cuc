@@ -1,15 +1,17 @@
 import { WORM } from './worm.config'
+import { plateHeight, settle } from './plateSurface'
 import { dist, keep, type Point } from './wormPoint'
 
 export type { Point } from './wormPoint'
 
 const { gravity, drag, friction, bounce, depth } = WORM.fall
 const { iterations, bend } = WORM.solver
+const R = WORM.radius
 
 /**
  * Cuerda de gelatina (Verlet): puntos con gravedad, tramos de longitud fija,
- * flexión mínima (no se dobla del todo sobre sí misma), suelo y = radio con
- * rozamiento, límites laterales y de profundidad, y un punto que se puede
+ * flexión mínima (no se dobla del todo sobre sí misma), el plato curvo (o
+ * el suelo) debajo con rozamiento, límites laterales y de profundidad, y un punto que se puede
  * agarrar. Sin three: se testea sola. `step` devuelve la velocidad del
  * impacto más fuerte de este paso (para el temblor).
  */
@@ -25,7 +27,8 @@ export class WormChain {
   constructor(
     start: readonly Point[],
     private readonly lengths: readonly number[],
-    private readonly floor = WORM.radius,
+    /** Lo que hay debajo: el plato curvo (o un suelo plano en los tests). */
+    private readonly ground: (x: number, z: number) => number = plateHeight,
   ) {
     this.points = start.map((p) => ({ ...p }))
     this.prev = start.map((p) => ({ ...p }))
@@ -63,10 +66,9 @@ export class WormChain {
       const vz = (p.z - q.z) * drag
       Object.assign(q, p)
       Object.assign(p, { x: p.x + vx, y: p.y + vy, z: p.z + vz })
-      if (p.y < this.floor) {
+      if (settle(p, R, this.ground)) {
         impact = Math.max(impact, -vy / Math.max(dt, 1e-6))
-        p.y = this.floor
-        q.y = this.floor + vy * bounce // rebote blando
+        q.y = p.y + vy * bounce // rebote blando
         q.x = p.x - vx * friction
         q.z = p.z - vz * friction
       }
@@ -84,8 +86,8 @@ export class WormChain {
     }
     const lim = this.xLimit
     for (const p of pts) {
-      const z = Math.min(depth[1], Math.max(depth[0], p.z))
-      Object.assign(p, { x: Math.min(lim, Math.max(-lim, p.x)), y: Math.max(p.y, this.floor), z })
+      Object.assign(p, { x: Math.min(lim, Math.max(-lim, p.x)), z: Math.min(depth[1], Math.max(depth[0], p.z)) })
+      settle(p, R, this.ground)
     }
     if (this.pinned) Object.assign(pts[this.pinned.index] ?? {}, this.pinned.at)
   }
