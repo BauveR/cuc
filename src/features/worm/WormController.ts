@@ -1,12 +1,10 @@
 import { Group, type Camera } from 'three'
-import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyUniforms } from '@/features/runner/jellyMaterial'
 import { GroundShadow } from '@/features/runner/shadow'
 import { Spring } from '@/features/runner/spring'
-import { WORM } from './worm.config'
+import { WORM, WORM_SHAPE } from './worm.config'
 import { WormChain, liftShape } from './wormChain'
 import { floorHit, tubeMeshes, wormLights, wormMaterials } from './wormParts'
-import { readSkeleton } from './wormRig'
 import { WormTube } from './wormTube'
 
 const { wobble: W, squash: S, start } = WORM
@@ -34,9 +32,9 @@ export class WormController {
   private time = 0
   private started = false
 
-  constructor(gltf: GLTF) {
-    const { rest, lengths } = readSkeleton(gltf.scene)
-    this.chain = new WormChain(liftShape(rest), lengths)
+  constructor() {
+    const rest = WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))
+    this.chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
     this.tube = new WormTube(rest.length, WORM.radius)
     this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
     this.group.add(this.root, this.shadow, ...this.lights)

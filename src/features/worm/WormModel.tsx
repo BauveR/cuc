@@ -1,8 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useHeroGltf } from '@/features/hero3d/useHeroGltf'
 import type { RunnerInput } from '@/features/runner/usePointerInput'
-import { WORM } from './worm.config'
 import { WormController } from './WormController'
 
 interface WormModelProps {
@@ -13,10 +11,9 @@ interface WormModelProps {
   readonly seen: boolean
 }
 
-/** Carga el GLB (Suspense), la deja caer al verse y la mueve en cada frame. */
+/** Crea la lombriz, la deja caer al verse y la mueve en cada frame. */
 export function WormModel({ input, animated, seen }: WormModelProps) {
-  const gltf = useHeroGltf(WORM.url)
-  const controller = useMemo(() => new WormController(gltf), [gltf])
+  const controller = useMemo(() => new WormController(), [])
 
   useEffect(() => () => controller.dispose(), [controller])
   useEffect(() => {

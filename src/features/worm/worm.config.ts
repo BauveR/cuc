@@ -5,10 +5,9 @@ import { LOOK } from '@/features/runner/runner.config'
  * Lombriz de gominola de "Cómo trabajamos": se muestra de frente con su
  * forma, cae una vez casi al final de la sección, se desparrama como una
  * cuerda de gelatina y tiembla despacio en reposo.
- * Unidades del GLB (mide ~1.25 de largo, radio ~0.05).
+ * Unidades del modelo original (mide ~1.25 de largo, radio ~0.05).
  */
 export const WORM = {
-  url: '/models/lombriz.glb',
   /** Radio del cuerpo: los puntos de la cadena no bajan del suelo menos de esto. */
   radius: 0.05,
   /**
@@ -57,3 +56,19 @@ export const WORM_LOOK: JellyLook = {
   center: 0.7,
   thickAlpha: 0.94,
 }
+
+/**
+ * Esqueleto de lombriz.glb (base → seg_00 … seg_13 + punta), extraído una
+ * vez: la forma con la que se presenta (de frente, en el plano x-y) y la
+ * longitud de cada tramo. El cuerpo es un tubo generado, así que no hace
+ * falta descargar el GLB (1 MB); el original está en media-src/worm/.
+ */
+export const WORM_SHAPE = {
+  lengths: [0.05, 0.0875, 0.0875, 0.0875, 0.0848, 0.0801, 0.0832, 0.0875, 0.0801, 0.0801, 0.0872, 0.0875, 0.0875, 0.0875, 0.0875],
+  rest: [
+    [-0.1214, 0, 0], [-0.1214, 0.05, 0], [-0.1214, 0.1375, 0], [-0.1214, 0.2249, 0],
+    [-0.1214, 0.3124, 0], [-0.1047, 0.3955, 0], [-0.0249, 0.4026, 0], [0, 0.3232, 0],
+    [0, 0.2357, 0], [0.0493, 0.1725, 0], [0.1184, 0.2131, 0], [0.1214, 0.3002, 0],
+    [0.1214, 0.3876, 0], [0.1214, 0.4751, 0], [0.1214, 0.5625, 0], [0.1214, 0.65, 0],
+  ],
+} as const
