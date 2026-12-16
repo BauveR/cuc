@@ -17,11 +17,11 @@ export const WORM = {
    */
   fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25, depth: [-0.75, 0.42] },
   /**
-   * Plato de cristal sobre el que cae (bajo y curvo): centro (x, z), radio,
-   * cuánto sube el borde, grosor de la base, labio y curvatura (más = centro
-   * más plano). Fuera del plato, el suelo.
+   * Bowl de cristal en el que cae: centro (x, z), radio, profundidad (lo
+   * que sube el borde), grosor de la base, labio y curvatura (2 = cuenco
+   * redondo; más = fondo más plano). Fuera del bowl, el suelo.
    */
-  plate: { center: [0, -0.15], radius: 0.62, depth: 0.1, base: 0.02, lip: 0.014, power: 2.6 },
+  plate: { center: [0, -0.15], radius: 0.56, depth: 0.3, base: 0.02, lip: 0.014, power: 2 },
   /** Iteraciones de las restricciones y flexión mínima (fracción de dos tramos rectos). */
   solver: { iterations: 10, bend: 0.88 },
   /**
@@ -40,8 +40,11 @@ export const WORM = {
   drag: { follow: 14, throw: 3.5 },
   /** "Boing" del cuerpo al caer: muelle (k, d) de aplastar/estirar, impulso por impacto y tope. */
   squash: { spring: [40, 5.5], kick: 0.015, max: 0.08 },
-  /** Suelo (y = 0) a ~85 % del lienzo (margen para lo que queda más cerca), casi al final de la sección. */
-  camera: { fov: 30, position: [0, 1.3, 3.4], target: [0, 0.68, 0] },
+  /**
+   * Algo desde arriba (se ve el interior del bowl) con el suelo (y = 0) a
+   * ~85 % del lienzo, casi al final de la sección.
+   */
+  camera: { fov: 30, position: [0, 1.6, 3.4], target: [0, 0.71, 0] },
   lights: {
     sky: 0xffe4f1,
     ground: 0xffd6e8,
