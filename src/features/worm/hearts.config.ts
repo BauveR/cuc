@@ -1,8 +1,19 @@
 import type { JellyLook } from '@/features/runner/jellyShader'
 import { WORM_LOOK } from './worm.config'
 
-/** Gominola de otro color sobre la base de la lombriz (mismo brillo y translucidez). */
-const tint = (color: number, shallow: number, deep: number): JellyLook => ({ ...WORM_LOOK, color, shallow, deep })
+/**
+ * Gominola de otro color sobre la base de la lombriz, algo más translúcida
+ * (el centro deja pasar más luz y la translucidez de las luces es mayor).
+ */
+const tint = (color: number, shallow: number, deep: number): JellyLook => ({
+  ...WORM_LOOK,
+  color,
+  shallow,
+  deep,
+  center: 0.5,
+  thickAlpha: 0.86,
+  sss: 0.6,
+})
 
 /**
  * Corazones de gominola que caen al bowl, uno por paso de "Cómo trabajamos"
@@ -22,6 +33,13 @@ export const HEARTS = {
   settle: 2.5,
   /** Reposo: inclinado hacia atrás (rad, apoyado en el bowl) y giro máximo a los lados. */
   rest: { tilt: -0.75, roll: 0.35 },
+  /** Grosor para el shader (menos = más luz lo atraviesa: más gelatina, menos caramelo). */
+  thick: 0.32,
+  /**
+   * Temblor gelatinoso propio de cada corazón (shader): base, por impacto
+   * (u/s), extra al tocarlo o arrastrarlo, tope y caída por segundo.
+   */
+  wobble: { rest: 0.0008, impact: 0.004, touch: 0.002, max: 0.014, decay: 1.3 },
   /** "Boing" al caer: muelle (k, d), impulso por impacto y tope (como la lombriz). */
   squash: { spring: [40, 5.5], kick: 0.02, max: 0.1 },
   /** Colores: coral, ámbar, lila y turquesa (la lombriz es rosa). */

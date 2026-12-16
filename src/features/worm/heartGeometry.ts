@@ -1,4 +1,5 @@
-import { BufferAttribute, Vector3, type BufferGeometry } from 'three'
+import { BufferAttribute, Vector3, type BufferGeometry, type Mesh } from 'three'
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /**
@@ -57,5 +58,20 @@ export const smoothHeart = (source: BufferGeometry): BufferGeometry => {
   geo.scale(size.x / shrunk.x, size.y / shrunk.y, size.z / shrunk.z)
   geo.computeVertexNormals()
   geo.setAttribute('aThick', new BufferAttribute(new Float32Array(pos.length / 3).fill(0.5), 1))
+  return geo
+}
+
+/**
+ * La malla del corazón (ya suavizada, simplificada y centrada por
+ * scripts/bake-heart.ts) con el grosor que usa el shader de gominola.
+ */
+export const heartGeometry = (gltf: GLTF, thick: number): BufferGeometry | null => {
+  let found: Mesh | null = null
+  gltf.scene.traverse((o) => {
+    if (!found && (o as Mesh).isMesh) found = o as Mesh
+  })
+  if (!found) return null
+  const geo = (found as Mesh).geometry.clone()
+  geo.setAttribute('aThick', new BufferAttribute(new Float32Array(geo.getAttribute('position').count).fill(thick), 1))
   return geo
 }

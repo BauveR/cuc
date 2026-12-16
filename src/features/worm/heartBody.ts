@@ -17,8 +17,10 @@ export class HeartBody {
   dropped = false
   /** Ya ha tocado el bowl (deja de girar y se coloca). */
   landed = false
-  /** Impacto más fuerte desde la última lectura (para el boing). */
+  /** Impacto más fuerte desde la última lectura (para el boing y el temblor). */
   impact = 0
+  /** Temblor extra pedido desde fuera (el cursor lo toca o lo arrastra); lo consume la vista. */
+  jiggle = 0
   /** Límite lateral (|x|), el mismo que la lombriz. */
   xLimit = Infinity
 
