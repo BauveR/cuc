@@ -80,16 +80,11 @@ export class WormChain {
   }
 }
 
-/** Forma inicial: en S sobre x, inclinada y girada, a `height` sobre el suelo. */
-export const startShape = (lengths: readonly number[], height = WORM.fall.height): Point[] => {
-  const { wave, waves, tilt, yaw } = WORM.start
-  const total = lengths.reduce((a, b) => a + b, 0)
-  let s = -total / 2
-  const pts: Point[] = [{ x: s, y: 0, z: 0 }]
-  for (const len of lengths) pts.push({ x: (s += len), y: 0, z: 0 })
-  return pts.map((p) => {
-    const z = Math.sin((p.x / total) * Math.PI * 2 * waves) * wave
-    const y = height + p.x * Math.sin(tilt)
-    return { x: p.x * Math.cos(yaw) - z * Math.sin(yaw), y, z: p.x * Math.sin(yaw) + z * Math.cos(yaw) }
-  })
+/**
+ * Forma inicial: la del modelo (`rest`), subida para que su punto más alto
+ * quede a `top`, con un poco de profundidad (`sway`) para que no caiga plana.
+ */
+export const liftShape = (rest: readonly Point[], top = WORM.start.top, sway = WORM.start.sway): Point[] => {
+  const lift = top - Math.max(...rest.map((p) => p.y))
+  return rest.map((p, i) => ({ x: p.x, y: p.y + lift, z: p.z + Math.sin(i * 0.9) * sway }))
 }

@@ -20,6 +20,8 @@ export class WormRig {
   readonly bones: Bone[] = []
   /** Longitud de cada tramo (hueso → hijo); el último repite el anterior. */
   readonly lengths: number[]
+  /** Puntos de la pose del modelo (huesos + punta), en el espacio del rig. */
+  readonly rest: Point[]
 
   constructor(root: Object3D) {
     let bone = root.getObjectByName('base') as Bone | undefined
@@ -29,6 +31,10 @@ export class WormRig {
     }
     const lens = this.bones.slice(1).map((b) => b.position.length())
     this.lengths = [...lens, lens.at(-1) ?? 0.08]
+    root.updateMatrixWorld(true)
+    const last = this.bones.at(-1)
+    const tip = last ? [last.localToWorld(new Vector3(0, this.lengths.at(-1) ?? 0, 0))] : []
+    this.rest = [...this.bones.map((b) => b.getWorldPosition(new Vector3())), ...tip].map(({ x, y, z }) => ({ x, y, z }))
   }
 
   pose(points: readonly Point[]): void {

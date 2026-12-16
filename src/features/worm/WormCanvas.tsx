@@ -25,26 +25,31 @@ interface WormCanvasProps {
 
 /**
  * Lienzo transparente de la lombriz (chunk diferido). Solo dibuja en
- * pantalla y con la pestaña visible; cae la primera vez que se ve. Con
+ * pantalla y con la pestaña visible; flota arriba con su forma y cae la
+ * primera vez que se ve el suelo (casi al final de la sección). Con
  * reduced-motion pinta un fotograma (en reposo). Si el GLB falla, nada.
  */
 export default function WormCanvas({ dpr, animated }: WormCanvasProps) {
   const stage = useRef<HTMLDivElement>(null)
+  const floor = useRef<HTMLSpanElement>(null)
   const inView = useInViewport(stage)
+  const floorInView = useInViewport(floor)
   const visible = usePageVisible()
   const [seen, setSeen] = useState(false)
   const active = inView && visible
   const zones = useMemo(() => [stage], [])
   const input = usePointerInput(stage, zones, animated && active)
 
-  // Una vez vista se queda "vista" (estado derivado durante el render, sin efecto).
-  if (inView && !seen) setSeen(true)
+  // Cae cuando se ve el suelo; una vez vista se queda "vista" (estado derivado, sin efecto).
+  if (floorInView && !seen) setSeen(true)
   useEffect(() => {
     if (seen) invalidate()
   }, [seen])
 
   return (
-    <div ref={stage} className="size-full">
+    <div ref={stage} className="relative size-full">
+      {/* A la altura del suelo: al verse, cae (antes flota arriba con su forma). */}
+      <span ref={floor} className="absolute inset-x-0 bottom-[12%] h-px" />
       <Canvas
         frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
         dpr={[dpr[0], dpr[1]]}

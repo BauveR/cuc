@@ -25,6 +25,9 @@ describe('WormRig', () => {
     const r = new WormRig(rig().root)
     expect(r.bones).toHaveLength(4)
     expect(r.lengths).toEqual([0.05, 0.0875, 0.0875, 0.0875])
+    // Pose del modelo: huesos + punta, en recto hacia arriba (0 → 0.05 → … → 0.3125).
+    expect(r.rest).toHaveLength(5)
+    expect(r.rest.at(-1)?.y).toBeCloseTo(0.3125)
   })
 
   it('pone cada hueso en su punto: tumbada en zigzag sobre el suelo', () => {

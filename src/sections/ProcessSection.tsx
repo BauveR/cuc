@@ -33,10 +33,10 @@ export function ProcessSection({ content }: ProcessSectionProps) {
 
   return (
     <Section id={SECTION_IDS.process} labelledBy={TITLE_ID}>
-      <div className="grid gap-stack md:grid-cols-12 md:gap-gutter">
-        <div className="relative flex flex-col gap-10 pb-44 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start md:pb-52">
-          {/* Fondo: la lombriz cae por detrás del título y reposa bajo el contador. */}
-          <WormLayer className="absolute inset-x-0 bottom-0 -z-10 h-[30rem] md:h-[40rem]" />
+      <div className="relative grid gap-stack md:grid-cols-12 md:gap-gutter">
+        {/* Fondo (columna izquierda): flota arriba y cae casi al final de la sección. */}
+        <WormLayer className="absolute bottom-[-3rem] left-0 -z-10 h-[34rem] w-full md:h-[52rem] md:w-5/12" />
+        <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start md:pb-40">
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
           <StepCounter active={active ?? steps.length - 1} total={steps.length} />
         </div>

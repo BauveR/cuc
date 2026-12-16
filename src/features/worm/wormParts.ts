@@ -1,5 +1,5 @@
-import { BufferAttribute, PointLight } from 'three'
-import type { Material, Mesh, Object3D } from 'three'
+import { BufferAttribute, Plane, PointLight, Raycaster, Vector2, Vector3 } from 'three'
+import type { Camera, Material, Mesh, Object3D } from 'three'
 import type { JellyUniforms } from '@/features/runner/jellyMaterial'
 import { WORM } from './worm.config'
 
@@ -36,4 +36,15 @@ export const wormLights = (uniforms: JellyUniforms): PointLight[] => {
     uniforms.uLC.value[i]?.copy(light.color).multiplyScalar(intensity * 0.25)
     return light
   })
+}
+
+const FLOOR = new Plane(new Vector3(0, 1, 0), 0)
+const caster = new Raycaster()
+const ndc = new Vector2()
+const hit = new Vector3()
+
+/** Punto del suelo (y = 0) bajo el cursor (NDC del lienzo), o null. */
+export const floorHit = (camera: Camera, pointer: { x: number; y: number }): Vector3 | null => {
+  caster.setFromCamera(ndc.set(pointer.x, pointer.y), camera)
+  return caster.ray.intersectPlane(FLOOR, hit)
 }
