@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { BowlWorld } from './bowlWorld'
 import { HEARTS } from './hearts.config'
 import { plateHeight } from './plateSurface'
-import { WORM, WORM_SHAPE } from './worm.config'
+import { WORM } from './worm.config'
 import { WormChain } from './wormChain'
-import { liftShape } from './wormShape'
+import { liftShape, wormShape } from './wormShape'
 import { dist } from './wormPoint'
 
 const DT = 1 / 60
-const world = () => new BowlWorld(new WormChain(liftShape(WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))), WORM_SHAPE.lengths))
+const world = () => new BowlWorld(new WormChain(liftShape(wormShape().rest), wormShape().lengths))
 const run = (w: BowlWorld, seconds: number) => {
   for (let t = 0; t < seconds; t += DT) w.step(DT)
 }

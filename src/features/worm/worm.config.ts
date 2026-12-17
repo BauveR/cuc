@@ -8,8 +8,10 @@ import { LOOK } from '@/features/runner/runner.config'
  * Unidades del modelo original (mide ~1.25 de largo, radio ~0.05).
  */
 export const WORM = {
-  /** Radio del cuerpo: los puntos de la cadena no bajan del suelo menos de esto. */
-  radius: 0.05,
+  /** Radio del cuerpo (gordita, tipo gominola): los puntos de la cadena no bajan del suelo menos de esto. */
+  radius: 0.07,
+  /** Escala de la forma del modelo (largo de la lombriz). */
+  size: 1.25,
   /**
    * Caída: gravedad, amortiguación del aire, rozamiento del suelo y rebote
    * (por paso); `depth`: límites en z (hacia el fondo / hacia la cámara): si se
@@ -21,7 +23,7 @@ export const WORM = {
    * que sube el borde), grosor de la base, labio y curvatura (2 = cuenco
    * redondo; más = fondo más plano). Fuera del bowl, el suelo.
    */
-  plate: { center: [0, -0.15], radius: 0.56, depth: 0.3, base: 0.02, lip: 0.014, power: 2 },
+  plate: { center: [0, -0.15], radius: 0.64, depth: 0.32, base: 0.02, lip: 0.014, power: 2 },
   /** Iteraciones de las restricciones y flexión mínima (fracción de dos tramos rectos). */
   solver: { iterations: 10, bend: 0.88 },
   /**

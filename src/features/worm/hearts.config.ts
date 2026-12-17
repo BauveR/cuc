@@ -21,11 +21,18 @@ const tint = (color: number, shallow: number, deep: number): JellyLook => ({
  */
 export const HEARTS = {
   url: '/models/corazon.glb',
-  /** Escala del modelo y radio de su esfera de choque (≈ medio ancho a esa escala). */
-  scale: 0.5,
-  radius: 0.1,
+  /**
+   * Escala del modelo, cuánto se engorda de canto (el modelo es plano: así
+   * queda abultado, tipo gominola) y radio de su esfera de choque (≈ medio
+   * ancho a esa escala).
+   */
+  scale: 0.66,
+  puff: 2,
+  radius: 0.13,
+  /** Peso de cada corazón en puntos de la lombriz (16 = lo mismo que la lombriz entera). */
+  mass: 16,
   /** Desde dónde caen (altura y dispersión alrededor del centro del bowl). */
-  spawn: { y: 1.35, spread: 0.16 },
+  spawn: { y: 1.35, spread: 0.2 },
   /** Segundos mínimos entre dos caídas (si se baja rápido, caen en cascada). */
   interval: 0.7,
   /** Giro al caer (rad/s) y lo que tarda en colocarse de cara al reposar (1/s). */

@@ -7,7 +7,7 @@ import { HEARTS } from './hearts.config'
 import type { HeartBody } from './heartBody'
 import { heartGeometry } from './heartGeometry'
 
-const { scale, tumble, settle, rest, squash: S, wobble: W } = HEARTS
+const { scale, puff, tumble, settle, rest, squash: S, wobble: W } = HEARTS
 const turn = new Quaternion()
 
 interface Heart {
@@ -77,7 +77,7 @@ export class HeartsView {
       h.uniforms.uTime.value = this.shared.uTime.value
       h.uniforms.uWobble.value = W.rest + h.wobble
       const sy = 1 + Math.max(-S.max, Math.min(S.max, h.squash.step(0, dt)))
-      pivot.scale.set(scale / Math.sqrt(sy), scale * sy, scale / Math.sqrt(sy))
+      pivot.scale.set(scale / Math.sqrt(sy), scale * sy, (scale * puff) / Math.sqrt(sy))
     }
   }
 

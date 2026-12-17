@@ -7,6 +7,8 @@ import { keep, type Point } from './wormPoint'
 
 const { center } = WORM.plate
 const STEP = 1 / 120
+/** Parte del choque punto-corazón que se lleva el punto (pesos 1 y HEARTS.mass). */
+const SHARE = HEARTS.mass / (HEARTS.mass + 1)
 
 /** Dónde aparece la forma `i` (1…4): encima del bowl, repartidas a los lados. */
 const spawnAt = (i: number): Point => {
@@ -78,7 +80,8 @@ export class BowlWorld {
   private collide(): void {
     const live = this.hearts.filter((b) => b.dropped)
     live.forEach((a, i) => live.slice(i + 1).forEach((b) => keep(a.p, b.p, a.radius + b.radius, false)))
-    for (const b of live) for (const p of this.chain.points) keep(p, b.p, WORM.radius + b.radius, false)
+    // Cada corazón pesa lo que la lombriz entera: el punto de la lombriz se aparta mucho más que él.
+    for (const b of live) for (const p of this.chain.points) keep(p, b.p, WORM.radius + b.radius, false, SHARE)
     for (const b of live) settle(b.p, b.radius)
   }
 }

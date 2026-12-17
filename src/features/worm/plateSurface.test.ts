@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { WORM, WORM_SHAPE } from './worm.config'
+import { WORM } from './worm.config'
 import { plateHeight, settle } from './plateSurface'
 import { WormChain } from './wormChain'
-import { liftShape } from './wormShape'
+import { liftShape, wormShape } from './wormShape'
 
 const { center, radius: R, depth, base } = WORM.plate
 const [cx, cz] = center
@@ -25,8 +25,8 @@ describe('plato curvo (superficie)', () => {
   })
 
   it('la lombriz cae dentro del plato y se queda sobre el cristal', () => {
-    const rest = WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))
-    const chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
+    const { rest, lengths } = wormShape()
+    const chain = new WormChain(liftShape(rest), lengths)
     for (let i = 0; i < 1200; i++) chain.step(1 / 120)
     for (const p of chain.points) {
       expect(p.y).toBeGreaterThanOrEqual(plateHeight(p.x, p.z) + WORM.radius - 1e-6)

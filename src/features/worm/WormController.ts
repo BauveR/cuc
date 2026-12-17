@@ -5,11 +5,11 @@ import { Spring } from '@/features/runner/spring'
 import { BowlWorld } from './bowlWorld'
 import { HeartsView } from './heartsView'
 import type { WormInput } from './useWormInput'
-import { WORM, WORM_SHAPE } from './worm.config'
+import { WORM } from './worm.config'
 import { WormChain } from './wormChain'
 import { floorHit, tubeMeshes, wormMaterials, wormScenery } from './wormParts'
 import { WormPointer } from './wormPointer'
-import { liftShape } from './wormShape'
+import { liftShape, wormShape } from './wormShape'
 import { WormTube } from './wormTube'
 
 const { wobble: W, squash: S, start } = WORM
@@ -40,8 +40,8 @@ export class WormController {
   private time = 0
 
   constructor(heart: GLTF) {
-    const rest = WORM_SHAPE.rest.map(([x, y, z]) => ({ x, y, z }))
-    const chain = new WormChain(liftShape(rest), WORM_SHAPE.lengths)
+    const { rest, lengths } = wormShape()
+    const chain = new WormChain(liftShape(rest), lengths)
     this.world = new BowlWorld(chain)
     this.pointer = new WormPointer(this.world)
     this.tube = new WormTube(rest.length, WORM.radius)
