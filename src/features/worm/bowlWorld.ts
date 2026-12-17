@@ -10,17 +10,18 @@ const STEP = 1 / 120
 /** Parte del choque punto-corazón que se lleva el punto (pesos 1 y HEARTS.mass). */
 const SHARE = HEARTS.mass / (HEARTS.mass + 1)
 
-/** Dónde aparece la forma `i` (1…4): encima del bowl, repartidas a los lados. */
+/** Dónde espera flotando la forma `i` (1…4): justo encima del bowl, algo desplazada a un lado. */
 const spawnAt = (i: number): Point => {
   const a = i * 2.4
   const { y, spread } = HEARTS.spawn
-  return { x: center[0] + Math.cos(a) * spread, y, z: center[1] + Math.sin(a) * spread * 0.5 }
+  return { x: center[0] + Math.cos(a) * spread, y, z: center[1] + Math.sin(a) * spread * 0.3 }
 }
 
 /**
- * Todo lo que cae al bowl: la lombriz (forma 0) y los corazones (1…4). Suelta
- * una forma por paso leído (`want`), con un mínimo entre caídas, y resuelve
- * los choques entre ellas (esferas) y con la lombriz. Sin three.
+ * Todo lo que cae al bowl: la lombriz (forma 0) y los corazones (1…4). La
+ * siguiente forma espera flotando encima del bowl; suelta una por paso leído
+ * (`want`), con un mínimo entre caídas, y resuelve los choques entre ellas
+ * (esferas) y con la lombriz. Sin three.
  */
 export class BowlWorld {
   readonly hearts = HEARTS.looks.map(() => new HeartBody(HEARTS.radius))
@@ -37,7 +38,7 @@ export class BowlWorld {
   }
 
   start(): void {
-    this.released = Math.max(this.released, 1)
+    if (this.released === 0) this.drop(this.released++)
   }
 
   /** Avanza `dt` en subpasos; `pin(k)` fija el agarre del cursor. Devuelve el impacto más fuerte. */
@@ -73,8 +74,10 @@ export class BowlWorld {
     this.wait = HEARTS.interval
   }
 
+  /** Suelta la forma `i` (0 = la lombriz) y presenta la siguiente, flotando, hasta su paso. */
   private drop(i: number): void {
-    if (i > 0) this.hearts[i - 1]?.drop(spawnAt(i))
+    if (i > 0) this.hearts[i - 1]?.drop()
+    this.hearts[i]?.present(spawnAt(i + 1))
   }
 
   private collide(): void {

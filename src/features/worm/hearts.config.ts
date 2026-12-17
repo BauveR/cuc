@@ -26,17 +26,21 @@ export const HEARTS = {
    * queda abultado, tipo gominola) y radio de su esfera de choque (≈ medio
    * ancho a esa escala).
    */
-  scale: 0.66,
+  scale: 0.8,
   puff: 2,
-  radius: 0.13,
+  radius: 0.16,
   /** Peso de cada corazón en puntos de la lombriz (16 = lo mismo que la lombriz entera). */
   mass: 16,
   /** Desde dónde caen (altura y dispersión alrededor del centro del bowl). */
-  spawn: { y: 1.35, spread: 0.2 },
+  /**
+   * Dónde espera el siguiente (altura del centro y desplazamiento lateral):
+   * justo encima del bowl, como la lombriz antes de caer.
+   */
+  spawn: { y: 0.75, spread: 0.18 },
   /** Segundos mínimos entre dos caídas (si se baja rápido, caen en cascada). */
   interval: 0.7,
-  /** Giro al caer (rad/s) y lo que tarda en colocarse de cara al reposar (1/s). */
-  tumble: 4,
+  /** Giro al caer (rad/s; 0 = cae recto, de frente, como la lombriz) y lo que tarda en colocarse al reposar (1/s). */
+  tumble: 0,
   settle: 2.5,
   /** Reposo: inclinado hacia atrás (rad, apoyado en el bowl) y giro máximo a los lados. */
   rest: { tilt: -0.75, roll: 0.35 },

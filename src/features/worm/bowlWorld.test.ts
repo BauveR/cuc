@@ -24,6 +24,23 @@ describe('BowlWorld (lo que cae al bowl)', () => {
     expect(w.hearts.every((h) => !h.dropped)).toBe(true)
   })
 
+  it('como la lombriz: el siguiente espera flotando encima del bowl y cae en su paso', () => {
+    const w = world()
+    w.want = 1
+    run(w, 0.5)
+    const [first, second] = w.hearts
+    expect(first?.presented).toBe(true) // aparece al caer la lombriz
+    expect(first?.dropped).toBe(false)
+    const waitingY = first?.p.y ?? 0
+    run(w, 1)
+    expect(first?.p.y).toBe(waitingY) // quieto hasta su paso
+    w.want = 2
+    run(w, 0.6)
+    expect(first?.dropped).toBe(true)
+    expect(first?.p.y).toBeLessThan(waitingY - 0.3) // ha caído (rápido: misma gravedad)
+    expect(second?.presented).toBe(true)
+  })
+
   it('un corazón por paso, en orden y con una pausa mínima entre caídas', () => {
     const w = world()
     w.want = 5 // se ha bajado de golpe: caen en cascada

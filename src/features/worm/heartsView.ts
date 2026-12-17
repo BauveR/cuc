@@ -4,10 +4,12 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyMaterial, createJellyUniforms, type JellyUniforms } from '@/features/runner/jellyMaterial'
 import { Spring } from '@/features/runner/spring'
 import { HEARTS } from './hearts.config'
+import { WORM } from './worm.config'
 import type { HeartBody } from './heartBody'
 import { heartGeometry } from './heartGeometry'
 
 const { scale, puff, tumble, settle, rest, squash: S, wobble: W } = HEARTS
+const { start } = WORM
 const turn = new Quaternion()
 
 interface Heart {
@@ -32,6 +34,7 @@ export class HeartsView {
   private readonly hearts: Heart[]
   private readonly materials: Material[] = []
   private readonly geometry: BufferGeometry | null
+  private time = 0
 
   constructor(
     gltf: GLTF,
@@ -64,11 +67,14 @@ export class HeartsView {
   }
 
   update(dt: number): void {
+    this.time += dt
     for (const h of this.hearts) {
       const { body, pivot } = h
-      pivot.visible = body.dropped
-      if (!body.dropped) continue
-      pivot.position.set(body.p.x, body.p.y, body.p.z)
+      pivot.visible = body.dropped || body.presented
+      if (!pivot.visible) continue
+      // Esperando su paso: de frente, flotando como la lombriz antes de caer.
+      const bob = body.presented ? Math.sin(this.time * start.bobRate + h.spin.x) * start.bob : 0
+      pivot.position.set(body.p.x, body.p.y + bob, body.p.z)
       if (body.landed) pivot.quaternion.slerp(h.rest, dt === 0 ? 1 : 1 - Math.exp(-settle * dt))
       else pivot.quaternion.premultiply(turn.setFromAxisAngle(h.spin, tumble * dt))
       h.squash.v -= body.impact * S.kick

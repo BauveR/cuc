@@ -7,15 +7,18 @@ const { gravity, drag, friction, bounce, depth } = WORM.fall
 const MAX_SPEED = 9
 
 /**
- * Un corazón para la física: una esfera (Verlet) que cae al bowl, rebota
- * blando y resbala hacia el fondo como la lombriz. La forma y el giro los
+ * Un corazón para la física: espera flotando encima del bowl y, en su paso,
+ * cae como la lombriz (esfera Verlet: misma gravedad), rebota blando y
+ * resbala hacia el fondo. La forma y el giro los
  * pone la vista (heartsView). Sin three: se testea sola.
  */
 export class HeartBody {
   readonly p: Point = { x: 0, y: -10, z: 0 }
   private readonly q: Point = { ...this.p }
   dropped = false
-  /** Ya ha tocado el bowl (deja de girar y se coloca). */
+  /** Esperando su paso: flota de frente encima del bowl (como la lombriz antes de caer). */
+  presented = false
+  /** Ya ha tocado el bowl (se coloca). */
   landed = false
   /** Impacto más fuerte desde la última lectura (para el boing y el temblor). */
   impact = 0
@@ -29,10 +32,18 @@ export class HeartBody {
 
   constructor(readonly radius: number) {}
 
-  drop(at: Point): void {
+  /** Aparece flotando en `at`, esperando su paso. */
+  present(at: Point): void {
     Object.assign(this.p, at)
     Object.assign(this.q, at)
-    this.dropped = true
+    this.presented = true
+  }
+
+  /** Empieza a caer desde donde flota (o desde `at`). */
+  drop(at?: Point): void {
+    if (at) this.present(at)
+    Object.assign(this.q, this.p)
+    Object.assign(this, { presented: false, dropped: true })
   }
 
   /** Cogerlo y llevarlo a `at` (null = soltarlo: sigue con su velocidad, limitada a `throwSpeed`). */

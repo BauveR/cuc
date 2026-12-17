@@ -14,6 +14,12 @@ interface WormModelProps {
 }
 
 /** Carga el corazón (Suspense), suelta las formas que tocan y mueve el bowl en cada frame. */
+/**
+ * Tope del paso de tiempo por frame: con menos de ~10 fps la física va más
+ * lenta (sin tope saltaría). Con 0.05 ya iba a cámara lenta por debajo de 20.
+ */
+const MAX_DT = 0.1
+
 export function WormModel({ input, animated, drops }: WormModelProps) {
   const heart = useHeroGltf(HEARTS.url)
   const controller = useMemo(() => new WormController(heart), [heart])
@@ -30,7 +36,7 @@ export function WormModel({ input, animated, drops }: WormModelProps) {
     [],
   )
   useFrame(({ camera }, delta) => {
-    controller.tick(camera, input, animated ? Math.min(delta, 0.05) : 0)
+    controller.tick(camera, input, animated ? Math.min(delta, MAX_DT) : 0)
     // Mano al pasar por encima, puño al arrastrar (solo cuando cambia).
     if (controller.cursor === cursor.current) return
     cursor.current = controller.cursor
