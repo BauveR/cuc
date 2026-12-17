@@ -8,6 +8,7 @@ import { supportsWebGL } from '@/lib/webgl'
 
 // Chunk propio (vendor-three ya compartido con el corredor).
 const WormCanvas = lazy(() => import('./WormCanvas'))
+const MAX_DPR = 1.5
 
 /**
  * Capa de fondo con el bowl de cristal y las gominolas (lombriz y corazones)
@@ -25,7 +26,9 @@ export function WormLayer({ className, drops }: WormLayerProps) {
   const reducedMotion = usePrefersReducedMotion()
   const canTry = useAfterLoad() && supportsWebGL()
   const gpu = useGpuTier(canTry)
-  const dpr = canTry && gpu ? dprForGpu(gpu) : null
+  const tier = canTry && gpu ? dprForGpu(gpu) : null
+  // La gelatina es cara de pintar (refracción por píxel): como mucho 1.5× en pantallas densas.
+  const dpr = tier && ([tier[0], Math.min(tier[1], MAX_DPR)] as const)
 
   return (
     <div

@@ -18,8 +18,7 @@
     "check": "npm run typecheck && npm run lint && npm run test:coverage",
     "prepare": "husky",
     "test:coverage": "vitest run --coverage",
-    "models:check": "node scripts/check-model.ts",
-    "models:heart": "node scripts/bake-heart.ts"
+    "models:check": "node scripts/check-model.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.1",

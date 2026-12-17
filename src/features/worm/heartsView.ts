@@ -1,12 +1,11 @@
 import { BackSide, Euler, FrontSide, Group, Mesh, Quaternion, Vector3 } from 'three'
 import type { BufferGeometry, Material } from 'three'
-import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyMaterial, createJellyUniforms, type JellyUniforms } from '@/features/runner/jellyMaterial'
 import { Spring } from '@/features/runner/spring'
 import { HEARTS } from './hearts.config'
 import { WORM } from './worm.config'
 import type { HeartBody } from './heartBody'
-import { heartGeometry } from './heartGeometry'
+import { createHeartGeometry } from './heartShape'
 
 const { scale, puff, tumble, settle, rest, squash: S, wobble: W } = HEARTS
 const { start } = WORM
@@ -33,15 +32,14 @@ export class HeartsView {
   readonly group = new Group()
   private readonly hearts: Heart[]
   private readonly materials: Material[] = []
-  private readonly geometry: BufferGeometry | null
+  private readonly geometry: BufferGeometry
   private time = 0
 
   constructor(
-    gltf: GLTF,
     bodies: readonly HeartBody[],
     private readonly shared: JellyUniforms,
   ) {
-    this.geometry = heartGeometry(gltf, HEARTS.thick)
+    this.geometry = createHeartGeometry(HEARTS.thick)
     this.hearts = bodies.map((body, i) => this.make(body, i))
   }
 
@@ -52,12 +50,10 @@ export class HeartsView {
     const mats = [createJellyMaterial(uniforms, FrontSide, 1, look), createJellyMaterial(uniforms, BackSide, look.back, look)] as const
     this.materials.push(...mats)
     const pivot = new Group()
-    if (this.geometry) {
-      pivot.add(
-        Object.assign(new Mesh(this.geometry, mats[0]), { renderOrder: 2, castShadow: true }),
-        Object.assign(new Mesh(this.geometry, mats[1]), { renderOrder: 1 }),
-      )
-    }
+    pivot.add(
+      Object.assign(new Mesh(this.geometry, mats[0]), { renderOrder: 2, castShadow: true }),
+      Object.assign(new Mesh(this.geometry, mats[1]), { renderOrder: 1 }),
+    )
     pivot.visible = false
     this.group.add(pivot)
     const roll = (i % 2 ? 1 : -1) * rest.roll * (0.5 + (i % 3) / 4)
@@ -89,6 +85,6 @@ export class HeartsView {
 
   dispose(): void {
     this.materials.forEach((m) => m.dispose())
-    this.geometry?.dispose()
+    this.geometry.dispose()
   }
 }

@@ -1,5 +1,4 @@
 import { Group, type Camera } from 'three'
-import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createJellyUniforms } from '@/features/runner/jellyMaterial'
 import { Spring } from '@/features/runner/spring'
 import { BowlWorld } from './bowlWorld'
@@ -39,13 +38,13 @@ export class WormController {
   private wobble = 0
   private time = 0
 
-  constructor(heart: GLTF) {
+  constructor() {
     const { rest, lengths } = wormShape()
     const chain = new WormChain(liftShape(rest), lengths)
     this.world = new BowlWorld(chain)
     this.pointer = new WormPointer(this.world)
     this.tube = new WormTube(rest.length, WORM.radius)
-    this.hearts = new HeartsView(heart, this.world.hearts, this.uniforms)
+    this.hearts = new HeartsView(this.world.hearts, this.uniforms)
     this.root.add(...tubeMeshes(this.tube.geometry, this.materials))
     this.group.add(this.root, this.hearts.group, ...this.scenery.objects)
     this.tube.update(chain.points)

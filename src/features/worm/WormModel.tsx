@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useHeroGltf } from '@/features/hero3d/useHeroGltf'
-import { HEARTS } from './hearts.config'
 import type { WormInput } from './useWormInput'
 import { WormController } from './WormController'
 
@@ -13,7 +11,7 @@ interface WormModelProps {
   readonly drops: number
 }
 
-/** Carga el corazón (Suspense), suelta las formas que tocan y mueve el bowl en cada frame. */
+/** Crea el bowl (todo generado: no carga modelos), suelta las formas que tocan y lo mueve en cada frame. */
 /**
  * Tope del paso de tiempo por frame: con menos de ~10 fps la física va más
  * lenta (sin tope saltaría). Con 0.05 ya iba a cámara lenta por debajo de 20.
@@ -21,8 +19,7 @@ interface WormModelProps {
 const MAX_DT = 0.1
 
 export function WormModel({ input, animated, drops }: WormModelProps) {
-  const heart = useHeroGltf(HEARTS.url)
-  const controller = useMemo(() => new WormController(heart), [heart])
+  const controller = useMemo(() => new WormController(), [])
 
   useEffect(() => () => controller.dispose(), [controller])
   useEffect(() => {

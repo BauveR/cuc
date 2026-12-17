@@ -17,17 +17,16 @@ const tint = (color: number, shallow: number, deep: number): JellyLook => ({
 
 /**
  * Corazones de gominola que caen al bowl, uno por paso de "Cómo trabajamos"
- * (la lombriz es el primero). Unidades del bowl; el modelo mide 0.45 × 0.41.
+ * (la lombriz es el primero). Unidades del bowl; el corazón generado
+ * (heartShape) mide 0.45 × 0.39 × 0.18 a escala 1.
  */
 export const HEARTS = {
-  url: '/models/corazon.glb',
   /**
-   * Escala del modelo, cuánto se engorda de canto (el modelo es plano: así
-   * queda abultado, tipo gominola) y radio de su esfera de choque (≈ medio
-   * ancho a esa escala).
+   * Escala del corazón, cuánto se engorda de canto (el generado ya es una
+   * almohadilla: 1) y radio de su esfera de choque (≈ medio ancho a esa escala).
    */
   scale: 0.8,
-  puff: 2,
+  puff: 1,
   radius: 0.16,
   /** Peso de cada corazón en puntos de la lombriz (16 = lo mismo que la lombriz entera). */
   mass: 16,

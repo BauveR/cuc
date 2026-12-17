@@ -8,7 +8,9 @@ const gpu = vi.hoisted(() => ({ state: undefined as GpuState }))
 vi.mock('@/features/hero3d/useGpuTier', () => ({ useGpuTier: () => gpu.state }))
 vi.mock('@/hooks/useAfterLoad', () => ({ useAfterLoad: () => true }))
 vi.mock('./WormCanvas', () => ({
-  default: ({ animated }: { animated: boolean }) => <div data-testid="worm-canvas" data-animated={String(animated)} />,
+  default: ({ animated, dpr }: { animated: boolean; dpr: readonly number[] }) => (
+    <div data-testid="worm-canvas" data-animated={String(animated)} data-dpr={dpr.join(',')} />
+  ),
 }))
 
 const withWebGL = (available: boolean) =>
@@ -31,7 +33,9 @@ describe('<WormLayer drops={1} />', () => {
     expect(layer).toHaveAttribute('aria-hidden', 'true')
     expect(layer).toHaveClass('pointer-events-none', 'absolute')
     expect(layer.className).toContain('mask-image')
-    expect(await screen.findByTestId('worm-canvas')).toHaveAttribute('data-animated', 'true')
+    const canvas = await screen.findByTestId('worm-canvas')
+    expect(canvas).toHaveAttribute('data-animated', 'true')
+    expect(canvas).toHaveAttribute('data-dpr', '1,1.5') // escritorio (tier 2: hasta 2×) → como mucho 1.5×
     expect(await axe(container)).toHaveNoViolations()
   })
 
