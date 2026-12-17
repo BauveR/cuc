@@ -1,6 +1,5 @@
 import { HEARTS } from './hearts.config'
 import { HeartBody } from './heartBody'
-import { settle } from './plateSurface'
 import { WORM } from './worm.config'
 import type { WormChain } from './wormChain'
 import { keep, type Point } from './wormPoint'
@@ -85,6 +84,6 @@ export class BowlWorld {
     live.forEach((a, i) => live.slice(i + 1).forEach((b) => keep(a.p, b.p, a.radius + b.radius, false)))
     // Cada corazón pesa lo que la lombriz entera: el punto de la lombriz se aparta mucho más que él.
     for (const b of live) for (const p of this.chain.points) keep(p, b.p, WORM.radius + b.radius, false, SHARE)
-    for (const b of live) settle(b.p, b.radius)
+    for (const b of live) b.ground()
   }
 }

@@ -37,7 +37,7 @@ export const HEARTS = {
    */
   spawn: { y: 0.75, spread: 0.18 },
   /** Segundos mínimos entre dos caídas (si se baja rápido, caen en cascada). */
-  interval: 0.7,
+  interval: 0.3,
   /** Giro al caer (rad/s; 0 = cae recto, de frente, como la lombriz) y lo que tarda en colocarse al reposar (1/s). */
   tumble: 0,
   settle: 2.5,
@@ -51,7 +51,7 @@ export const HEARTS = {
    */
   wobble: { rest: 0.0008, impact: 0.004, touch: 0.002, max: 0.014, decay: 1.3 },
   /** "Boing" al caer: muelle (k, d), impulso por impacto y tope (como la lombriz). */
-  squash: { spring: [40, 5.5], kick: 0.02, max: 0.1 },
+  squash: { spring: [40, 5.5], kick: 0.03, max: 0.13 },
   /** Colores: coral, ámbar, lila y turquesa (la lombriz es rosa). */
   looks: [
     tint(0x4a100c, 0xffa08f, 0xe5342b),

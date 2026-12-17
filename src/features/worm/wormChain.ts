@@ -7,13 +7,13 @@ export type { Point } from './wormPoint'
 const { gravity, drag, friction, bounce, depth } = WORM.fall
 const { iterations, bend } = WORM.solver
 const R = WORM.radius
+/** Velocidad lateral (u/s) por debajo de la cual un punto posado se agarra (rozamiento estático). */
+const STICK = 0.35
 
 /**
- * Cuerda de gelatina (Verlet): puntos con gravedad, tramos de longitud fija,
- * flexión mínima (no se dobla del todo sobre sí misma), el plato curvo (o
- * el suelo) debajo con rozamiento, límites laterales y de profundidad, y un punto que se puede
- * agarrar. Sin three: se testea sola. `step` devuelve la velocidad del
- * impacto más fuerte de este paso (para el temblor).
+ * Cuerda de gelatina (Verlet): gravedad, tramos fijos, flexión mínima, el
+ * bowl debajo (rozamiento y agarre), límites y un punto que se puede coger.
+ * Sin three. `step` devuelve el impacto más fuerte del paso (temblor).
  */
 export class WormChain {
   readonly points: Point[]
@@ -66,7 +66,8 @@ export class WormChain {
       const vz = (p.z - q.z) * drag
       Object.assign(q, p)
       Object.assign(p, { x: p.x + vx, y: p.y + vy, z: p.z + vz })
-      if (settle(p, R, this.ground)) {
+      // Casi quieto de lado: se apoya solo hacia arriba (por la normal, la gravedad lo haría reptar).
+      if (settle(p, R, this.ground, Math.hypot(vx, vz) / dt < STICK)) {
         impact = Math.max(impact, -vy / Math.max(dt, 1e-6))
         q.y = p.y + vy * bounce // rebote blando
         q.x = p.x - vx * friction
@@ -87,7 +88,7 @@ export class WormChain {
     const lim = this.xLimit
     for (const p of pts) {
       Object.assign(p, { x: Math.min(lim, Math.max(-lim, p.x)), z: Math.min(depth[1], Math.max(depth[0], p.z)) })
-      settle(p, R, this.ground)
+      settle(p, R, this.ground, true) // solo sube: empujar de lado en cada iteración la hacía reptar
     }
     if (this.pinned) Object.assign(pts[this.pinned.index] ?? {}, this.pinned.at)
   }

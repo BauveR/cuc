@@ -17,16 +17,17 @@ export const plateHeight = (x: number, z: number): number => {
 /**
  * Mantiene el punto (centro de un tubo de `radius`) sobre la superficie: si
  * se hunde, lo saca a lo largo de la normal (por eso resbala hacia el fondo
- * del plato en vez de quedarse en la pared). Devuelve si ha tocado.
+ * del plato en vez de quedarse en la pared). `vertical`: solo lo sube (algo
+ * agarrado que no debe resbalar). Devuelve si ha tocado.
  */
-export const settle = (p: Point, radius: number, height = plateHeight): boolean => {
+export const settle = (p: Point, radius: number, height = plateHeight, vertical = false): boolean => {
   const top = height(p.x, p.z) + radius
   if (p.y >= top) return false
   const hx = (height(p.x + E, p.z) - height(p.x - E, p.z)) / (2 * E)
   const hz = (height(p.x, p.z + E) - height(p.x, p.z - E)) / (2 * E)
   const len = Math.hypot(hx, 1, hz)
   // En un escalón (el labio del plato) solo sube; en la curva, sale por la normal (−hx, 1, −hz).
-  if (len < 4) {
+  if (len < 4 && !vertical) {
     const d = (top - p.y) / len // distancia al plano tangente
     p.x -= (hx / len) * d
     p.z -= (hz / len) * d

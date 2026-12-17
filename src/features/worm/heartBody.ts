@@ -5,6 +5,8 @@ import type { Point } from './wormPoint'
 const { gravity, drag, friction, bounce, depth } = WORM.fall
 /** Velocidad máxima (u/s): por encima de la de caída (~6), para que los choques no lo lancen fuera. */
 const MAX_SPEED = 9
+/** Por debajo de esta velocidad lateral (u/s) al tocar, se agarra (rozamiento estático). */
+const STICK = 0.35
 
 /**
  * Un corazón para la física: espera flotando encima del bowl y, en su paso,
@@ -28,6 +30,8 @@ export class HeartBody {
   xLimit = Infinity
   /** Cogido con el cursor: se queda donde diga. */
   private held: Point | null = null
+  /** Posado y casi quieto: se agarra al cristal. */
+  private stuck = false
   private lastDt = 1 / 120
 
   constructor(readonly radius: number) {}
@@ -73,13 +77,20 @@ export class HeartBody {
     const x = Math.min(this.xLimit, Math.max(-this.xLimit, p.x + vx))
     Object.assign(p, { x, y: p.y + vy, z: Math.min(depth[1], Math.max(depth[0], p.z + vz)) })
     if (this.held) Object.assign(p, this.held)
-    if (!settle(p, this.radius)) return 0
+    // Agarre (rozamiento estático): posado y despacio, no resbala por la curva como algo ligero.
+    this.stuck = this.landed && !this.held && Math.hypot(vx, vz) / dt < STICK
+    if (!this.ground()) return 0
     const hit = -vy / Math.max(dt, 1e-6)
     this.impact = Math.max(this.impact, hit)
     this.landed = true
     q.y = p.y + vy * bounce
-    q.x = p.x - vx * friction
-    q.z = p.z - vz * friction
+    q.x = this.stuck ? p.x : p.x - vx * friction
+    q.z = this.stuck ? p.z : p.z - vz * friction
     return hit
+  }
+
+  /** Lo mantiene sobre el bowl: agarrado, solo sube; si no, sale por la normal (resbala). */
+  ground(): boolean {
+    return settle(this.p, this.radius, undefined, this.stuck)
   }
 }
