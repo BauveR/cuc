@@ -13,11 +13,12 @@ export const WORM = {
   /** Escala de la forma del modelo (largo de la lombriz). */
   size: 1.25,
   /**
-   * Caída: gravedad, amortiguación del aire, rozamiento del suelo y rebote
-   * (por paso); `depth`: límites en z (hacia el fondo / hacia la cámara): si se
-   * acerca demasiado, la perspectiva la baja y se corta por abajo.
+   * Caída: gravedad (u/s²), amortiguación del aire por subpaso de 1/120 s
+   * (0.9993 ≈ −8 %/s; con 0.995 perdía ~45 %/s y caía como en almíbar),
+   * rozamiento del suelo y rebote; `depth`: límites en z (hacia el fondo /
+   * hacia la cámara): si se acerca demasiado, la perspectiva la baja y se corta.
    */
-  fall: { gravity: 7, drag: 0.995, friction: 0.82, bounce: 0.25, depth: [-0.75, 0.42] },
+  fall: { gravity: 12, drag: 0.9993, friction: 0.82, bounce: 0.25, depth: [-0.75, 0.42] },
   /**
    * Bowl de cristal en el que cae: centro (x, z), radio, profundidad (lo
    * que sube el borde), grosor de la base, labio y curvatura (2 = cuenco

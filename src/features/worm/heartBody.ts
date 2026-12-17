@@ -3,8 +3,8 @@ import { settle } from './plateSurface'
 import type { Point } from './wormPoint'
 
 const { gravity, drag, friction, bounce, depth } = WORM.fall
-/** Velocidad máxima (u/s): los choques con la lombriz no la lanzan fuera. */
-const MAX_SPEED = 5
+/** Velocidad máxima (u/s): por encima de la de caída (~6), para que los choques no lo lancen fuera. */
+const MAX_SPEED = 9
 
 /**
  * Un corazón para la física: una esfera (Verlet) que cae al bowl, rebota
