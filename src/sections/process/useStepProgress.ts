@@ -15,24 +15,11 @@ interface StepProgressRefs {
 /**
  * Orquesta los pasos con el scroll: cada paso entra (sube y aparece) la
  * primera vez, se activa al cruzar la línea de lectura y el raíl se rellena
- * en proporción. Devuelve el paso activo y hasta cuál se ha leído; con
- * reduced-motion no anima (active null: todos a la vez, sin atenuar).
+ * en proporción. Devuelve el índice activo; con reduced-motion no anima y
+ * devuelve null (todos los pasos a la vez, sin atenuar ninguno).
  */
-interface StepProgress {
-  /** Paso activo (null con reduced-motion: todos a la vez). */
-  readonly active: number | null
-  /** Último paso que ha llegado a la línea de lectura (−1 = ninguno aún). */
-  readonly reached: number
-}
-
-export const useStepProgress = ({ list, fill }: StepProgressRefs, reducedMotion: boolean): StepProgress => {
+export const useStepProgress = ({ list, fill }: StepProgressRefs, reducedMotion: boolean): number | null => {
   const [active, setActive] = useState(0)
-  const [reached, setReached] = useState(-1)
-
-  const reach = (index: number) => {
-    setActive(index)
-    setReached((r) => Math.max(r, index))
-  }
 
   useGSAP(
     () => {
@@ -43,9 +30,9 @@ export const useStepProgress = ({ list, fill }: StepProgressRefs, reducedMotion:
           trigger: step,
           start: READ_LINE,
           end: READ_END,
-          onToggle: ({ isActive }) => isActive && reach(index),
-          // Pasado de largo (scroll rápido, salto con el menú): también cuenta como leído.
-          onLeave: () => reach(index),
+          onToggle: ({ isActive }) => isActive && setActive(index),
+          // Pasado de largo (scroll rápido, salto con el menú): el contador no se queda atrás.
+          onLeave: () => setActive(index),
         })
         gsap.from(step, {
           y: 32,
@@ -66,5 +53,5 @@ export const useStepProgress = ({ list, fill }: StepProgressRefs, reducedMotion:
     { scope: list, dependencies: [reducedMotion], revertOnUpdate: true },
   )
 
-  return { active: reducedMotion ? null : active, reached }
+  return reducedMotion ? null : active
 }

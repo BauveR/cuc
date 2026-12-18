@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import { LOOK } from './runner.config'
 
-/** Aspecto de una gominola (el corredor usa LOOK; la lombriz, el suyo en rosa). */
+/** Aspecto de una gominola (el corredor usa LOOK; otra figura puede pasar el suyo). */
 export type JellyLook = { readonly [K in keyof typeof LOOK]: number }
 
 /**
