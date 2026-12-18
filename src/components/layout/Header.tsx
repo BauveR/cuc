@@ -37,15 +37,22 @@ export function Header({ content, introPending = false }: HeaderProps) {
     <header className="sticky top-0 z-40 h-header bg-paper/80 px-gutter backdrop-blur-sm">
       {/* Menú abierto: barra inerte (sin foco) y oculta a lectores → un solo "Cerrar". */}
       <div className="grid h-full grid-cols-12 items-center gap-gutter" inert={open} aria-hidden={open}>
-        {/* Logotipo 17:1: en móvil necesita 9 columnas; desde xl, 1–6 como la referencia. */}
+        {/*
+          Logotipo 17:1: en móvil necesita 9 columnas (no hay sitio para crecer);
+          desde md, más grande y más separado del monograma; desde xl, 1–6.
+          El monograma se separa del borde izquierdo.
+        */}
         <a
           href={anchor(SECTION_IDS.intro)}
           aria-label={brand.name}
-          className="col-span-9 flex h-3 w-fit items-start gap-1.5 min-[360px]:h-3.5 md:h-4 md:gap-2.5 xl:col-span-6"
+          className="col-span-9 flex h-3 w-fit items-start gap-3 min-[360px]:h-3.5 md:h-5 md:gap-5 xl:col-span-6 xl:h-6 xl:gap-6"
         >
           <span
             data-intro-target="monogram"
-            className={cx('pointer-events-none h-14 shrink-0 min-[360px]:h-18 md:h-24', introPending && 'invisible')}
+            className={cx(
+              'pointer-events-none ml-1.5 h-14 shrink-0 min-[360px]:h-18 md:ml-3 md:h-24',
+              introPending && 'invisible',
+            )}
           >
             <Monogram className="h-full" />
           </span>
