@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, invalidate, useThree } from '@react-three/fiber'
 import { ACESFilmicToneMapping } from 'three'
 import { AdaptiveQuality } from '@/features/hero3d/AdaptiveQuality'
@@ -10,6 +10,7 @@ import { applyRoomEnvironment } from './roomEnvironment'
 import { RunnerRig } from './RunnerRig'
 import { RUNNER } from './runner.config'
 import { usePointerInput } from './usePointerInput'
+import { useRunnerStage } from './useRunnerStage'
 
 const { camera: CAM, lights } = RUNNER
 
@@ -24,26 +25,39 @@ interface RunnerCanvasProps {
   readonly dpr: DprRange
   /** false con reduced-motion: pose fija, sin seguir al cursor. */
   readonly animated: boolean
+  /** Avisa cuando debe ir por encima del contenido (fuera del hero). */
+  readonly onLift: (lifted: boolean) => void
 }
 
 /**
  * Lienzo transparente del corredor (chunk diferido: React.lazy + vendor-three).
- * Solo dibuja mientras el hero está en pantalla y la pestaña visible; con
- * reduced-motion pinta un único fotograma. Si el GLB falla, no muestra nada.
+ * Ocupa la capa fija; el personaje vive en el hero o en la sección de destino
+ * (su suelo sigue al scroll). Solo dibuja mientras alguna de las dos está en
+ * pantalla y la pestaña visible; con
+ * reduced-motion pinta solo al hacer scroll. Si el GLB falla, no muestra nada.
  */
-export default function RunnerCanvas({ dpr, animated }: RunnerCanvasProps) {
-  const areaRef = useRef<HTMLDivElement>(null)
-  const inView = useInViewport(areaRef)
+export default function RunnerCanvas({ dpr, animated, onLift }: RunnerCanvasProps) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const stage = useRunnerStage(stageRef, animated)
+  const heroInView = useInViewport(stage.hero)
+  const dropInView = useInViewport(stage.drop)
   const visible = usePageVisible()
-  const active = inView && visible
-  const input = usePointerInput(areaRef, animated && active)
+  const active = (heroInView || dropInView) && visible
+  const zones = useMemo(() => [stage.hero, stage.drop], [stage.hero, stage.drop])
+  const input = usePointerInput(stageRef, zones, animated && active)
 
   useEffect(() => {
-    if (active) invalidate()
-  }, [active])
+    if (!active) return
+    invalidate()
+    if (animated) return
+    // Sin animación (frameloop demand): un fotograma por scroll para que siga a su sección.
+    const onScroll = () => invalidate()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [active, animated])
 
   return (
-    <div ref={areaRef} className="size-full">
+    <div ref={stageRef} className="size-full">
       <Canvas
         frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
         dpr={[dpr[0], dpr[1]]}
@@ -58,13 +72,9 @@ export default function RunnerCanvas({ dpr, animated }: RunnerCanvasProps) {
         <Environment />
         <hemisphereLight args={[lights.sky, lights.ground, lights.ambient]} />
         <directionalLight castShadow intensity={lights.sun.intensity} position={[...lights.sun.position]} />
-        <mesh rotation-x={-Math.PI / 2} receiveShadow>
-          <planeGeometry args={[40, 40]} />
-          <shadowMaterial opacity={0.1} />
-        </mesh>
         <ModelErrorBoundary fallback={null}>
           <Suspense fallback={null}>
-            <RunnerRig input={input} animated={animated} />
+            <RunnerRig input={input} animated={animated} readStage={stage.read} onLift={onLift} />
           </Suspense>
         </ModelErrorBoundary>
       </Canvas>

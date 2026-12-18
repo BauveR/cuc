@@ -4,6 +4,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { IntroCurtain } from '@/features/intro/IntroCurtain'
+import { RunnerLayer } from '@/features/runner/RunnerLayer'
 import { useSectionTriggers } from '@/features/scroll/useSectionTriggers'
 import { SceneBackdrop } from '@/features/wireScene/SceneBackdrop'
 import { Home } from '@/pages/Home'
@@ -32,6 +33,8 @@ export function App({ onIntroLift }: AppProps) {
       <SkipLink label={content.layout.skipLink} />
       <Header content={content} introPending={introActive} />
       <SceneBackdrop />
+      {/* Después del fondo: misma capa (-z-10), se pinta encima de las líneas. */}
+      <RunnerLayer />
       <main id={SECTION_IDS.main} ref={mainRef} tabIndex={-1} className="outline-none">
         <Home content={content} />
       </main>

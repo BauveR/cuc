@@ -41,12 +41,13 @@ const find = <T extends Object3D>(root: Object3D, test: (o: Object3D) => o is T)
 }
 const isSkinned = (o: Object3D): o is SkinnedMesh => o instanceof SkinnedMesh
 const isLight = (o: Object3D): o is PointLight => o instanceof PointLight
+const stage = () => ({ ground: -0.308, home: -0.308, exit: 0, drop: { ground: -0.3, active: false } }) // y = 0 del mundo con la cámara del config
 
 describe('<RunnerRig />', () => {
   it('gominola de dos capas con grosor, y dos luces de color', async () => {
     loadGltf.mockReturnValue(fakeGltf())
     const input: RunnerInput = { pointer: null, jumps: 0 }
-    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated />)
+    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated readStage={stage} onLift={() => undefined} />)
     const scene = r.scene.instance
     const skinned = find(scene, isSkinned)
     expect(skinned).toHaveLength(2) // cuerpo + capa interior
@@ -58,7 +59,7 @@ describe('<RunnerRig />', () => {
   it('persigue el puntero y consume los saltos', async () => {
     loadGltf.mockReturnValue(fakeGltf())
     const input: RunnerInput = { pointer: { x: -0.9, y: 0 }, jumps: 1 }
-    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated />)
+    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated readStage={stage} onLift={() => undefined} />)
     const holder = find(r.scene.instance, isSkinned)[0]?.parent?.parent?.parent as Object3D
     await ReactThreeTestRenderer.act(() => r.advanceFrames(30, 1 / 60))
     expect(input.jumps).toBe(0)
@@ -70,7 +71,7 @@ describe('<RunnerRig />', () => {
   it('reduced-motion: la pose no avanza', async () => {
     loadGltf.mockReturnValue(fakeGltf())
     const input: RunnerInput = { pointer: { x: -0.9, y: 0 }, jumps: 0 }
-    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated={false} />)
+    const r = await ReactThreeTestRenderer.create(<RunnerRig input={input} animated={false} readStage={stage} onLift={() => undefined} />)
     const holder = find(r.scene.instance, isSkinned)[0]?.parent?.parent?.parent as Object3D
     await ReactThreeTestRenderer.act(() => r.advanceFrames(30, 1 / 60))
     expect(holder.position.x).toBeCloseTo(RUNNER.startX, 5)

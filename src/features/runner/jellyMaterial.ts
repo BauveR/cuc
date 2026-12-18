@@ -1,11 +1,13 @@
 import { Color, FrontSide, MeshPhysicalMaterial, Vector3, type Side } from 'three'
-import { fragmentTail, GLSL_COMMON, VERTEX_HEAD, VERTEX_SKINNING } from './jellyShader'
+import { fragmentTail, GLSL_COMMON, VERTEX_HEAD, VERTEX_SKINNING, type JellyLook } from './jellyShader'
 import { LOOK } from './runner.config'
 
 /** Uniforms compartidos por todas las capas de la gominola (se actualizan por frame). */
 export const createJellyUniforms = () => ({
   uTime: { value: 0 },
   uWobble: { value: 0 },
+  /** Opacidad global (la salida lo desvanece). */
+  uFade: { value: 1 },
   /** Luces de color que atraviesan el cuerpo: posición y color×intensidad. */
   uLP: { value: [new Vector3(), new Vector3()] },
   uLC: { value: [new Color(), new Color()] },
@@ -16,21 +18,23 @@ export const createJellyUniforms = () => ({
 export type JellyUniforms = ReturnType<typeof createJellyUniforms>
 
 /**
- * Material gominola: físico (barniz, brillo húmedo) + translucidez, burbujas
- * y opacidad según grosor y borde. `side` BackSide = capa interior que deja
+ * Material gominola: físico (barniz, brillo húmedo) + refracción teñida,
+ * translucidez y opacidad según grosor y borde. `side` BackSide = capa interior que deja
  * ver el volumen a través del cuerpo (más tenue: `alphaMul`).
  */
-export const createJellyMaterial = (uniforms: JellyUniforms, side: Side, alphaMul: number): MeshPhysicalMaterial => {
+export const createJellyMaterial = (
+  uniforms: JellyUniforms,
+  side: Side,
+  alphaMul: number,
+  look: JellyLook = LOOK,
+): MeshPhysicalMaterial => {
   const material = new MeshPhysicalMaterial({
-    color: LOOK.color,
-    roughness: LOOK.roughness,
+    color: look.color,
+    roughness: look.roughness,
     metalness: 0,
-    clearcoat: LOOK.clearcoat,
+    clearcoat: look.clearcoat,
     clearcoatRoughness: 0.05,
-    sheen: 0.5,
-    sheenRoughness: 0.8,
-    sheenColor: 0xffffff,
-    envMapIntensity: 0.6,
+    envMapIntensity: 1,
     transparent: true,
     depthWrite: side === FrontSide,
     side,
@@ -40,9 +44,9 @@ export const createJellyMaterial = (uniforms: JellyUniforms, side: Side, alphaMu
     shader.vertexShader =
       VERTEX_HEAD + GLSL_COMMON + shader.vertexShader.replace('#include <skinning_vertex>', VERTEX_SKINNING)
     shader.fragmentShader =
-      GLSL_COMMON + shader.fragmentShader.replace('#include <dithering_fragment>', fragmentTail(alphaMul))
+      GLSL_COMMON + shader.fragmentShader.replace('#include <dithering_fragment>', fragmentTail(alphaMul, look))
   }
   // Clave de caché propia: front y back compilan programas distintos.
-  material.customProgramCacheKey = () => `jelly-${side}-${alphaMul}`
+  material.customProgramCacheKey = () => `jelly-${side}-${alphaMul}-${look.shallow}-${look.deep}`
   return material
 }

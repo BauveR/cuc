@@ -13,6 +13,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { createJellyMaterial, type JellyUniforms } from './jellyMaterial'
 import { LOOK, RUNNER } from './runner.config'
+import { childBone, restorable } from './bonePose'
 import { addThickness } from './thickness'
 
 export interface PreparedRunner {
@@ -20,6 +21,10 @@ export interface PreparedRunner {
   readonly mixer: AnimationMixer
   readonly run: AnimationAction
   readonly head: Bone | undefined
+  /** Brazos (izquierdo, derecho). GLTFLoader quita el punto: upper_arm.L → upper_armL. */
+  readonly arms: readonly [Bone | undefined, Bone | undefined]
+  /** mixer.update sin arrastrar los giros procedurales del frame anterior (ver restorable). */
+  readonly update: (dt: number) => void
   readonly dispose: () => void
 }
 
@@ -61,11 +66,21 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   run.play()
 
   const materials: Material[] = [front, back]
+  const byName = (name: string) => bones.find((b) => b.name === name)
+  const head = byName(RUNNER.headBone)
+  const arms = [byName('upper_armL'), byName('upper_armR')] as const
+  const touched = restorable([head, ...arms, ...arms.map(childBone)])
   return {
     root,
     mixer,
     run,
-    head: bones.find((b) => b.name === RUNNER.headBone),
+    head,
+    arms,
+    update: (dt) => {
+      touched.restore()
+      mixer.update(dt)
+      touched.save()
+    },
     // Sin stopAllAction: StrictMode desmonta y vuelve a montar el mismo
     // controlador (useMemo) y el clip quedaba parado → no caminaba al recargar.
     // Los materiales liberados se recompilan solos si se vuelven a usar.

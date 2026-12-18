@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { BackSide, Bone, BoxGeometry, FrontSide, Mesh, type WebGLProgramParametersWithUniforms } from 'three'
 import { createJellyMaterial, createJellyUniforms } from './jellyMaterial'
+import { fragmentTail } from './jellyShader'
+import { LOOK } from './runner.config'
 import { addThickness, boneSegments } from './thickness'
 
 const compile = (side: typeof FrontSide | typeof BackSide, alpha: number) => {
@@ -16,12 +18,12 @@ const compile = (side: typeof FrontSide | typeof BackSide, alpha: number) => {
 }
 
 describe('material gominola', () => {
-  it('inyecta temblor, translucidez y burbujas y comparte los uniforms', () => {
+  it('inyecta temblor, refracción teñida y translucidez y comparte los uniforms', () => {
     const { material, shader, uniforms } = compile(FrontSide, 1)
     expect(shader.vertexShader).toContain('attribute float aThick')
     expect(shader.vertexShader).toContain('uWobble')
     expect(shader.fragmentShader).toContain('jSSS(')
-    expect(shader.fragmentShader).toContain('jWorley(')
+    expect(shader.fragmentShader).toContain('refract(-V, Nw')
     expect(shader.uniforms['uTime']).toBe(uniforms.uTime)
     expect(material.transparent).toBe(true)
     expect(material.depthWrite).toBe(true)
@@ -31,8 +33,20 @@ describe('material gominola', () => {
     const front = compile(FrontSide, 1)
     const back = compile(BackSide, 0.35)
     expect(back.material.depthWrite).toBe(false)
-    expect(back.shader.fragmentShader).toContain('* 0.350;')
+    expect(back.shader.fragmentShader).toContain('* 0.350 * uFade;')
     expect(back.material.customProgramCacheKey()).not.toBe(front.material.customProgramCacheKey())
+  })
+})
+
+describe('aspecto propio (otra gominola, otro color)', () => {
+  it('otro color = otro programa; el corredor sigue con el suyo', () => {
+    const pink = { ...LOOK, color: 0x4a0a2a, shallow: 0xff8cc6, deep: 0xe0127a }
+    const uniforms = createJellyUniforms()
+    const runner = createJellyMaterial(uniforms, FrontSide, 1)
+    const other = createJellyMaterial(uniforms, FrontSide, 1, pink)
+    expect(other.customProgramCacheKey()).not.toBe(runner.customProgramCacheKey())
+    expect(other.color.getHex()).toBe(pink.color)
+    expect(fragmentTail(1, pink)).not.toBe(fragmentTail(1))
   })
 })
 

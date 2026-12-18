@@ -30,7 +30,7 @@ export class RunnerMotion {
   private x: number = RUNNER.startX
   private y = 0
   private rotY = 0
-  private velY = 0
+  velY = 0
   private prevVel = 0
   private airborne = false
   /** Cuenta atrás del impulso (se encoge antes de saltar). */
@@ -49,6 +49,11 @@ export class RunnerMotion {
     this.launchIn = J.delay
   }
 
+  /** Cae desde `height` sobre el suelo (entrada en una sección): mismo "splat" al aterrizar. */
+  drop(height: number): void {
+    Object.assign(this, { y: height, velY: 0, airborne: height > 0, launchIn: -1 })
+  }
+
   step(dt: number): RunnerPose {
     this.time += dt
     if (this.launchIn >= 0 && (this.launchIn -= dt) < 0) {
@@ -56,7 +61,6 @@ export class RunnerMotion {
       this.airborne = true
       this.squash.v += J.kick
     }
-
     const dx = this.targetX - this.x
     const moving = Math.abs(dx) > RUNNER.arrive
     const advance = moving ? Math.sign(dx) * Math.min(Math.abs(dx), RUNNER.speed * dt) : 0
@@ -66,7 +70,6 @@ export class RunnerMotion {
     this.prevVel = vel
     const targetRot = moving ? (Math.sign(dx) * Math.PI) / 2 : 0
     this.rotY += (targetRot - this.rotY) * Math.min(1, dt * 10)
-
     if (this.airborne) {
       this.velY -= J.gravity * dt
       this.y += this.velY * dt
@@ -78,7 +81,6 @@ export class RunnerMotion {
         this.velY = 0
       }
     }
-
     if (Math.abs(accel) > 1) {
       this.leanSpring.v += accel * 0.004
       this.wobble += Math.min(Math.abs(accel) * 0.00008, 0.004)
@@ -90,7 +92,6 @@ export class RunnerMotion {
     const head = this.headSpring.step(-lean * 1.4 + this.squash.v * 0.02, dt)
     this.wobble *= Math.exp(-dt * 3.5)
     this.timeScale += ((moving ? 1.3 : 0) - this.timeScale) * Math.min(1, dt * 6)
-
     const scaleY = 1 + sq
     const { x, y, rotY, timeScale } = this
     return { x, y, rotY, scaleY, scaleXZ: 1 / Math.sqrt(scaleY), lean, head, timeScale, wobble: Math.min(this.wobble, 0.014) }

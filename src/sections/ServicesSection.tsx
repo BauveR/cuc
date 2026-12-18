@@ -50,7 +50,8 @@ export function ServicesSection({ content, imageAlt }: ServicesSectionProps) {
             </h2>
           </header>
 
-          <div className="mx-auto w-3/5 md:w-2/5 motion-safe:lg:col-start-2 motion-safe:lg:row-start-1 motion-safe:lg:w-full motion-safe:lg:max-w-[calc((100svh-var(--spacing-header)-2*var(--spacing-stack))*0.8)]">
+          {/* data-runner-ground: aquí aterriza el personaje 3D (RUNNER.drops). */}
+          <div data-runner-ground className="mx-auto w-3/5 md:w-2/5 motion-safe:lg:col-start-2 motion-safe:lg:row-start-1 motion-safe:lg:w-full motion-safe:lg:max-w-[calc((100svh-var(--spacing-header)-2*var(--spacing-stack))*0.8)]">
             <ParallaxImage alt={imageAlt} sizes="(min-width: 768px) 40vw, 60vw" />
           </div>
 
