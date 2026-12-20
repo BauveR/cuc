@@ -17,7 +17,7 @@ export function PlansSection({ market }: { readonly market: Market }) {
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <article className="glass glass--quiet grid gap-4 p-7">
+        <article className="glass glass--quiet grid content-start gap-4 p-7">
           <h2 className="eyebrow">{ui.plans.terms}</h2>
           <ol className="grid gap-3">
             {terms.map((term, i) => (

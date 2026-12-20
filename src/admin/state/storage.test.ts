@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { emptyState, loadState, parseState, saveState, STORAGE_KEY } from './storage'
 
 const valid = {
-  clients: [{ id: 'a', name: 'Ana', company: '', email: '', market: 'es', createdAt: '' }],
+  clients: [{ id: 'a', name: 'Ana', company: '', email: '', market: 'es', city: 'Madrid', source: 'web', campaign: '', createdAt: '2026-12-01T10:00:00.000Z' }],
   quotes: {
     a: { clientId: 'a', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '' },
   },
@@ -11,6 +11,12 @@ const valid = {
 describe('storage', () => {
   it('lee un estado válido', () => {
     expect(parseState(JSON.stringify(valid))).toEqual(valid)
+  })
+
+  it('completa clientes antiguos sin procedencia', () => {
+    const old = { id: 'a', name: 'Ana', market: 'mx', source: 'paloma' }
+    const loaded = parseState(JSON.stringify({ clients: [old], quotes: {} }))
+    expect(loaded.clients[0]).toMatchObject({ company: '', city: '', campaign: '', source: 'other', createdAt: '1970-01-01T00:00:00.000Z' })
   })
 
   it('completa propuestas antiguas con el pago adelantado por defecto y acota el descuento', () => {

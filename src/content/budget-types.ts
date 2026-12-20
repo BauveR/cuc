@@ -5,6 +5,10 @@ export type ExtraBilling = 'once' | 'monthly' | 'hourly' | 'custom'
 export type QuoteStatus = 'draft' | 'sent' | 'accepted' | 'lost'
 
 export const MARKETS: readonly Market[] = ['es', 'mx']
+
+/** Cómo llegó el cliente. */
+export const LEAD_SOURCES = ['web', 'referral', 'social', 'ads', 'event', 'direct', 'other'] as const
+export type LeadSource = (typeof LEAD_SOURCES)[number]
 export const QUOTE_STATUSES: readonly QuoteStatus[] = ['draft', 'sent', 'accepted', 'lost']
 
 export interface MarketInfo {

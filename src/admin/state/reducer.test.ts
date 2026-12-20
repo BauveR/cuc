@@ -5,7 +5,7 @@ import { budgetReducer } from './reducer'
 import { emptyState } from './storage'
 
 const client = (id: string, market: Client['market']): Client => ({
-  id, name: id, company: '', email: '', market, createdAt: '2026-12-20T00:00:00Z',
+  id, name: id, company: '', email: '', market, city: '', source: 'web', campaign: '', createdAt: '2026-12-20T00:00:00Z',
 })
 const line = { id: 'l1', extraId: 'user', qty: 1, price: 10, recurring: 0 }
 
@@ -30,6 +30,13 @@ describe('budgetReducer', () => {
     expect(budgetReducer(base, { type: 'line/add', clientId: 'zz', line })).toBe(base)
     const s = budgetReducer(base, { type: 'client/remove', id: 'a' })
     expect(s).toEqual(emptyState())
+  })
+
+  it('añade varias líneas de una vez (asignación en bloque)', () => {
+    let s = budgetReducer(emptyState(), { type: 'client/add', client: client('a', 'es') })
+    s = budgetReducer(s, { type: 'client/add', client: client('b', 'mx') })
+    s = budgetReducer(s, { type: 'lines/add-many', items: [{ clientId: 'a', line }, { clientId: 'b', line: { ...line, id: 'l2' } }] })
+    expect([s.quotes['a']?.lines.length, s.quotes['b']?.lines.length]).toEqual([1, 1])
   })
 
   it('resume la cartera por mercado', () => {

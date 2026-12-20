@@ -1,4 +1,4 @@
-import type { Market, PaymentMode, QuoteStatus } from '@/content/budget-types'
+import type { LeadSource, Market, PaymentMode, QuoteStatus } from '@/content/budget-types'
 
 export interface Client {
   readonly id: string
@@ -6,6 +6,11 @@ export interface Client {
   readonly company: string
   readonly email: string
   readonly market: Market
+  /** Ciudad o lugar de procedencia, tal como se escribió. */
+  readonly city: string
+  readonly source: LeadSource
+  /** Link o código de campaña por el que llegó (URL, utm_campaign…); '' si no hay. */
+  readonly campaign: string
   readonly createdAt: string
 }
 

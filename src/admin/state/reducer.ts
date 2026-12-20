@@ -10,6 +10,7 @@ export type BudgetAction =
   | { readonly type: 'client/remove'; readonly id: string }
   | { readonly type: 'quote/set'; readonly clientId: string; readonly patch: QuotePatch }
   | { readonly type: 'line/add'; readonly clientId: string; readonly line: QuoteLine }
+  | { readonly type: 'lines/add-many'; readonly items: ReadonlyArray<{ readonly clientId: string; readonly line: QuoteLine }> }
   | { readonly type: 'line/update'; readonly clientId: string; readonly lineId: string; readonly patch: LinePatch }
   | { readonly type: 'line/remove'; readonly clientId: string; readonly lineId: string }
 
@@ -53,6 +54,11 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
     }
     case 'line/add':
       return editQuote(state, action.clientId, (q) => ({ lines: [...q.lines, action.line] }))
+    case 'lines/add-many':
+      return action.items.reduce(
+        (acc, { clientId, line }) => editQuote(acc, clientId, (q) => ({ lines: [...q.lines, line] })),
+        state,
+      )
     case 'line/update':
       return editQuote(state, action.clientId, (q) => ({
         lines: q.lines.map((l) => (l.id === action.lineId ? { ...l, ...action.patch } : l)),

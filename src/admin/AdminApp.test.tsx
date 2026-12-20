@@ -33,9 +33,10 @@ describe('AdminApp', () => {
     expect(screen.getByText(/Crea primero un cliente/)).toBeInTheDocument()
 
     await go(user, 'Clientes')
-    await user.type(screen.getByLabelText('Nombre'), 'Taquería Luz')
-    await user.selectOptions(screen.getByLabelText('Mercado'), 'mx')
-    await user.click(screen.getByRole('button', { name: 'Añadir cliente' }))
+    const form = within(screen.getByRole('form', { name: 'Nuevo cliente' }))
+    await user.type(form.getByLabelText('Nombre'), 'Taquería Luz')
+    await user.selectOptions(form.getByLabelText('Mercado'), 'mx')
+    await user.click(form.getByRole('button', { name: 'Añadir cliente' }))
     await user.click(screen.getByRole('button', { name: /Abrir presupuesto/ }))
 
     await user.click(screen.getByRole('radio', { name: 'Combo agente + paquete' }))

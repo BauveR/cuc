@@ -1,4 +1,4 @@
-import { MARKETS, type Market } from '@/content/budget-types'
+import { LEAD_SOURCES, MARKETS, type LeadSource, type Market } from '@/content/budget-types'
 import { prepay } from '@/content/es/budget'
 import type { BudgetState, Client, Quote } from '../domain/types'
 import { clampDiscount } from './reducer'
@@ -18,6 +18,20 @@ const isClient = (v: unknown): v is Client =>
 const isQuote = (v: unknown): v is Quote =>
   isObject(v) && isString(v['clientId']) && isString(v['planId']) && Array.isArray(v['lines'])
 
+/** Clientes guardados antes de registrar la procedencia: campos vacíos y fuente «otro». */
+const withLeadDefaults = (c: Client): Client => {
+  const text = (v: unknown) => (typeof v === 'string' ? v : '')
+  return {
+    ...c,
+    company: text(c.company),
+    email: text(c.email),
+    city: text(c.city),
+    campaign: text(c.campaign),
+    source: LEAD_SOURCES.includes(c.source as LeadSource) ? c.source : 'other',
+    createdAt: text(c.createdAt) || new Date(0).toISOString(),
+  }
+}
+
 /** Propuestas guardadas antes del pago adelantado: se completan con los valores por defecto. */
 const withPrepayDefaults = (q: Quote): Quote => ({
   ...q,
@@ -31,7 +45,7 @@ export const parseState = (raw: string | null): BudgetState => {
   try {
     const data: unknown = JSON.parse(raw)
     if (!isObject(data) || !Array.isArray(data['clients']) || !isObject(data['quotes'])) return emptyState()
-    const clients = data['clients'].filter(isClient)
+    const clients = data['clients'].filter(isClient).map(withLeadDefaults)
     const ids = new Set(clients.map((c) => c.id))
     const quotes = Object.fromEntries(
       Object.entries(data['quotes'])
