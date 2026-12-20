@@ -45,11 +45,20 @@ describe('AdminApp', () => {
     await user.type(price, '100')
     expect(screen.getByText('Por debajo del rango')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Pago único' }))
-    expect(screen.getByText(/Ahorro con pago único/)).toBeInTheDocument()
+    expect(screen.getByText(/Ahorro total por pagar por adelantado/)).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Estado'), 'accepted')
 
     const summary = screen.getByRole('complementary', { name: 'Total de la propuesta' })
-    expect(within(summary).getByText('32.790 MXN + IVA 5.246,4 MXN')).toBeInTheDocument() // 32.690 + 100
+    // Pago completo: 32.690 + 12 × 100 × 0,91 = 33.782
+    expect(within(summary).getAllByText('33.782 MXN + IVA 5.405,12 MXN')).toHaveLength(2) // primer cobro = año 1
+    expect(within(summary).queryByText(/Cuota mensual, meses 1–12/)).not.toBeInTheDocument()
+
+    const discount = screen.getByLabelText(/Descuento por pago adelantado/)
+    await user.clear(discount)
+    await user.type(discount, '0')
+    expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,4 MXN')).toHaveLength(2)
+    await user.click(screen.getByLabelText(/Prepagar el año 2/))
+    expect(within(summary).getByText('Año 2 por adelantado (meses 13–24)')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     expect(localStorage.getItem(STORAGE_KEY)).toContain('Taquería Luz')
 

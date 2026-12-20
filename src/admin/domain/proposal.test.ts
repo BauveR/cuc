@@ -4,7 +4,7 @@ import { addDays, formatDate, proposalReference, proposalRows } from './proposal
 import type { Quote } from './types'
 
 const quote = (patch: Partial<Quote>): Quote => ({
-  clientId: 'abc-123-xyz9', planId: 'mx-agent', payment: 'monthly', status: 'draft', lines: [], updatedAt: '', ...patch,
+  clientId: 'abc-123-xyz9', planId: 'mx-agent', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '', ...patch,
 })
 const agent = planById.get('mx-agent')
 if (!agent) throw new Error('mx-agent')
@@ -26,8 +26,17 @@ describe('proposalRows', () => {
     expect(rows.map((r) => [r.kind, r.qty, r.unit, r.amount])).toEqual([
       ['plan', 1, 10890, 10890],
       ['once', 2, 6500, 13000],
-      ['monthly', 2, 250, 500],
-      ['monthly', 3, 150, 450],
+      ['prepaid', 2, 2730, 5460], // 250 × 12 × 0,91
+      ['prepaid', 3, 1638, 4914],
+    ])
+  })
+
+  it('en 12 cuotas las mejoras van mensuales y el año 2 prepagado cierra la tabla', () => {
+    const lines = [{ id: 'l1', extraId: 'user', qty: 1, price: 150, recurring: 0 }]
+    const rows = proposalRows(quote({ lines, prepayYearTwo: true, prepayDiscount: 0 }), agent, extraById, 'Año 2')
+    expect(rows.slice(1).map((r) => [r.kind, r.concept, r.amount])).toEqual([
+      ['monthly', 'Usuario adicional', 150],
+      ['yearTwo', 'Año 2', (250 + 150) * 12],
     ])
   })
 })

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { QUOTE_STATUSES, type QuoteStatus } from '@/content/budget-types'
 import { proposal, ui } from '@/content/es/budget'
 import { SectionHead } from '../components/SectionHead'
-import { extraById, planById, quoteTotals } from '../domain'
+import { extraById, planById, quoteTotals, summaryRows } from '../domain'
 import type { BudgetStore } from '../state/useBudgetStore'
 import { ProposalView } from '../proposal/ProposalView'
 import { QuoteLines } from './QuoteLines'
@@ -75,7 +75,7 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
             />
             <QuoteLines quote={quote} market={client.market} dispatch={dispatch} />
           </div>
-          <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} />
+          <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
         </div>
       )}
     </section>

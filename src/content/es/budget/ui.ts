@@ -58,7 +58,6 @@ export const ui = {
     none: 'Crea primero un cliente en la sección Clientes.',
     plan: 'Paquete',
     payment: { label: 'Forma de pago', monthly: '12 cuotas', upfront: 'Pago único' },
-    saving: 'Ahorro con pago único',
     extras: 'Mejoras',
     addExtra: 'Añadir mejora',
     choose: 'Selecciona una mejora…',

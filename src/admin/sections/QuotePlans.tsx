@@ -2,14 +2,13 @@ import type { Market, PaymentMode } from '@/content/budget-types'
 import { ui } from '@/content/es/budget'
 import { Money } from '../components/Money'
 import { planById, plansFor, type Quote } from '../domain'
+import { QuotePayment } from './QuotePayment'
 
 interface QuotePlansProps {
   readonly quote: Quote
   readonly market: Market
-  readonly onChange: (patch: { planId?: string; payment?: PaymentMode }) => void
+  readonly onChange: (patch: { planId?: string; payment?: PaymentMode; prepayDiscount?: number; prepayYearTwo?: boolean }) => void
 }
-
-const PAYMENTS: readonly PaymentMode[] = ['monthly', 'upfront']
 
 /** Elección de paquete (radios como tarjetas) y forma de pago. */
 export function QuotePlans({ quote, market, onChange }: QuotePlansProps) {
@@ -43,29 +42,7 @@ export function QuotePlans({ quote, market, onChange }: QuotePlansProps) {
           ))}
         </div>
       </fieldset>
-      <div role="radiogroup" aria-label={ui.quote.payment.label} className="flex flex-wrap items-center gap-4">
-        <span className="eyebrow" aria-hidden="true">
-          {ui.quote.payment.label}
-        </span>
-        <span className="segmented">
-          {PAYMENTS.map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              role="radio"
-              aria-checked={quote.payment === mode}
-              onClick={() => onChange({ payment: mode })}
-            >
-              {ui.quote.payment[mode]}
-            </button>
-          ))}
-        </span>
-        {plan && quote.payment === 'upfront' && (
-          <span className="text-ink-muted">
-            {ui.quote.saving}: <Money amount={plan.monthly * 12 - plan.upfront} market={market} />
-          </span>
-        )}
-      </div>
+      {plan && <QuotePayment quote={quote} plan={plan} market={market} onChange={onChange} />}
     </div>
   )
 }

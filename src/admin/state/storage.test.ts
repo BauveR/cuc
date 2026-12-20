@@ -3,12 +3,24 @@ import { emptyState, loadState, parseState, saveState, STORAGE_KEY } from './sto
 
 const valid = {
   clients: [{ id: 'a', name: 'Ana', company: '', email: '', market: 'es', createdAt: '' }],
-  quotes: { a: { clientId: 'a', planId: 'es-basic', payment: 'monthly', status: 'draft', lines: [], updatedAt: '' } },
+  quotes: {
+    a: { clientId: 'a', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '' },
+  },
 }
 
 describe('storage', () => {
   it('lee un estado válido', () => {
     expect(parseState(JSON.stringify(valid))).toEqual(valid)
+  })
+
+  it('completa propuestas antiguas con el pago adelantado por defecto y acota el descuento', () => {
+    const old: Record<string, unknown> = { ...valid.quotes.a }
+    delete old['prepayDiscount']
+    delete old['prepayYearTwo']
+    const loaded = parseState(JSON.stringify({ ...valid, quotes: { a: old } }))
+    expect(loaded.quotes['a']).toMatchObject({ prepayDiscount: 0.09, prepayYearTwo: false })
+    const greedy = parseState(JSON.stringify({ ...valid, quotes: { a: { ...old, prepayDiscount: 5 } } }))
+    expect(greedy.quotes['a']?.prepayDiscount).toBe(0.3)
   })
 
   it('descarta JSON roto, formas extrañas y entradas inválidas', () => {

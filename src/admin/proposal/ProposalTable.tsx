@@ -1,9 +1,17 @@
 import type { Market } from '@/content/budget-types'
 import { markets, proposal } from '@/content/es/budget'
-import { formatMoney, type ProposalRow } from '../domain'
+import { formatMoney, formatPercent, type ProposalRow } from '../domain'
 
 /** Conceptos de la propuesta; los mensuales se marcan para no confundirlos con pagos únicos. */
-export function ProposalTable({ rows, market }: { readonly rows: readonly ProposalRow[]; readonly market: Market }) {
+interface ProposalTableProps {
+  readonly rows: readonly ProposalRow[]
+  readonly market: Market
+  /** Descuento por pago adelantado, para etiquetar las filas prepagadas. */
+  readonly discount: number
+}
+
+export function ProposalTable({ rows, market, discount }: ProposalTableProps) {
+  const off = discount > 0 ? ` · −${formatPercent(discount)}` : ''
   const money = (n: number) => formatMoney(n, markets[market])
   const t = proposal.table
   return (
@@ -21,7 +29,9 @@ export function ProposalTable({ rows, market }: { readonly rows: readonly Propos
           <tr key={row.id} className="proposal-row align-baseline">
             <th scope="row" className="py-3 pr-4 font-medium">
               {row.concept}
-              <span className="block text-caption font-normal text-ink-muted">{proposal.kinds[row.kind]}</span>
+              <span className="block text-caption font-normal text-ink-muted">{proposal.kinds[row.kind]}
+                {row.kind === 'prepaid' || row.kind === 'yearTwo' ? off : ''}
+              </span>
             </th>
             <td className="py-3 text-right">{row.qty}</td>
             <td className="py-3 text-right">

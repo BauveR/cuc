@@ -2,7 +2,7 @@ import type { Plan } from '@/content/budget-types'
 import { markets, notes, proposal, terms, ui } from '@/content/es/budget'
 import { getContent } from '@/content/site'
 import {
-  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals,
+  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals, summaryRows,
   type Client, type Quote,
 } from '../domain'
 import { ProposalTable } from './ProposalTable'
@@ -21,6 +21,7 @@ const brand = getContent().brand.name
 /** Hoja de propuesta para el cliente: pensada para pantalla y para A4 impreso. */
 export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocumentProps) {
   const info = markets[client.market]
+  const prepaid = quote.payment === 'upfront' || quote.prepayYearTwo
   const meta: ReadonlyArray<readonly [string, string]> = [
     [proposal.reference, proposalReference(quote, client.createdAt)],
     [proposal.date, formatDate(issuedAt)],
@@ -61,16 +62,18 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
       </section>
 
       <section className="proposal-block grid gap-4">
-        <ProposalTable rows={proposalRows(quote, plan, extraById)} market={client.market} />
+        <ProposalTable rows={proposalRows(quote, plan, extraById)} market={client.market} discount={prepaid ? quote.prepayDiscount : 0} />
         <p className="text-caption text-ink-muted">
           {proposal.payment[quote.payment]} {proposal.maintenance}: {formatMoney(plan.maintenance, info)}
-          {ui.perMonth}. {ui.vat} {formatPercent(info.vat)}.
+          {ui.perMonth}. {quote.prepayYearTwo && `${proposal.yearTwoIncluded} `}
+          {prepaid && quote.prepayDiscount > 0 && `${proposal.discount}: ${formatPercent(quote.prepayDiscount)}. `}
+          {ui.vat} {formatPercent(info.vat)}.
         </p>
       </section>
 
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.totals}</h2>
-        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} />
+        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
       </section>
 
       <footer className="proposal-block hairline grid gap-3 border-t pt-6 text-caption text-ink-muted">

@@ -1,11 +1,12 @@
 import type { Market } from '@/content/budget-types'
-import { markets, ui } from '@/content/es/budget'
-import { formatMoney, vatOf, withVat, type QuoteTotals } from '../domain'
+import { markets, prepay, ui } from '@/content/es/budget'
+import { formatMoney, vatOf, withVat, type QuoteTotals, type SummaryRow } from '../domain'
 
-const ROWS = ['monthly', 'dueNow', 'firstYear', 'fromMonth13'] as const
+
+const label = (row: SummaryRow): string => (row === 'yearTwo' ? prepay.rows.yearTwo : ui.quote.summary[row])
 
 /** Totales de la propuesta: base, IVA y total, por concepto. */
-export function QuoteSummary({ totals, market }: { readonly totals: QuoteTotals; readonly market: Market }) {
+export function QuoteSummary({ totals, market, rows }: { readonly totals: QuoteTotals; readonly market: Market; readonly rows: readonly SummaryRow[] }) {
   const info = markets[market]
   const money = (n: number) => formatMoney(n, info)
   return (
@@ -14,9 +15,9 @@ export function QuoteSummary({ totals, market }: { readonly totals: QuoteTotals;
         {ui.quote.summary.title}
       </h2>
       <dl className="grid gap-5">
-        {ROWS.map((row, i) => (
+        {rows.map((row, i) => (
           <div key={row} className={i === 0 ? 'grid gap-1' : 'hairline grid gap-1 border-t pt-5'}>
-            <dt className="text-ink-muted">{ui.quote.summary[row]}</dt>
+            <dt className="text-ink-muted">{label(row)}</dt>
             <dd className="grid gap-0.5">
               <span className={`serif figure ${row === 'firstYear' ? 'text-display' : 'text-headline'}`}>
                 {money(withVat(totals[row], info.vat))}

@@ -1,5 +1,7 @@
 import { MARKETS, type Market } from '@/content/budget-types'
+import { prepay } from '@/content/es/budget'
 import type { BudgetState, Client, Quote } from '../domain/types'
+import { clampDiscount } from './reducer'
 
 /** Solo en este navegador (localStorage, mismo origen). Sin servidor ni datos sensibles. */
 export const STORAGE_KEY = 'cuc.budget.v1'
@@ -16,6 +18,13 @@ const isClient = (v: unknown): v is Client =>
 const isQuote = (v: unknown): v is Quote =>
   isObject(v) && isString(v['clientId']) && isString(v['planId']) && Array.isArray(v['lines'])
 
+/** Propuestas guardadas antes del pago adelantado: se completan con los valores por defecto. */
+const withPrepayDefaults = (q: Quote): Quote => ({
+  ...q,
+  prepayDiscount: typeof q.prepayDiscount === 'number' ? clampDiscount(q.prepayDiscount) : prepay.defaultDiscount,
+  prepayYearTwo: q.prepayYearTwo === true,
+})
+
 /** Lo guardado es entrada no confiable: se valida y se descarta lo que no encaje. */
 export const parseState = (raw: string | null): BudgetState => {
   if (!raw) return emptyState()
@@ -25,8 +34,10 @@ export const parseState = (raw: string | null): BudgetState => {
     const clients = data['clients'].filter(isClient)
     const ids = new Set(clients.map((c) => c.id))
     const quotes = Object.fromEntries(
-      Object.entries(data['quotes']).filter(([id, q]) => ids.has(id) && isQuote(q)),
-    ) as Record<string, Quote>
+      Object.entries(data['quotes'])
+        .filter((entry): entry is [string, Quote] => ids.has(entry[0]) && isQuote(entry[1]))
+        .map(([id, q]) => [id, withPrepayDefaults(q)]),
+    )
     return { clients, quotes }
   } catch {
     return emptyState()

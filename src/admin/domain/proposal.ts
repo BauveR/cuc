@@ -1,8 +1,9 @@
 import type { Extra, Plan } from '@/content/budget-types'
-import { lineAmounts } from './pricing'
+import { prepay } from '@/content/es/budget'
+import { extrasSums, lineAmounts, prepaidYear, round2 } from './pricing'
 import type { Quote } from './types'
 
-export type RowKind = 'plan' | 'once' | 'monthly'
+export type RowKind = 'plan' | 'once' | 'monthly' | 'prepaid' | 'yearTwo'
 
 /** Fila del documento de propuesta (importes sin IVA). */
 export interface ProposalRow {
@@ -14,8 +15,16 @@ export interface ProposalRow {
   readonly amount: number
 }
 
-/** Paquete primero; luego cada mejora, separando implantación y cuota mensual. */
-export const proposalRows = (quote: Quote, plan: Plan, extras: ReadonlyMap<string, Extra>): ProposalRow[] => {
+/**
+ * Paquete primero; luego cada mejora, separando implantación y cuota mensual
+ * (o sus 12 meses prepagados con descuento). Al final, el año 2 si se prepaga.
+ */
+export const proposalRows = (
+  quote: Quote,
+  plan: Plan,
+  extras: ReadonlyMap<string, Extra>,
+  yearTwoConcept: string = prepay.yearTwoConcept,
+): ProposalRow[] => {
   const upfront = quote.payment === 'upfront'
   const rows: ProposalRow[] = [
     {
@@ -34,8 +43,16 @@ export const proposalRows = (quote: Quote, plan: Plan, extras: ReadonlyMap<strin
     if (once > 0) rows.push({ id: `${line.id}-once`, kind: 'once', concept: extra.name, qty: line.qty, unit: line.price, amount: once })
     if (monthly > 0) {
       const unit = extra.billing === 'monthly' ? line.price : line.recurring
-      rows.push({ id: `${line.id}-monthly`, kind: 'monthly', concept: extra.name, qty: line.qty, unit, amount: monthly })
+      rows.push(
+        upfront
+          ? { id: `${line.id}-prepaid`, kind: 'prepaid', concept: extra.name, qty: line.qty, unit: prepaidYear(unit, quote.prepayDiscount), amount: prepaidYear(monthly, quote.prepayDiscount) }
+          : { id: `${line.id}-monthly`, kind: 'monthly', concept: extra.name, qty: line.qty, unit, amount: monthly },
+      )
     }
+  }
+  if (quote.prepayYearTwo) {
+    const amount = prepaidYear(round2(plan.maintenance + extrasSums(quote, extras).monthly), quote.prepayDiscount)
+    rows.push({ id: 'year-two', kind: 'yearTwo', concept: yearTwoConcept, qty: 1, unit: amount, amount })
   }
   return rows
 }

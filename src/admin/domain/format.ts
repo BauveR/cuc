@@ -13,4 +13,4 @@ const number = new Intl.NumberFormat('es-ES', {
 export const formatMoney = (amount: number, market: MarketInfo): string =>
   `${number.format(amount)}\u00a0${market.currency}`
 
-export const formatPercent = (fraction: number): string => `${Math.round(fraction * 100)}\u00a0%`
+export const formatPercent = (fraction: number): string => `${number.format(Math.round(fraction * 1000) / 10)}\u00a0%`

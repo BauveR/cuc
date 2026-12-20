@@ -25,6 +25,10 @@ export interface Quote {
   readonly planId: string
   readonly payment: PaymentMode
   readonly status: QuoteStatus
+  /** Descuento (fracción) sobre lo prepagado aparte del paquete: mejoras mensuales y año 2. */
+  readonly prepayDiscount: number
+  /** Si se cobra por adelantado el año 2 (mantenimiento y mejoras mensuales, meses 13–24). */
+  readonly prepayYearTwo: boolean
   readonly lines: readonly QuoteLine[]
   readonly updatedAt: string
 }

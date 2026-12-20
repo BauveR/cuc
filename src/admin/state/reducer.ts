@@ -1,7 +1,8 @@
+import { prepay } from '@/content/es/budget'
 import { defaultPlanId } from '../domain/catalog'
 import type { BudgetState, Client, Quote, QuoteLine } from '../domain/types'
 
-type QuotePatch = Partial<Pick<Quote, 'planId' | 'payment' | 'status'>>
+type QuotePatch = Partial<Pick<Quote, 'planId' | 'payment' | 'status' | 'prepayDiscount' | 'prepayYearTwo'>>
 type LinePatch = Partial<Pick<QuoteLine, 'qty' | 'price' | 'recurring'>>
 
 export type BudgetAction =
@@ -11,6 +12,10 @@ export type BudgetAction =
   | { readonly type: 'line/add'; readonly clientId: string; readonly line: QuoteLine }
   | { readonly type: 'line/update'; readonly clientId: string; readonly lineId: string; readonly patch: LinePatch }
   | { readonly type: 'line/remove'; readonly clientId: string; readonly lineId: string }
+
+/** Descuento entre 0 y el máximo permitido; NaN cuenta como 0. */
+export const clampDiscount = (d: number): number =>
+  Number.isFinite(d) ? Math.min(prepay.maxDiscount, Math.max(0, d)) : 0
 
 const now = (): string => new Date().toISOString()
 
@@ -30,6 +35,8 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
         planId: defaultPlanId(client.market),
         payment: 'monthly',
         status: 'draft',
+        prepayDiscount: prepay.defaultDiscount,
+        prepayYearTwo: false,
         lines: [],
         updatedAt: client.createdAt,
       }
@@ -39,8 +46,11 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
       const quotes = Object.fromEntries(Object.entries(state.quotes).filter(([id]) => id !== action.id))
       return { clients: state.clients.filter((c) => c.id !== action.id), quotes }
     }
-    case 'quote/set':
-      return editQuote(state, action.clientId, () => action.patch)
+    case 'quote/set': {
+      const { prepayDiscount } = action.patch
+      const patch = prepayDiscount === undefined ? action.patch : { ...action.patch, prepayDiscount: clampDiscount(prepayDiscount) }
+      return editQuote(state, action.clientId, () => patch)
+    }
     case 'line/add':
       return editQuote(state, action.clientId, (q) => ({ lines: [...q.lines, action.line] }))
     case 'line/update':
