@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { QUOTE_STATUSES, type QuoteStatus } from '@/content/budget-types'
-import { proposal, ui } from '@/content/es/budget'
+import { contract, ui } from '@/content/es/budget'
 import { SectionHead } from '../components/SectionHead'
-import { extraById, planById, quoteTotals, summaryRows } from '../domain'
+import { AnnexDocument } from '../contract/AnnexDocument'
+import { ContractSection } from '../contract/ContractSection'
+import { PrintView } from '../components/PrintView'
+import { extraById, localDay, planById, quoteTotals, summaryRows } from '../domain'
 import type { BudgetStore } from '../state/useBudgetStore'
 import { ProposalView } from '../proposal/ProposalView'
 import { QuoteLines } from './QuoteLines'
+import { QuotePicker } from './QuotePicker'
 import { QuotePlans } from './QuotePlans'
 import { QuoteSummary } from './QuoteSummary'
 
@@ -19,45 +22,25 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
   const quote = client && state.quotes[client.id]
   const plan = quote && planById.get(quote.planId)
   const [previewing, setPreviewing] = useState(false)
+  const [annexId, setAnnexId] = useState<string | null>(null)
+  const [today] = useState(() => localDay(new Date()))
 
   if (previewing && client && quote && plan) {
     return <ProposalView client={client} quote={quote} plan={plan} onBack={() => setPreviewing(false)} />
   }
+  const annex = quote?.amendments.find((a) => a.id === annexId)
+  if (annex && client && quote && plan) {
+    return (
+      <PrintView onBack={() => setAnnexId(null)}>
+        <AnnexDocument client={client} quote={quote} plan={plan} amendment={annex} />
+      </PrintView>
+    )
+  }
+  const accepted = quote?.status === 'accepted'
 
   const picker = client && (
-    <div className="flex flex-wrap items-end gap-4">
-      <label className="label min-w-[14rem]">
-        {ui.quote.client}
-        <select value={client.id} onChange={(e) => onPick(e.target.value)} className="field">
-          {state.clients.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {quote && (
-        <label className="label">
-          {ui.quote.status}
-          <select
-            value={quote.status}
-            onChange={(e) => dispatch({ type: 'quote/set', clientId: client.id, patch: { status: e.target.value as QuoteStatus } })}
-            className="field"
-          >
-            {QUOTE_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {ui.quote.statuses[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {quote && (
-        <button type="button" className="btn" onClick={() => setPreviewing(true)}>
-          {proposal.open}
-        </button>
-      )}
-    </div>
+    <QuotePicker clients={state.clients} client={client} quote={quote} onPick={onPick} onPreview={() => setPreviewing(true)}
+      onStatus={(status) => dispatch({ type: 'quote/set', clientId: client.id, patch: { status } })} />
   )
 
   return (
@@ -66,17 +49,24 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
       {!client || !quote || !plan ? (
         <p className="glass p-10 text-ink-muted">{ui.quote.none}</p>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
-          <div className="grid gap-6">
-            <QuotePlans
-              quote={quote}
-              market={client.market}
-              onChange={(patch) => dispatch({ type: 'quote/set', clientId: client.id, patch })}
-            />
-            <QuoteLines quote={quote} market={client.market} dispatch={dispatch} />
+        <>
+          {accepted && <p role="note" className="glass glass--quiet px-6 py-4 text-ink-muted">{contract.locked}</p>}
+          <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+            {/* Aceptada: el original queda de solo lectura (fieldset desactiva todos los controles). */}
+            <fieldset disabled={accepted} className="grid min-w-0 gap-6 disabled:opacity-70">
+              <QuotePlans
+                quote={quote}
+                market={client.market}
+                onChange={(patch) => dispatch({ type: 'quote/set', clientId: client.id, patch })}
+              />
+              <QuoteLines quote={quote} market={client.market} dispatch={dispatch} />
+            </fieldset>
+            <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
           </div>
-          <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
-        </div>
+          {accepted && (
+            <ContractSection client={client} quote={quote} plan={plan} today={today} dispatch={dispatch} onAnnex={setAnnexId} />
+          )}
+        </>
       )}
     </section>
   )

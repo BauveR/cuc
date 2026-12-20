@@ -24,6 +24,18 @@ export interface QuoteLine {
   readonly recurring: number
 }
 
+/** Mejoras añadidas a un contrato ya aceptado, con su propia fecha. */
+export interface Amendment {
+  readonly id: string
+  /** Día local AAAA-MM-DD en que se activa. */
+  readonly date: string
+  readonly lines: readonly QuoteLine[]
+  /** Repartir los pagos únicos entre las cuotas restantes (si es posible). */
+  readonly spreadOnce: boolean
+  /** Día de cancelación, '' si sigue activa. */
+  readonly cancelledAt: string
+}
+
 /** Una propuesta por cliente, indexada por su id. */
 export interface Quote {
   readonly clientId: string
@@ -35,6 +47,9 @@ export interface Quote {
   /** Si se cobra por adelantado el año 2 (mantenimiento y mejoras mensuales, meses 13–24). */
   readonly prepayYearTwo: boolean
   readonly lines: readonly QuoteLine[]
+  /** Día local AAAA-MM-DD de la cuota 1; '' hasta que se acepta. */
+  readonly startDate: string
+  readonly amendments: readonly Amendment[]
   readonly updatedAt: string
 }
 

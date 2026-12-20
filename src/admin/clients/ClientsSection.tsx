@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { leads, ui } from '@/content/es/budget'
 import { SectionHead } from '../components/SectionHead'
 import {
-  campaignKey, campaignLabel, cityKey, emptyFilters, extraById, facet, filterClients, planAssignment, type ClientFilters,
+  campaignKey, campaignLabel, cityKey, emptyFilters, extraById, facet, filterClients, localDay, planAssignment, type ClientFilters,
 } from '../domain'
 import type { BudgetStore } from '../state/useBudgetStore'
 import { BulkBar } from './BulkBar'
@@ -37,9 +37,10 @@ export function ClientsSection({ state, dispatch, onOpen }: ClientsSectionProps)
   const assign = (extraId: string) => {
     const extra = extraById.get(extraId)
     if (!extra) return
-    const plan = planAssignment(state, picked, extra)
+    const plan = planAssignment(state, picked, extra, localDay(new Date()))
     dispatch({ type: 'lines/add-many', items: plan.items })
-    setMessage(fill(leads.bulk.result, { added: plan.items.length, had: plan.had, locked: plan.locked }))
+    plan.amendments.forEach(({ clientId, amendment }) => dispatch({ type: 'amendment/add', clientId, amendment }))
+    setMessage(fill(leads.bulk.result, { added: plan.items.length, amended: plan.amendments.length, had: plan.had, locked: plan.locked }))
   }
 
   return (

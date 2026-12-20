@@ -4,7 +4,7 @@ import { emptyState, loadState, parseState, saveState, STORAGE_KEY } from './sto
 const valid = {
   clients: [{ id: 'a', name: 'Ana', company: '', email: '', market: 'es', city: 'Madrid', source: 'web', campaign: '', createdAt: '2026-12-01T10:00:00.000Z' }],
   quotes: {
-    a: { clientId: 'a', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '' },
+    a: { clientId: 'a', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, startDate: '', amendments: [], lines: [], updatedAt: '' },
   },
 }
 

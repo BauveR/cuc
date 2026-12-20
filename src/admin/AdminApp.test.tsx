@@ -47,7 +47,6 @@ describe('AdminApp', () => {
     expect(screen.getByText('Por debajo del rango')).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'Pago único' }))
     expect(screen.getByText(/Ahorro total por pagar por adelantado/)).toBeInTheDocument()
-    await user.selectOptions(screen.getByLabelText('Estado'), 'accepted')
 
     const summary = screen.getByRole('complementary', { name: 'Total de la propuesta' })
     // Pago completo: 32.690 + 12 × 100 × 0,91 = 33.782
@@ -60,6 +59,12 @@ describe('AdminApp', () => {
     expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,4 MXN')).toHaveLength(2)
     await user.click(screen.getByLabelText(/Prepagar el año 2/))
     expect(within(summary).getByText('Año 2 por adelantado (meses 13–24)')).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Estado'), 'accepted')
+    expect(screen.getByRole('note')).toHaveTextContent(/contrato original no se modifica/)
+    expect(screen.getByLabelText(/Descuento por pago adelantado/)).toBeDisabled()
+    expect(screen.getByLabelText('Inicio del contrato')).not.toHaveValue('')
+    expect(screen.getByRole('table', { name: 'Calendario de cobros' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     expect(localStorage.getItem(STORAGE_KEY)).toContain('Taquería Luz')
 

@@ -1,8 +1,9 @@
 import { prepay } from '@/content/es/budget'
 import { defaultPlanId } from '../domain/catalog'
-import type { BudgetState, Client, Quote, QuoteLine } from '../domain/types'
+import { localDay } from '../domain/clientFilters'
+import type { Amendment, BudgetState, Client, Quote, QuoteLine } from '../domain/types'
 
-type QuotePatch = Partial<Pick<Quote, 'planId' | 'payment' | 'status' | 'prepayDiscount' | 'prepayYearTwo'>>
+type QuotePatch = Partial<Pick<Quote, 'planId' | 'payment' | 'status' | 'prepayDiscount' | 'prepayYearTwo' | 'startDate'>>
 type LinePatch = Partial<Pick<QuoteLine, 'qty' | 'price' | 'recurring'>>
 
 export type BudgetAction =
@@ -13,6 +14,9 @@ export type BudgetAction =
   | { readonly type: 'lines/add-many'; readonly items: ReadonlyArray<{ readonly clientId: string; readonly line: QuoteLine }> }
   | { readonly type: 'line/update'; readonly clientId: string; readonly lineId: string; readonly patch: LinePatch }
   | { readonly type: 'line/remove'; readonly clientId: string; readonly lineId: string }
+  | { readonly type: 'amendment/add'; readonly clientId: string; readonly amendment: Amendment }
+  | { readonly type: 'amendment/cancel'; readonly clientId: string; readonly id: string; readonly day: string }
+  | { readonly type: 'amendment/remove'; readonly clientId: string; readonly id: string }
 
 /** Descuento entre 0 y el máximo permitido; NaN cuenta como 0. */
 export const clampDiscount = (d: number): number =>
@@ -39,6 +43,8 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
         prepayDiscount: prepay.defaultDiscount,
         prepayYearTwo: false,
         lines: [],
+        startDate: '',
+        amendments: [],
         updatedAt: client.createdAt,
       }
       return { clients: [...state.clients, client], quotes: { ...state.quotes, [client.id]: quote } }
@@ -50,7 +56,19 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
     case 'quote/set': {
       const { prepayDiscount } = action.patch
       const patch = prepayDiscount === undefined ? action.patch : { ...action.patch, prepayDiscount: clampDiscount(prepayDiscount) }
-      return editQuote(state, action.clientId, () => patch)
+      // Al aceptar, el contrato empieza hoy salvo que ya tenga fecha.
+      return editQuote(state, action.clientId, (q) =>
+        patch.status === 'accepted' && !q.startDate && !patch.startDate ? { ...patch, startDate: localDay(new Date()) } : patch,
+      )
+    }
+    case 'amendment/add':
+      return editQuote(state, action.clientId, (q) => ({ amendments: [...q.amendments, action.amendment] }))
+    case 'amendment/cancel':
+      return editQuote(state, action.clientId, (q) => ({
+        amendments: q.amendments.map((a) => (a.id === action.id ? { ...a, cancelledAt: action.day } : a)),
+      }))
+    case 'amendment/remove': {
+      return editQuote(state, action.clientId, (q) => ({ amendments: q.amendments.filter((a) => a.id !== action.id) }))
     }
     case 'line/add':
       return editQuote(state, action.clientId, (q) => ({ lines: [...q.lines, action.line] }))

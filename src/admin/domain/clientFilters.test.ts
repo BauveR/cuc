@@ -8,7 +8,7 @@ const client = (id: string, patch: Partial<Client> = {}): Client => ({
   id, name: id, company: '', email: '', market: 'es', city: '', source: 'web', campaign: '', createdAt: '2026-12-10T12:00:00Z', ...patch,
 })
 const quote = (clientId: string, patch: Partial<Quote> = {}): Quote => ({
-  clientId, planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '', ...patch,
+  clientId, planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, startDate: '', amendments: [], lines: [], updatedAt: '', ...patch,
 })
 const state: BudgetState = {
   clients: [
@@ -70,15 +70,20 @@ describe('utilidades', () => {
 })
 
 describe('planAssignment', () => {
-  it('asigna con el precio sugerido de cada mercado, sin duplicar ni tocar aceptadas', () => {
+  it('asigna con el precio sugerido de cada mercado, sin duplicar; las aceptadas reciben una ampliación', () => {
     const extra = extraById.get('user')
     if (!extra) throw new Error('user')
     const withUser: BudgetState = {
       ...state,
       quotes: { ...state.quotes, beto: quote('beto', { lines: [{ id: 'x', extraId: 'user', qty: 1, price: 10, recurring: 0 }] }) },
     }
-    const plan = planAssignment(withUser, ['ana', 'beto', 'caro', 'fantasma'], extra)
+    const plan = planAssignment(withUser, ['ana', 'beto', 'caro', 'fantasma'], extra, '2026-12-20')
     expect(plan.items.map((i) => [i.clientId, i.line.price])).toEqual([['ana', 10]])
-    expect([plan.had, plan.locked]).toEqual([1, 1])
+    expect([plan.had, plan.locked]).toEqual([1, 1]) // caro: aceptada sin fecha de inicio
+    const started: BudgetState = { ...withUser, quotes: { ...withUser.quotes, caro: quote('caro', { planId: 'mx-agent', status: 'accepted', startDate: '2026-06-01' }) } }
+    const again = planAssignment(started, ['caro'], extra, '2026-12-20')
+    expect(again.amendments[0]?.amendment).toMatchObject({ date: '2026-12-20', spreadOnce: false, cancelledAt: '', lines: [{ price: 150 }] })
+    const lost: BudgetState = { ...started, quotes: { ...started.quotes, caro: { ...quote('caro'), status: 'lost' } } }
+    expect(planAssignment(lost, ['caro'], extra, '2026-12-20').locked).toBe(1)
   })
 })

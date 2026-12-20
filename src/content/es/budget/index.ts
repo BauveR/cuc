@@ -1,3 +1,4 @@
+export { contract } from './contract.ts'
 export { extras } from './extras.ts'
 export { leads } from './leads.ts'
 export { markets } from './markets.ts'

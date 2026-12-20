@@ -6,7 +6,7 @@ import { AdminApp } from '../AdminApp'
 import { STORAGE_KEY } from '../state/storage'
 
 const c = (id: string, name: string, extra: object) => ({ id, name, company: '', email: '', market: 'es', city: '', source: 'web', campaign: '', createdAt: '2026-12-10T12:00:00Z', ...extra })
-const q = (clientId: string, status = 'draft') => ({ clientId, planId: 'es-basic', payment: 'monthly', status, prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '' })
+const q = (clientId: string, status = 'draft') => ({ clientId, planId: 'es-basic', payment: 'monthly', status, prepayDiscount: 0.09, prepayYearTwo: false, startDate: '', amendments: [], lines: [], updatedAt: '' })
 const seed = {
   clients: [
     c('a', 'Ana', { city: 'Madrid', campaign: 'https://x.com/?utm_campaign=navidad' }),
@@ -34,7 +34,7 @@ describe('Dashboard de clientes', () => {
     await user.click(screen.getByLabelText('Seleccionar todos los visibles'))
     await user.selectOptions(screen.getByLabelText('Mejora a asignar'), 'user')
     await user.click(screen.getByRole('button', { name: 'Asignar a la selección' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Asignada a 2. Ya la tenían: 0. Sin tocar por estar aceptadas o perdidas: 1.')
+    expect(screen.getByRole('status')).toHaveTextContent('En propuestas: 2. Como ampliación de contratos aceptados: 0. Ya la tenían: 0. Sin tocar (perdidas o sin fecha de inicio): 1.')
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as typeof seed & { quotes: Record<string, { lines: unknown[] }> }
     expect([stored.quotes['a']?.lines.length, stored.quotes['k']?.lines.length, stored.quotes['z']?.lines.length]).toEqual([1, 0, 0])
 

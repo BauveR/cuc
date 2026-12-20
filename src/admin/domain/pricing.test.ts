@@ -16,7 +16,7 @@ const extra = (id: string) => {
   return found
 }
 const quote = (patch: Partial<Quote> = {}): Quote => ({
-  clientId: 'c', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '', ...patch,
+  clientId: 'c', planId: 'es-basic', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, startDate: '', amendments: [], lines: [], updatedAt: '', ...patch,
 })
 
 describe('quoteTotals', () => {

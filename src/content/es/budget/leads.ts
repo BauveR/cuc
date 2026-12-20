@@ -65,7 +65,7 @@ export const leads = {
     status: 'Cambiar estado',
     keep: 'Sin cambio',
     clear: 'Quitar selección',
-    result: 'Asignada a {added}. Ya la tenían: {had}. Sin tocar por estar aceptadas o perdidas: {locked}.',
+    result: 'En propuestas: {added}. Como ampliación de contratos aceptados: {amended}. Ya la tenían: {had}. Sin tocar (perdidas o sin fecha de inicio): {locked}.',
     statusResult: 'Estado cambiado en {count} propuestas.',
   },
 } as const

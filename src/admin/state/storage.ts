@@ -1,6 +1,6 @@
 import { LEAD_SOURCES, MARKETS, type LeadSource, type Market } from '@/content/budget-types'
 import { prepay } from '@/content/es/budget'
-import type { BudgetState, Client, Quote } from '../domain/types'
+import type { Amendment, BudgetState, Client, Quote } from '../domain/types'
 import { clampDiscount } from './reducer'
 
 /** Solo en este navegador (localStorage, mismo origen). Sin servidor ni datos sensibles. */
@@ -32,11 +32,18 @@ const withLeadDefaults = (c: Client): Client => {
   }
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const isAmendment = (v: unknown): v is Amendment =>
+  isObject(v) && isString(v['id']) && isString(v['date']) && DAY.test(v['date']) && Array.isArray(v['lines']) &&
+  typeof v['spreadOnce'] === 'boolean' && isString(v['cancelledAt'])
+
 /** Propuestas guardadas antes del pago adelantado: se completan con los valores por defecto. */
 const withPrepayDefaults = (q: Quote): Quote => ({
   ...q,
   prepayDiscount: typeof q.prepayDiscount === 'number' ? clampDiscount(q.prepayDiscount) : prepay.defaultDiscount,
   prepayYearTwo: q.prepayYearTwo === true,
+  startDate: typeof q.startDate === 'string' && DAY.test(q.startDate) ? q.startDate : '',
+  amendments: Array.isArray(q.amendments) ? q.amendments.filter(isAmendment) : [],
 })
 
 /** Lo guardado es entrada no confiable: se valida y se descarta lo que no encaje. */

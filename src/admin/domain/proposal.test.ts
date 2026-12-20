@@ -4,7 +4,7 @@ import { addDays, formatDate, proposalReference, proposalRows } from './proposal
 import type { Quote } from './types'
 
 const quote = (patch: Partial<Quote>): Quote => ({
-  clientId: 'abc-123-xyz9', planId: 'mx-agent', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, lines: [], updatedAt: '', ...patch,
+  clientId: 'abc-123-xyz9', planId: 'mx-agent', payment: 'monthly', status: 'draft', prepayDiscount: 0.09, prepayYearTwo: false, startDate: '', amendments: [], lines: [], updatedAt: '', ...patch,
 })
 const agent = planById.get('mx-agent')
 if (!agent) throw new Error('mx-agent')
