@@ -1,6 +1,7 @@
 import { prepay } from '@/content/es/budget'
 import { defaultPlanId } from '../domain/catalog'
 import { localDay } from '../domain/clientFilters'
+import { updateClient } from './updateClient'
 import type { Amendment, BudgetState, Client, Quote, QuoteLine } from '../domain/types'
 
 type QuotePatch = Partial<Pick<Quote, 'planId' | 'payment' | 'status' | 'prepayDiscount' | 'prepayYearTwo' | 'startDate'>>
@@ -9,6 +10,7 @@ type LinePatch = Partial<Pick<QuoteLine, 'qty' | 'price' | 'recurring'>>
 export type BudgetAction =
   | { readonly type: 'client/add'; readonly client: Client }
   | { readonly type: 'client/remove'; readonly id: string }
+  | { readonly type: 'client/update'; readonly id: string; readonly patch: Partial<Omit<Client, 'id'>> }
   | { readonly type: 'quote/set'; readonly clientId: string; readonly patch: QuotePatch }
   | { readonly type: 'line/add'; readonly clientId: string; readonly line: QuoteLine }
   | { readonly type: 'lines/add-many'; readonly items: ReadonlyArray<{ readonly clientId: string; readonly line: QuoteLine }> }
@@ -49,6 +51,8 @@ export const budgetReducer = (state: BudgetState, action: BudgetAction): BudgetS
       }
       return { clients: [...state.clients, client], quotes: { ...state.quotes, [client.id]: quote } }
     }
+    case 'client/update':
+      return updateClient(state, action.id, action.patch, now())
     case 'client/remove': {
       const quotes = Object.fromEntries(Object.entries(state.quotes).filter(([id]) => id !== action.id))
       return { clients: state.clients.filter((c) => c.id !== action.id), quotes }

@@ -48,3 +48,24 @@ describe('budgetReducer', () => {
     expect(summarize(s, 'mx').clients).toBe(0)
   })
 })
+
+describe('edición de clientes', () => {
+  it('actualiza datos y, si cambia de mercado, reinicia paquete y mejoras', () => {
+    let s = budgetReducer(emptyState(), { type: 'client/add', client: client('a', 'es') })
+    s = budgetReducer(s, { type: 'line/add', clientId: 'a', line })
+    s = budgetReducer(s, { type: 'client/update', id: 'a', patch: { city: 'Valencia', campaign: 'feria' } })
+    expect(s.clients[0]).toMatchObject({ city: 'Valencia', campaign: 'feria', market: 'es' })
+    expect(s.quotes['a']?.lines).toHaveLength(1)
+    s = budgetReducer(s, { type: 'client/update', id: 'a', patch: { market: 'mx' } })
+    expect(s.quotes['a']).toMatchObject({ planId: 'mx-agent', lines: [] })
+  })
+
+  it('no cambia el mercado de un contrato aceptado e ignora clientes inexistentes', () => {
+    let s = budgetReducer(emptyState(), { type: 'client/add', client: client('a', 'es') })
+    s = budgetReducer(s, { type: 'quote/set', clientId: 'a', patch: { status: 'accepted' } })
+    s = budgetReducer(s, { type: 'client/update', id: 'a', patch: { market: 'mx', name: 'Nueva' } })
+    expect(s.clients[0]).toMatchObject({ market: 'es', name: 'Nueva' })
+    expect(s.quotes['a']?.planId).toBe('es-basic')
+    expect(budgetReducer(s, { type: 'client/update', id: 'zz', patch: { name: 'x' } })).toBe(s)
+  })
+})

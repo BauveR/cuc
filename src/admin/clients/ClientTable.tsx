@@ -9,13 +9,14 @@ interface ClientTableProps {
   readonly onToggle: (id: string) => void
   readonly onToggleAll: () => void
   readonly onOpen: (id: string) => void
+  readonly onEdit: (id: string) => void
   readonly onRemove: (id: string) => void
 }
 
 const t = leads.table
 const shortDate = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
 
-export function ClientTable({ state, clients, selected, onToggle, onToggleAll, onOpen, onRemove }: ClientTableProps) {
+export function ClientTable({ state, clients, selected, onToggle, onToggleAll, onOpen, onEdit, onRemove }: ClientTableProps) {
   const allOn = clients.length > 0 && clients.every((c) => selected.has(c.id))
   const cell = 'hairline border-t px-3 py-4'
   return (
@@ -59,7 +60,10 @@ export function ClientTable({ state, clients, selected, onToggle, onToggleAll, o
                 <td className={`${cell} whitespace-nowrap text-right`}>
                   <button type="button" className="btn btn--ghost" onClick={() => onOpen(c.id)}>
                     {ui.clients.open}<span className="sr-only">: {c.name}</span>
-                  </button>{' '}
+                  </button>
+                  <button type="button" className="btn btn--link ml-4" onClick={() => onEdit(c.id)}>
+                    {leads.edit.open}<span className="sr-only">: {c.name}</span>
+                  </button>
                   <button type="button" className="btn btn--link ml-3" onClick={() => onRemove(c.id)}>
                     {ui.clients.remove}<span className="sr-only">: {c.name}</span>
                   </button>

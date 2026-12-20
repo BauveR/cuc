@@ -23,6 +23,8 @@ export function ClientsSection({ state, dispatch, onOpen }: ClientsSectionProps)
   const [filters, setFilters] = useState<ClientFilters>(emptyFilters)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [formOpen, setFormOpen] = useState(state.clients.length === 0)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const editing = state.clients.find((c) => c.id === editingId)
   const [message, setMessage] = useState('')
   const [now] = useState(() => new Date())
 
@@ -48,16 +50,24 @@ export function ClientsSection({ state, dispatch, onOpen }: ClientsSectionProps)
       <SectionHead
         id="clients-title" index={4} title={ui.nav.items.clients} lead={ui.clients.lead}
         aside={
-          <button type="button" className="btn" aria-expanded={formOpen} onClick={() => setFormOpen((o) => !o)}>
+          <button type="button" className="btn" aria-expanded={formOpen} onClick={() => { setEditingId(null); setFormOpen((o) => !o) }}>
             {formOpen ? leads.closeForm : leads.newClient}
           </button>
         }
       />
-      {formOpen && (
+      {(formOpen || editing) && (
         <ClientForm
+          key={editing?.id ?? 'new'}
           cities={cities.map((f) => f.label).filter(Boolean)}
           campaigns={[...new Set(all.map((c) => c.campaign).filter(Boolean))]}
-          onAdd={(client) => dispatch({ type: 'client/add', client })}
+          {...(editing && { initial: editing, marketLocked: state.quotes[editing.id]?.status === 'accepted' })}
+          onCancel={() => { setEditingId(null); setFormOpen(false) }}
+          onSave={(client) => {
+            if (!editing) return dispatch({ type: 'client/add', client })
+            dispatch({ type: 'client/update', id: client.id, patch: client })
+            setEditingId(null)
+            setMessage(leads.edit.saved)
+          }}
         />
       )}
       <ClientStats state={state} shown={shown} byCity={facet(shown, cityKey, (c) => c.city.trim())}
@@ -78,6 +88,7 @@ export function ClientsSection({ state, dispatch, onOpen }: ClientsSectionProps)
       )}
       <ClientTable
         state={state} clients={shown} selected={selected} onToggle={toggle} onToggleAll={toggleAll} onOpen={onOpen}
+        onEdit={(id) => { setEditingId(id); window.scrollTo?.({ top: 0, behavior: 'smooth' }) }}
         onRemove={(id) => dispatch({ type: 'client/remove', id })}
       />
     </section>

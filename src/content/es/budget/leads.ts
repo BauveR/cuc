@@ -17,6 +17,15 @@ export const leads = {
     createdAt: 'Fecha de alta',
   },
   newClient: 'Nuevo cliente',
+  edit: {
+    open: 'Editar',
+    title: 'Editar cliente',
+    save: 'Guardar cambios',
+    cancel: 'Cancelar',
+    saved: 'Cliente actualizado.',
+    marketWarning: 'Cambiar de mercado reinicia el paquete y las mejoras de su propuesta.',
+    marketLocked: 'Contrato aceptado: el mercado no se puede cambiar.',
+  },
   closeForm: 'Cerrar formulario',
   filters: {
     title: 'Filtros',
