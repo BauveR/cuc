@@ -1,0 +1,50 @@
+import { MARKETS, type Market } from '@/content/budget-types'
+import type { BudgetState, Client, Quote } from '../domain/types'
+
+/** Solo en este navegador (localStorage, mismo origen). Sin servidor ni datos sensibles. */
+export const STORAGE_KEY = 'cuc.budget.v1'
+
+export const emptyState = (): BudgetState => ({ clients: [], quotes: {} })
+
+type Loose = Record<string, unknown>
+const isObject = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isString = (v: unknown): v is string => typeof v === 'string'
+
+const isClient = (v: unknown): v is Client =>
+  isObject(v) && isString(v['id']) && isString(v['name']) && MARKETS.includes(v['market'] as Market)
+
+const isQuote = (v: unknown): v is Quote =>
+  isObject(v) && isString(v['clientId']) && isString(v['planId']) && Array.isArray(v['lines'])
+
+/** Lo guardado es entrada no confiable: se valida y se descarta lo que no encaje. */
+export const parseState = (raw: string | null): BudgetState => {
+  if (!raw) return emptyState()
+  try {
+    const data: unknown = JSON.parse(raw)
+    if (!isObject(data) || !Array.isArray(data['clients']) || !isObject(data['quotes'])) return emptyState()
+    const clients = data['clients'].filter(isClient)
+    const ids = new Set(clients.map((c) => c.id))
+    const quotes = Object.fromEntries(
+      Object.entries(data['quotes']).filter(([id, q]) => ids.has(id) && isQuote(q)),
+    ) as Record<string, Quote>
+    return { clients, quotes }
+  } catch {
+    return emptyState()
+  }
+}
+
+export const loadState = (storage: Storage | undefined = globalThis.localStorage): BudgetState => {
+  try {
+    return parseState(storage?.getItem(STORAGE_KEY) ?? null)
+  } catch {
+    return emptyState() // almacenamiento bloqueado (modo privado, políticas)
+  }
+}
+
+export const saveState = (state: BudgetState, storage: Storage | undefined = globalThis.localStorage): void => {
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    // Cuota llena o bloqueado: la sesión sigue funcionando en memoria.
+  }
+}
