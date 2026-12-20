@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { QUOTE_STATUSES, type QuoteStatus } from '@/content/budget-types'
-import { ui } from '@/content/es/budget'
+import { proposal, ui } from '@/content/es/budget'
 import { SectionHead } from '../components/SectionHead'
 import { extraById, planById, quoteTotals } from '../domain'
 import type { BudgetStore } from '../state/useBudgetStore'
+import { ProposalView } from '../proposal/ProposalView'
 import { QuoteLines } from './QuoteLines'
 import { QuotePlans } from './QuotePlans'
 import { QuoteSummary } from './QuoteSummary'
@@ -16,6 +18,11 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
   const client = state.clients.find((c) => c.id === clientId) ?? state.clients[0]
   const quote = client && state.quotes[client.id]
   const plan = quote && planById.get(quote.planId)
+  const [previewing, setPreviewing] = useState(false)
+
+  if (previewing && client && quote && plan) {
+    return <ProposalView client={client} quote={quote} plan={plan} onBack={() => setPreviewing(false)} />
+  }
 
   const picker = client && (
     <div className="flex flex-wrap items-end gap-4">
@@ -44,6 +51,11 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
             ))}
           </select>
         </label>
+      )}
+      {quote && (
+        <button type="button" className="btn" onClick={() => setPreviewing(true)}>
+          {proposal.open}
+        </button>
       )}
     </div>
   )

@@ -13,7 +13,7 @@ export function Rail({ view, onChange }: RailProps) {
   return (
     <nav
       aria-label={ui.nav.label}
-      className="glass flex gap-1 overflow-x-auto p-2 md:sticky md:top-8 md:h-fit md:flex-col md:p-3"
+      className="no-print glass flex gap-1 overflow-x-auto p-2 md:sticky md:top-8 md:h-fit md:flex-col md:p-3"
     >
       <p className="serif hidden px-4 pt-3 pb-6 text-title md:block">{ui.brand}</p>
       {VIEWS.map((id, index) => (

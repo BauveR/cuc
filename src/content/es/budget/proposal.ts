@@ -1,0 +1,27 @@
+/** Textos del documento de propuesta que recibe el cliente. */
+export const proposal = {
+  open: 'Ver propuesta',
+  back: 'Volver al editor',
+  print: 'Imprimir o guardar PDF',
+  printHint: 'En el diálogo de impresión, elige «Guardar como PDF».',
+  kicker: 'Propuesta de implantación',
+  reference: 'Referencia',
+  date: 'Fecha',
+  validUntil: 'Válida hasta',
+  validityDays: 30,
+  preparedFor: 'Preparada para',
+  scope: 'Qué incluye',
+  table: { concept: 'Concepto', qty: 'Cant.', unit: 'Precio', amount: 'Importe' },
+  kinds: { plan: 'Paquete', once: 'Pago único', monthly: 'Mensual' },
+  payment: {
+    monthly: '12 cuotas mensuales; desde el mes 13, solo mantenimiento.',
+    upfront: 'Pago único por adelantado, antes de empezar la implantación.',
+  },
+  planUnit: { monthly: '× 12 cuotas', upfront: 'pago único' },
+  maintenance: 'Mantenimiento desde el mes 13',
+  totals: 'Importes',
+  base: 'Sin IVA',
+  total: 'Total',
+  conditions: 'Condiciones',
+  closing: 'Precios sin IVA salvo donde se indica. Las tarifas se mantienen durante las 12 cuotas del contrato.',
+} as const

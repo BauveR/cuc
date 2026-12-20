@@ -29,10 +29,10 @@ export function AdminApp() {
       <div aria-hidden="true" className="admin-orb admin-orb--stone" />
       <div aria-hidden="true" className="admin-orb admin-orb--clay" />
       <div aria-hidden="true" className="admin-orb admin-orb--ochre" />
-      <div className="mx-auto grid max-w-[92rem] gap-6 p-4 md:grid-cols-[14rem_1fr] md:gap-8 md:p-8">
+      <div className="admin-layout mx-auto grid max-w-[92rem] gap-6 p-4 md:grid-cols-[14rem_1fr] md:gap-8 md:p-8">
         <Rail view={view} onChange={setView} />
         <div className="flex min-w-0 flex-col gap-6 pb-16">
-          <div className="glass glass--quiet flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="no-print glass glass--quiet flex flex-wrap items-center justify-between gap-4 px-6 py-4">
             <p className="text-ink-muted">{ui.intro}</p>
             {catalog && <MarketSwitch value={market} onChange={setMarket} />}
           </div>
