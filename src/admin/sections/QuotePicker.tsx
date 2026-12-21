@@ -1,5 +1,5 @@
 import { QUOTE_STATUSES, type QuoteStatus } from '@/content/budget-types'
-import { proposal, ui } from '@/content/es/budget'
+import { markets, proposal, ui } from '@/content/es/budget'
 import type { Client, Quote } from '../domain'
 
 interface QuotePickerProps {
@@ -18,7 +18,8 @@ export function QuotePicker({ clients, client, quote, onPick, onStatus, onPrevie
       <label className="label min-w-[14rem]">
         {ui.quote.client}
         <select value={client.id} onChange={(e) => onPick(e.target.value)} className="field">
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {/* El mercado a la vista: fija paquetes y moneda de la propuesta. */}
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name} · {markets[c.market].name} · {markets[c.market].currency}</option>)}
         </select>
       </label>
       {quote && (

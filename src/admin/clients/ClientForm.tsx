@@ -23,7 +23,8 @@ const toCreatedAt = (day: string): string =>
   !day || day === localDay(new Date()) ? new Date().toISOString() : new Date(`${day}T12:00:00`).toISOString()
 
 export function ClientForm({ onSave, initial, marketLocked = false, onCancel, cities, campaigns }: ClientFormProps) {
-  const [market, setMarket] = useState<Market>(initial?.market ?? 'es')
+  // Sin valor por defecto: un cliente de México guardado como España heredaba paquetes y euros.
+  const [market, setMarket] = useState<Market | ''>(initial?.market ?? '')
   const [source, setSource] = useState<LeadSource>(initial?.source ?? 'web')
   const editing = initial !== undefined
   const title = editing ? leads.edit.title : leads.newClient
@@ -34,7 +35,7 @@ export function ClientForm({ onSave, initial, marketLocked = false, onCancel, ci
     const data = new FormData(form)
     const text = (key: string, max = MAX) => String(data.get(key) ?? '').trim().slice(0, max)
     const name = text('name')
-    if (!name) return
+    if (!name || !market) return
     const day = text('createdAt')
     onSave({
       id: initial?.id ?? newId(), name, company: text('company'), email: text('email'), market,
@@ -42,7 +43,10 @@ export function ClientForm({ onSave, initial, marketLocked = false, onCancel, ci
       // Al editar, si el día no cambia se conserva la hora original.
       createdAt: initial && day === localDay(initial.createdAt) ? initial.createdAt : toCreatedAt(day),
     })
-    if (!editing) form.reset()
+    if (!editing) {
+      form.reset()
+      setMarket('')
+    }
   }
 
   const initialValue = (name: string): string => {
@@ -66,7 +70,8 @@ export function ClientForm({ onSave, initial, marketLocked = false, onCancel, ci
       {input('email', ui.clients.email, { type: 'email' })}
       <label className="label">
         {ui.clients.market}
-        <select value={market} disabled={marketLocked} onChange={(e) => setMarket(e.target.value as Market)} className="field">
+        <select value={market} required disabled={marketLocked} onChange={(e) => setMarket(e.target.value as Market)} className="field">
+          {!editing && <option value="" disabled>{leads.fields.marketPlaceholder}</option>}
           {MARKETS.map((id) => <option key={id} value={id}>{markets[id].name}</option>)}
         </select>
         {editing && market !== initial.market && <span className="text-accent">{leads.edit.marketWarning}</span>}

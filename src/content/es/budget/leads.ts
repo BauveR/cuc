@@ -15,6 +15,8 @@ export const leads = {
     campaign: 'Link o campaña',
     campaignHint: 'URL con utm_campaign o un código propio',
     createdAt: 'Fecha de alta',
+    /** Sin mercado por defecto: elegirlo fija paquetes, moneda e IVA. */
+    marketPlaceholder: 'Elige España o México',
   },
   newClient: 'Nuevo cliente',
   edit: {
