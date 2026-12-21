@@ -1,0 +1,64 @@
+/*
+ * Design tokens (Tailwind v4 @theme → genera utilidades: bg-paper, text-ink,
+ * text-display, p-gutter, max-w-content…). Contrastes AA verificados en
+ * src/styles/tokens.test.ts: no cambies un color sin pasar ese test.
+ */
+@theme {
+  /* Reset de la paleta por defecto: solo existen nuestros colores. */
+  --color-*: initial;
+  --color-paper: #f3f0ea;
+  --color-surface: #e8e3d9;
+  --color-line: #cfc8ba;
+  --color-ink: #141414;
+  --color-ink-muted: #57534e;
+  --color-accent: #8a3a1c;
+  --color-inverse: #141414;
+  --color-on-inverse: #f3f0ea;
+  --color-on-inverse-muted: #a8a29e;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Tipografía. Fuentes self-hosted pendientes (CSP: font-src 'self'). */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+
+  /*
+   * Proporciones editoriales (referencia: rejilla de 12 columnas, gutter 15 px,
+   * header 53 px, titular máx. 48 px / 0.95). Escala contenida, mobile-first.
+   */
+  --text-display: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
+  /* Titular del hero sobre el vídeo: escala editorial. Limitado también por
+     el alto visible (svh) para no desbordar pantallas anchas y bajas. */
+  --text-hero: clamp(3rem, min(1rem + 7.5vw, 15svh), 9rem);
+  --text-hero--line-height: 0.9;
+  --text-hero--letter-spacing: -0.045em;
+  --text-headline: clamp(1.75rem, 1.1rem + 1.9vw, 3rem);
+  --text-headline--line-height: 0.95;
+  --text-headline--letter-spacing: -0.03em;
+  --text-title: clamp(1.125rem, 1rem + 0.45vw, 1.6875rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.01em;
+  --text-lead: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --text-lead--line-height: 1.15;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.1;
+  --text-caption--letter-spacing: 0.02em;
+
+  /* Layout: gutter fijo de 15 px (márgenes y separación de columnas). */
+  --spacing-gutter: 0.9375rem;
+  --spacing-stack: clamp(1rem, 0.75rem + 1vw, 1.875rem);
+  --spacing-section: clamp(3.75rem, 2rem + 5vw, 7.5rem);
+  --spacing-header: 3.3125rem;
+
+  /* Anchos máximos: contenido a sangre (como la referencia); prosa acotada. */
+  --container-content: 160rem;
+  --container-prose: 40rem;
+
+  /* Movimiento. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}

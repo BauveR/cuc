@@ -1,0 +1,23 @@
+/* Documento de propuesta: hoja de papel de lino en pantalla, A4 limpio al imprimir. */
+.proposal {
+  border-radius: 0.5rem;
+  background: #faf8f4;
+  color: var(--color-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(60 44 28 / 0.06), 0 40px 80px -50px rgb(60 44 28 / 0.55);
+}
+.proposal-row { border-top: 1px solid rgb(20 20 20 / 0.1); }
+.proposal-block { break-inside: avoid; }
+
+@page {
+  size: A4;
+  margin: 14mm 16mm;
+}
+
+@media print {
+  html, body { background: #fff !important; }
+  .admin-canvas { background: none; min-height: 0; }
+  .admin-canvas::before, .admin-orb, .no-print { display: none !important; }
+  .admin-layout { display: block; max-width: none; padding: 0; }
+  .proposal { max-width: none; padding: 0; border-radius: 0; background: none; box-shadow: none; gap: 8mm; }
+  .proposal * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

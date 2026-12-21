@@ -1,0 +1,88 @@
+/* Tipografía, controles y piezas pequeñas del administrador. */
+.serif {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, ui-serif, serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.eyebrow {
+  font-size: var(--text-caption);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.figure { font-variant-numeric: tabular-nums; }
+.hairline { border-color: rgb(20 20 20 / 0.1); }
+
+.rail-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  transition: background-color 0.4s var(--ease-out-expo), color 0.4s var(--ease-out-expo);
+}
+.rail-item:hover { color: var(--color-ink); background: rgb(255 255 255 / 0.35); }
+.rail-item[aria-current='page'] {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 20px -14px rgb(60 44 28 / 0.6);
+}
+
+.segmented { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: rgb(20 20 20 / 0.05); }
+.segmented button {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  transition: background-color 0.4s var(--ease-out-expo), color 0.4s;
+}
+.segmented button[aria-checked='true'] {
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px -10px rgb(60 44 28 / 0.6);
+}
+
+.field {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.38);
+  box-shadow: inset 0 1px 2px rgb(60 44 28 / 0.08);
+  color: var(--color-ink);
+}
+.field:focus-visible { outline-offset: 1px; }
+.label { display: grid; gap: 0.35rem; font-size: var(--text-caption); letter-spacing: 0.06em; color: var(--color-ink-muted); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  transition: transform 0.4s var(--ease-out-expo), background-color 0.3s;
+}
+.btn:hover { background: #2b2824; }
+.btn:active { transform: scale(0.98); }
+.btn--ghost { background: rgb(255 255 255 / 0.4); color: var(--color-ink); box-shadow: inset 0 0 0 1px rgb(20 20 20 / 0.1); }
+.btn--ghost:hover { background: rgb(255 255 255 / 0.7); }
+.btn--link { padding: 0.25rem 0; background: none; color: var(--color-ink-muted); text-decoration: underline; text-underline-offset: 0.2em; }
+.btn--link:hover { background: none; color: var(--color-accent); }
+
+.chip { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: var(--text-caption); background: rgb(20 20 20 / 0.06); }
+.chip--warn { background: rgb(138 58 28 / 0.12); color: var(--color-accent); }
+.chip--accepted { background: rgb(84 98 64 / 0.16); color: #3d4a2c; }
+.chip--sent { background: rgb(196 162 107 / 0.25); color: #5e4a22; }
+.chip--lost { background: rgb(20 20 20 / 0.08); color: var(--color-ink-muted); text-decoration: line-through; }
+
+/* Barra de rango: línea de cal con el sugerido como piedra. */
+.range-track { position: relative; height: 1px; background: rgb(20 20 20 / 0.2); }
+.range-dot { position: absolute; top: 50%; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--color-ink); transform: translate(-50%, -50%); }
+.glass--quiet:has(:checked) { background: rgb(255 255 255 / 0.68); box-shadow: inset 0 1px 0 #fff, 0 14px 30px -22px rgb(60 44 28 / 0.7); }

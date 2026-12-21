@@ -1,0 +1,90 @@
+import type { Plan } from '@/content/budget-types'
+import { markets, notes, proposal, terms, ui } from '@/content/es/budget'
+import { getContent } from '@/content/site'
+import {
+  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals, summaryRows,
+  type Client, type Quote,
+} from '../domain'
+import { ProposalTable } from './ProposalTable'
+import { ProposalTotals } from './ProposalTotals'
+
+interface ProposalDocumentProps {
+  readonly client: Client
+  readonly quote: Quote
+  readonly plan: Plan
+  /** Fecha de emisión (inyectable en tests). */
+  readonly issuedAt: Date
+}
+
+const brand = getContent().brand.name
+
+/** Hoja de propuesta para el cliente: pensada para pantalla y para A4 impreso. */
+export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocumentProps) {
+  const info = markets[client.market]
+  const prepaid = quote.payment === 'upfront' || quote.prepayYearTwo
+  const meta: ReadonlyArray<readonly [string, string]> = [
+    [proposal.reference, proposalReference(quote, client.createdAt)],
+    [proposal.date, formatDate(issuedAt)],
+    [proposal.validUntil, formatDate(addDays(issuedAt, proposal.validityDays))],
+  ]
+  return (
+    <article aria-labelledby="proposal-title" className="proposal mx-auto grid w-full max-w-[52rem] gap-10 p-8 md:p-14">
+      <header className="flex flex-wrap items-start justify-between gap-6">
+        <p className="serif text-headline">{brand}</p>
+        <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-caption">
+          {meta.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-ink-muted">{label}</dt>
+              <dd className="figure text-right">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
+
+      <section className="grid gap-3">
+        <p className="eyebrow">{proposal.kicker} · {info.name}</p>
+        <h1 id="proposal-title" className="serif text-display">{plan.name}</h1>
+        <p className="text-ink-muted">
+          {proposal.preparedFor}{' '}
+          <strong className="font-medium text-ink">{[client.name, client.company].filter(Boolean).join(', ')}</strong>
+          {client.email && <span> · {client.email}</span>}
+        </p>
+      </section>
+
+      <section className="proposal-block grid gap-4">
+        <h2 className="eyebrow">{proposal.scope}</h2>
+        <p>{plan.summary}</p>
+        <ul className="grid gap-x-8 gap-y-2 md:grid-cols-2 print:grid-cols-2">
+          {plan.includes.map((item) => (
+            <li key={item} className="hairline border-t pt-2">{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="proposal-block grid gap-4">
+        <ProposalTable rows={proposalRows(quote, plan, extraById)} market={client.market} discount={prepaid ? quote.prepayDiscount : 0} />
+        <p className="text-caption text-ink-muted">
+          {proposal.payment[quote.payment]} {proposal.maintenance}: {formatMoney(plan.maintenance, info)}
+          {ui.perMonth}. {quote.prepayYearTwo && `${proposal.yearTwoIncluded} `}
+          {prepaid && quote.prepayDiscount > 0 && `${proposal.discount}: ${formatPercent(quote.prepayDiscount)}. `}
+          {ui.vat} {formatPercent(info.vat)}.
+        </p>
+      </section>
+
+      <section className="proposal-block grid gap-4">
+        <h2 className="eyebrow">{proposal.totals}</h2>
+        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
+      </section>
+
+      <footer className="proposal-block hairline grid gap-3 border-t pt-6 text-caption text-ink-muted">
+        <h2 className="eyebrow">{proposal.conditions}</h2>
+        <ul className="grid gap-1.5">
+          {[...terms, notes[0], notes[2], ui.quote.infra].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p>{proposal.closing}</p>
+      </footer>
+    </article>
+  )
+}

@@ -1,26 +1,52 @@
 @import 'tailwindcss';
-
-/* Design tokens. Contrastes verificados para WCAG AA (texto normal >= 4.5:1). */
-@theme {
-  --color-bg: #0b0d12;
-  --color-fg: #f5f7fa;
-  --color-fg-muted: #a9b1bd;
-  --color-accent: #4f8cff;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
+@import './tokens.css';
+@import './fonts.css';
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: var(--color-bg);
-    color: var(--color-fg);
+    color-scheme: light;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-weight: 500;
+    /* La raíz NO fija font-size: 1rem = tamaño del navegador (16 px por defecto,
+       respeta la preferencia del usuario). Si fuese 15 px, todos los tokens en rem
+       (header 53 px, gutter 15 px…) encogerían un 6 %. */
+    /* Anclas: el header sticky no tapa el inicio de la sección (scroll nativo). */
+    scroll-padding-top: var(--spacing-header);
     -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
+  }
+
+  /* Sobre fondo oscuro el acento no llega a 3:1 (WCAG 2.4.11): foco claro. */
+  [data-tone='inverse'] :focus-visible {
+    outline-color: var(--color-on-inverse);
+  }
+
+  /*
+   * Máscaras de RevealText (SplitText, overflow: clip): con interlineados
+   * editoriales (< 1) recortarían los descendentes (g, j, p, y). Se amplía
+   * la caja de recorte hacia abajo sin alterar el ritmo vertical.
+   */
+  [data-reveal] > div {
+    padding-bottom: 0.18em;
+    margin-bottom: -0.18em;
   }
 
   @media (prefers-reduced-motion: reduce) {
