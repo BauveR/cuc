@@ -4,15 +4,17 @@
 
 - **Build multipágina.** `npm run build` genera la web pública (`/`) y el administrador (`/admin/`).
   - Todo lo exclusivo del admin se emite bajo `dist/admin/assets/`: su código, sus estilos y las tarifas con sus rangos.
-  - La web pública no contiene datos del administrador. Se comprueba con un test en `config/admin-build.test.ts`.
-- **`middleware.ts` (Routing Middleware de Vercel).** Protege `/admin` y `/admin/*` con usuario y contraseña (HTTP Basic Auth).
+  - La web pública no contiene datos del administrador. Se comprueba con un test en `config/admin-build.test.ts`; el middleware, en `config/middleware.test.ts`.
+- **`middleware.js` (Routing Middleware de Vercel).** Protege `/admin` y `/admin/*` con usuario y contraseña (HTTP Basic Auth).
   - Las credenciales viven solo en las variables de entorno de Vercel, nunca en el repositorio.
   - Si faltan las variables, el admin responde 503: falla cerrado.
-  - La comparación se hace en tiempo constante (`config/basic-auth.ts`).
+  - La comparación se hace en tiempo constante.
+  - El middleware está escrito en JavaScript ESM, con tipos comprobados por JSDoc (`checkJs`). No tiene dependencias y solo usa APIs web estándar (`atob`, Web Crypto).
+  - Por qué no es TypeScript: Vercel compila `middleware.ts` con el `tsconfig.json` raíz, que está vacío (sin tipos de Node ni módulos ESM). El build daba `TS2591: Cannot find name 'process'` y en producción respondía 500 `MIDDLEWARE_INVOCATION_FAILED`.
 - **`vercel.json`.**
   - Replica las cabeceras de seguridad de producción. Un test verifica que coinciden con `config/security-headers.ts`.
   - Añade `X-Robots-Tag: noindex` y `Referrer-Policy: no-referrer` en `/admin/`.
-- **Dependencia nueva:** `@vercel/functions` 4.0.5, para `next()` en el middleware.
+- **Sin dependencias nuevas.** El middleware deja pasar la petición con la cabecera `x-middleware-next: 1`, que es lo mismo que hace `next()` de `@vercel/functions`. La librería se quitó al sospechar que no cargaba en el runtime de Vercel.
 
 No se usa la protección por contraseña de Vercel porque no está disponible en el plan Hobby (en Pro cuesta 20 $/mes por proyecto). El middleware está disponible en todos los planes.
 
