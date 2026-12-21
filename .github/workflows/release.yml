@@ -21,3 +21,5 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          # Sin esto usa la rama por defecto del repo (develop).
+          target-branch: main
