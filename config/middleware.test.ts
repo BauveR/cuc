@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { config, guard, isAuthorized } from '../middleware.ts'
+import { config, guard, isAuthorized } from '../middleware.js'
 
 const env = { ADMIN_USER: 'ana', ADMIN_PASSWORD: 's3cret:con:dos-puntos-ñ' }
 const basic = (raw: string): string => `Basic ${Buffer.from(raw, 'utf8').toString('base64')}`
