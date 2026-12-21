@@ -51,6 +51,25 @@ export const extras: readonly Extra[] = [
     prices: { es: { min: 8, suggested: 10, max: 12 }, mx: { min: 120, suggested: 150, max: 190 } },
   },
   {
+    id: 'conv-500',
+    name: 'Paquete de expansión: +500 conversaciones de IA al mes',
+    billing: 'monthly',
+    prices: { es: { min: 25, suggested: 29, max: 35 }, mx: { min: 450, suggested: 490, max: 590 } },
+  },
+  {
+    id: 'conv-1000',
+    name: 'Paquete de expansión: +1.000 conversaciones de IA al mes',
+    billing: 'monthly',
+    prices: { es: { min: 42, suggested: 49, max: 59 }, mx: { min: 690, suggested: 790, max: 950 } },
+  },
+  {
+    id: 'conv-2500',
+    name: 'Paquete de expansión: +2.500 conversaciones de IA al mes',
+    note: 'Más volumen: presupuesto a medida.',
+    billing: 'monthly',
+    prices: { es: { min: 89, suggested: 99, max: 119 }, mx: { min: 1390, suggested: 1590, max: 1890 } },
+  },
+  {
     id: 'hour',
     name: 'Hora de trabajo fuera de catálogo',
     billing: 'hourly',

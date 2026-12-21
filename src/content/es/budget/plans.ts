@@ -15,17 +15,45 @@ const agentScope = [
   'Mensajes de WhatsApp a cargo del cliente, a tarifa de Meta',
 ]
 
+/** España: límite firme de conversaciones, también en mantenimiento. */
+const esAgentScope = [
+  ...agentScope.slice(0, 2),
+  'Límite de 1.000 conversaciones de IA al mes, también durante el mantenimiento',
+  'Por encima del límite, paquetes de expansión de 500, 1.000 o 2.500 conversaciones',
+  ...agentScope.slice(3),
+]
+
 /** Orden = escalera de venta dentro de cada mercado. */
 export const plans: readonly Plan[] = [
   {
     id: 'es-basic',
     market: 'es',
     name: 'Paquete básico',
-    summary: 'El único paquete en España, pensado para pymes.',
+    summary: 'Datos y reportes para pymes, sin agente de IA.',
     monthly: 109,
     upfront: 1190,
     maintenance: 25,
     includes: basicScope,
+  },
+  {
+    id: 'es-agent',
+    market: 'es',
+    name: 'Agente básico con IA',
+    summary: 'Un agente para un proceso; el mantenimiento incluye la IA.',
+    monthly: 89,
+    upfront: 979,
+    maintenance: 50,
+    includes: esAgentScope,
+  },
+  {
+    id: 'es-combo',
+    market: 'es',
+    name: 'Combo agente + paquete',
+    summary: '19 € al mes menos que contratar los dos por separado.',
+    monthly: 179,
+    upfront: 1949,
+    maintenance: 69,
+    includes: ['Agente básico con IA', 'Paquete básico completo', esAgentScope[2] ?? '', ...basicScope.slice(4)],
   },
   {
     id: 'mx-agent',
