@@ -9,6 +9,7 @@ import { selfHostedAssets } from './config/self-hosted-assets.ts'
 import { seoPlugin } from './config/seo-plugin.ts'
 import { resolveSiteUrl } from './config/site-url.ts'
 import { getContent } from './src/content/site.ts'
+import { assetFileNames, chunkFileNames, entryFileNames, pageInputs } from './config/admin-build.ts'
 
 /**
  * three/R3F en un chunk propio y diferido. React va aparte de forma explícita:
@@ -44,7 +45,8 @@ export default defineConfig(({ mode }) => ({
     // three es lazy (~250 kB gzip) y nunca bloquea el primer render.
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
-      output: { manualChunks: vendorChunk },
+      input: pageInputs(fileURLToPath(new URL('.', import.meta.url))),
+      output: { manualChunks: vendorChunk, entryFileNames, chunkFileNames, assetFileNames },
     },
   },
   server: {

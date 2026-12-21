@@ -12,7 +12,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- Solo en desarrollo (npm run dev → /admin/): no forma parte del build de producción. -->
+    <!-- Ruta privada: en Vercel la protege middleware.ts con usuario y contraseña. -->
     <script type="module" src="/src/admin/main.tsx"></script>
   </body>
 </html>
