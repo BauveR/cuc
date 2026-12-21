@@ -4,11 +4,12 @@
 
 - **Build multipágina.** `npm run build` genera la web pública (`/`) y el administrador (`/admin/`).
   - Todo lo exclusivo del admin se emite bajo `dist/admin/assets/`: su código, sus estilos y las tarifas con sus rangos.
-  - La web pública no contiene datos del administrador. Se comprueba con un test en `config/admin-build.test.ts`.
+  - La web pública no contiene datos del administrador. Se comprueba con un test en `config/admin-build.test.ts`; el middleware, en `config/middleware.test.ts`.
 - **`middleware.ts` (Routing Middleware de Vercel).** Protege `/admin` y `/admin/*` con usuario y contraseña (HTTP Basic Auth).
   - Las credenciales viven solo en las variables de entorno de Vercel, nunca en el repositorio.
   - Si faltan las variables, el admin responde 503: falla cerrado.
-  - La comparación se hace en tiempo constante (`config/basic-auth.ts`).
+  - La comparación se hace en tiempo constante.
+  - El middleware es autocontenido y solo usa APIs web estándar (`atob`, Web Crypto). La primera versión importaba `config/basic-auth.ts` y usaba `node:crypto`, y en Vercel fallaba con `MIDDLEWARE_INVOCATION_FAILED` (500).
 - **`vercel.json`.**
   - Replica las cabeceras de seguridad de producción. Un test verifica que coinciden con `config/security-headers.ts`.
   - Añade `X-Robots-Tag: noindex` y `Referrer-Policy: no-referrer` en `/admin/`.
