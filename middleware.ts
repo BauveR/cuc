@@ -1,14 +1,16 @@
-import { next } from '@vercel/functions'
-
 /**
  * Middleware de Vercel: protege el administrador (/admin y sus assets) con
- * HTTP Basic Auth. Autocontenido y solo con APIs web estándar (atob, Web
+ * HTTP Basic Auth. Sin dependencias y solo con APIs web estándar (atob, Web
  * Crypto) para funcionar en cualquier runtime de Vercel. Las credenciales
  * viven en ADMIN_USER / ADMIN_PASSWORD; sin ellas responde 503 (falla cerrado).
  */
 export const config = { matcher: ['/admin', '/admin/:path*'] }
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
+
+/** Equivale a `next()` de @vercel/functions: deja pasar la petición al archivo estático. */
+const pass = (): Response =>
+  new Response(null, { headers: { 'x-middleware-next': '1', 'Cache-Control': 'private, no-store' } })
 
 export const unauthorized = (): Response =>
   new Response('Acceso restringido.', {
@@ -56,7 +58,7 @@ export const guard = async (request: Request, env: Env): Promise<Response> => {
   const password = env['ADMIN_PASSWORD'] ?? ''
   if (!user || !password) return notConfigured()
   if (!(await isAuthorized(request.headers.get('authorization'), user, password))) return unauthorized()
-  return next({ headers: { 'Cache-Control': 'private, no-store' } })
+  return pass()
 }
 
 export default function middleware(request: Request): Promise<Response> {
