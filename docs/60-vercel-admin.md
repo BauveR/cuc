@@ -13,7 +13,7 @@
 - **`vercel.json`.**
   - Replica las cabeceras de seguridad de producción. Un test verifica que coinciden con `config/security-headers.ts`.
   - Añade `X-Robots-Tag: noindex` y `Referrer-Policy: no-referrer` en `/admin/`.
-- **Dependencia nueva:** `@vercel/functions` 4.0.5, para `next()` en el middleware.
+- **Sin dependencias nuevas.** El middleware deja pasar la petición con la cabecera `x-middleware-next: 1`, que es lo mismo que hace `next()` de `@vercel/functions`. La librería se quitó al sospechar que no cargaba en el runtime de Vercel.
 
 No se usa la protección por contraseña de Vercel porque no está disponible en el plan Hobby (en Pro cuesta 20 $/mes por proyecto). El middleware está disponible en todos los planes.
 
