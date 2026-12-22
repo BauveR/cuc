@@ -76,7 +76,9 @@ describe('utilidades', () => {
 
   it('formatea con agrupación de miles y la moneda detrás', () => {
     expect(formatMoney(1308, markets.es)).toBe('1.308\u00a0€')
-    expect(formatMoney(1148.4, markets.mx)).toBe('1.148,4\u00a0MXN')
+    expect(formatMoney(1148.4, markets.mx)).toBe('1.148,40\u00a0MXN')
+    expect(formatMoney(1308.004, markets.es)).toBe('1.308\u00a0€')
+    expect(formatMoney(0.5, markets.es)).toBe('0,50\u00a0€')
     expect(formatPercent(0.095)).toBe('9,5\u00a0%')
   })
 })

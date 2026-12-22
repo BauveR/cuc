@@ -34,6 +34,13 @@ export interface Plan {
   readonly upfront: number
   readonly maintenance: number
   readonly includes: readonly string[]
+  /** Combos: qué incluye cada paquete que lo forma (se muestra por grupos). */
+  readonly bundle?: readonly PlanPart[]
+}
+
+export interface PlanPart {
+  readonly name: string
+  readonly includes: readonly string[]
 }
 
 /** Precios sin IVA. `suggested` es la tarifa cerrada; min/max, el margen de negociación. */
