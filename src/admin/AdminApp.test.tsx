@@ -57,7 +57,7 @@ describe('AdminApp', () => {
     const discount = screen.getByLabelText(/Descuento por pago adelantado/)
     await user.clear(discount)
     await user.type(discount, '0')
-    expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,4 MXN')).toHaveLength(2)
+    expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,40 MXN')).toHaveLength(2)
     await user.click(screen.getByLabelText(/Prepagar el año 2/))
     expect(within(summary).getByText('Año 2 por adelantado (meses 13–24)')).toBeInTheDocument()
 
