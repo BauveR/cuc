@@ -79,7 +79,8 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
       <footer className="proposal-block hairline grid gap-3 border-t pt-6 text-caption text-ink-muted">
         <h2 className="eyebrow">{proposal.conditions}</h2>
         <ul className="grid gap-1.5">
-          {[...terms, notes[0], notes[2], ui.quote.infra].map((line) => (
+          {/* ui.quote.infra ya lo dice terms[3]: no se repite en el documento. */}
+          {[...terms, notes[0], notes[2]].map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

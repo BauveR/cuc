@@ -25,5 +25,6 @@ export const proposal = {
   base: 'Sin IVA',
   total: 'Total',
   conditions: 'Condiciones',
-  closing: 'Precios sin IVA salvo donde se indica. Las tarifas se mantienen durante las 12 cuotas del contrato.',
+  // Lo de mantener las tarifas 12 cuotas ya va en las condiciones (notes[2]).
+  closing: 'Precios sin IVA salvo donde se indica.',
 } as const

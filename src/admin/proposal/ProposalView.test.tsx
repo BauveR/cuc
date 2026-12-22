@@ -35,6 +35,7 @@ describe('Propuesta para el cliente', () => {
     expect(rows).toHaveLength(4) // cabecera + paquete + implantación + cuota del agente
     expect(within(doc).getByText('1.308 €')).toBeInTheDocument() // 12 × 109
     expect(within(doc).getByText(money('2.344,98 €'))).toBeInTheDocument() // año 1: (1.308 + 450 + 180) × 1,21
+    expect(within(doc).getAllByText(/^Infraestructura/)).toHaveLength(1) // sin condiciones repetidas
     expect(await axe(container)).toHaveNoViolations()
 
     await user.click(screen.getByRole('button', { name: 'Imprimir o guardar PDF' }))

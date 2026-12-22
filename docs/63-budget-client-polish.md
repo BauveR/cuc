@@ -19,3 +19,12 @@ aparecía primero, sin explicar por qué. Ahora:
 - **Etiqueta**: «Primer cobro (año 1 + año 2)».
 - Editor y documento comparten `summaryLabel()` (`src/admin/components/summaryLabel.ts`)
   y reciben la propuesta (`quote`) en lugar de la lista de filas.
+
+## Condiciones sin repetir
+
+En «Condiciones» del documento se repetían dos ideas:
+
+- **Infraestructura a coste (+15 %)**: estaba en `terms` y otra vez en `ui.quote.infra`.
+  Se quita la segunda del documento; el editor la sigue mostrando bajo el resumen.
+- **Tarifas fijas durante las 12 cuotas**: estaba en `notes[2]` y en el cierre
+  (`proposal.closing`). El cierre queda en «Precios sin IVA salvo donde se indica.».
