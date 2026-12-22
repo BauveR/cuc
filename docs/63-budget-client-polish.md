@@ -46,3 +46,17 @@ La cabecera de la propuesta mostraba el texto `[NOMBRE]`. Ahora lleva el logo de
 monograma y logotipo (`Monogram` + `Wordmark`), en tinta para que se imprima igual. El
 nombre accesible sigue siendo `brand.name`, como en la cabecera de la web: cuando se fije
 la marca definitiva en `src/content/es/index.ts`, cambia en los dos sitios.
+
+## Combos con su contenido detallado
+
+Los combos decían solo «Agente básico con IA» y «Paquete básico completo», sin explicar qué
+lleva cada uno. Ahora `Plan.bundle` lista las partes del combo con su alcance:
+
+- **España**: el agente con el alcance de España (límite de 1.000 conversaciones y
+  paquetes de expansión) + el paquete básico.
+- **México**: el agente con el alcance de México (1.500 conversaciones, por encima a coste)
+  + el paquete básico.
+
+`<PlanScope>` (`src/admin/components/PlanScope.tsx`) pinta el alcance en el catálogo
+(`card`) y en el documento (`document`). En el documento, cada parte del combo es una
+columna. Los paquetes simples se ven igual que antes.

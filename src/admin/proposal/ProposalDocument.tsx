@@ -9,6 +9,7 @@ import { ProposalTable } from './ProposalTable'
 import { ProposalTotals } from './ProposalTotals'
 import { Monogram } from '@/components/brand/Monogram'
 import { Wordmark } from '@/components/brand/Wordmark'
+import { PlanScope } from '../components/PlanScope'
 
 interface ProposalDocumentProps {
   readonly client: Client
@@ -60,14 +61,7 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.scope}</h2>
         <p>{plan.summary}</p>
-        {/* Listas cortas en una columna; en dos, un último elemento impar ocupa la fila entera. */}
-        <ul className={`grid gap-x-8 gap-y-2 ${plan.includes.length >= 4 ? 'md:grid-cols-2 print:grid-cols-2' : ''}`}>
-          {plan.includes.map((item, i, all) => (
-            <li key={item} className={`hairline border-t pt-2 ${all.length >= 4 && i === all.length - 1 && i % 2 === 0 ? 'md:col-span-2 print:col-span-2' : ''}`}>
-              {item}
-            </li>
-          ))}
-        </ul>
+        <PlanScope plan={plan} variant="document" />
       </section>
 
       <section className="proposal-block grid gap-4">
