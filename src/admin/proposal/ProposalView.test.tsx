@@ -36,6 +36,10 @@ describe('Propuesta para el cliente', () => {
     expect(within(doc).getByText('1.308 €')).toBeInTheDocument() // 12 × 109
     expect(within(doc).getByText(money('2.344,98 €'))).toBeInTheDocument() // año 1: (1.308 + 450 + 180) × 1,21
     expect(within(doc).getAllByText(/^Infraestructura/)).toHaveLength(1) // sin condiciones repetidas
+    // Paquete básico: 5 puntos en dos columnas; el último, impar, ocupa la fila entera.
+    const scope = within(doc).getByText('Una sesión de formación').closest('ul')
+    expect(scope).toHaveClass('md:grid-cols-2')
+    expect(scope?.lastElementChild).toHaveClass('md:col-span-2')
     expect(await axe(container)).toHaveNoViolations()
 
     await user.click(screen.getByRole('button', { name: 'Imprimir o guardar PDF' }))

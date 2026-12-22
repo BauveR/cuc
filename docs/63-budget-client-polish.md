@@ -28,3 +28,14 @@ En «Condiciones» del documento se repetían dos ideas:
   Se quita la segunda del documento; el editor la sigue mostrando bajo el resumen.
 - **Tarifas fijas durante las 12 cuotas**: estaba en `notes[2]` y en el cierre
   (`proposal.closing`). El cierre queda en «Precios sin IVA salvo donde se indica.».
+
+## «Qué incluye» equilibrado
+
+La lista iba siempre en dos columnas. Con un número impar de puntos, el último quedaba
+solo a la izquierda; el combo de México (3 puntos) se veía cojo.
+
+- Menos de 4 puntos: una columna.
+- 4 o más: dos columnas (también al imprimir). Si son impares, el último ocupa la fila entera.
+
+Pendiente de contenido: en los combos, «Agente básico con IA» y «Paquete básico completo»
+no detallan qué incluye cada uno.

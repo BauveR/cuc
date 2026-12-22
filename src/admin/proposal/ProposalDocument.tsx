@@ -54,9 +54,12 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.scope}</h2>
         <p>{plan.summary}</p>
-        <ul className="grid gap-x-8 gap-y-2 md:grid-cols-2 print:grid-cols-2">
-          {plan.includes.map((item) => (
-            <li key={item} className="hairline border-t pt-2">{item}</li>
+        {/* Listas cortas en una columna; en dos, un último elemento impar ocupa la fila entera. */}
+        <ul className={`grid gap-x-8 gap-y-2 ${plan.includes.length >= 4 ? 'md:grid-cols-2 print:grid-cols-2' : ''}`}>
+          {plan.includes.map((item, i, all) => (
+            <li key={item} className={`hairline border-t pt-2 ${all.length >= 4 && i === all.length - 1 && i % 2 === 0 ? 'md:col-span-2 print:col-span-2' : ''}`}>
+              {item}
+            </li>
           ))}
         </ul>
       </section>
