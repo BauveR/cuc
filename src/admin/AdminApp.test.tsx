@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { AdminApp } from './AdminApp'
 import { STORAGE_KEY } from './state/storage'
+import { money } from '@/test/money'
 
 const go = (user: ReturnType<typeof userEvent.setup>, section: string) =>
   user.click(within(screen.getByRole('navigation', { name: 'Secciones' })).getByRole('button', { name: new RegExp(section) }))
@@ -16,12 +17,12 @@ describe('AdminApp', () => {
     const { container } = render(<AdminApp />)
     await go(user, 'Servicios')
     expect(screen.getByRole('heading', { level: 2, name: 'Paquete básico' })).toBeInTheDocument()
-    expect(screen.getByText('1.190 €')).toBeInTheDocument()
+    expect(screen.getByText(money('1.190 €'))).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /México/ }))
     expect(screen.getByRole('heading', { name: 'Combo agente + paquete' })).toBeInTheDocument()
     await go(user, 'Mejoras')
     expect(screen.getByRole('rowheader', { name: /Usuario adicional/ })).toBeInTheDocument()
-    expect(screen.getAllByText('150 MXN').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(money('150 MXN')).length).toBeGreaterThan(0)
     expect(await axe(container)).toHaveNoViolations()
   })
 

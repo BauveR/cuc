@@ -1,7 +1,7 @@
 import type { Market } from '@/content/budget-types'
 import { markets, prepay, proposal, ui } from '@/content/es/budget'
+import { Amount } from '../components/Amount'
 import { formatMoney, vatOf, withVat, type QuoteTotals, type SummaryRow } from '../domain'
-
 
 const label = (row: SummaryRow): string => (row === 'yearTwo' ? prepay.rows.yearTwo : ui.quote.summary[row])
 
@@ -15,7 +15,7 @@ export function ProposalTotals({ totals, market, rows }: { readonly totals: Quot
         <div key={row} className={`grid content-start gap-1 p-5 ${row === 'firstYear' ? 'bg-surface' : 'bg-paper'}`}>
           <dt className="text-caption text-ink-muted">{label(row)}</dt>
           <dd className="grid gap-1">
-            <span className="serif figure text-title">{money(withVat(totals[row], info.vat))}</span>
+            <Amount amount={withVat(totals[row], info.vat)} market={market} className="serif text-title" />
             <span className="figure text-caption text-ink-muted">
               {proposal.base} {money(totals[row])} · {ui.vat} {money(vatOf(totals[row], info.vat))}
             </span>
