@@ -2,11 +2,14 @@ import type { Plan } from '@/content/budget-types'
 import { markets, notes, proposal, terms, ui } from '@/content/es/budget'
 import { getContent } from '@/content/site'
 import {
-  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals, summaryRows,
+  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals,
   type Client, type Quote,
 } from '../domain'
 import { ProposalTable } from './ProposalTable'
 import { ProposalTotals } from './ProposalTotals'
+import { Monogram } from '@/components/brand/Monogram'
+import { Wordmark } from '@/components/brand/Wordmark'
+import { PlanScope } from '../components/PlanScope'
 
 interface ProposalDocumentProps {
   readonly client: Client
@@ -30,7 +33,11 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
   return (
     <article aria-labelledby="proposal-title" className="proposal mx-auto grid w-full max-w-[52rem] gap-10 p-8 md:p-14">
       <header className="flex flex-wrap items-start justify-between gap-6">
-        <p className="serif text-headline">{brand}</p>
+        {/* Logo de la web (monograma + logotipo), en tinta: se imprime igual. */}
+        <p role="img" aria-label={brand} className="flex h-4 items-start gap-3 md:h-5">
+          <Monogram className="h-12 shrink-0 md:h-14" />
+          <Wordmark />
+        </p>
         <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-caption">
           {meta.map(([label, value]) => (
             <div key={label} className="contents">
@@ -54,11 +61,7 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.scope}</h2>
         <p>{plan.summary}</p>
-        <ul className="grid gap-x-8 gap-y-2 md:grid-cols-2 print:grid-cols-2">
-          {plan.includes.map((item) => (
-            <li key={item} className="hairline border-t pt-2">{item}</li>
-          ))}
-        </ul>
+        <PlanScope plan={plan} variant="document" />
       </section>
 
       <section className="proposal-block grid gap-4">
@@ -73,13 +76,14 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
 
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.totals}</h2>
-        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
+        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} quote={quote} />
       </section>
 
       <footer className="proposal-block hairline grid gap-3 border-t pt-6 text-caption text-ink-muted">
         <h2 className="eyebrow">{proposal.conditions}</h2>
         <ul className="grid gap-1.5">
-          {[...terms, notes[0], notes[2], ui.quote.infra].map((line) => (
+          {/* ui.quote.infra ya lo dice terms[3]: no se repite en el documento. */}
+          {[...terms, notes[0], notes[2]].map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>

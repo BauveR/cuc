@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { AdminApp } from './AdminApp'
 import { STORAGE_KEY } from './state/storage'
+import { money } from '@/test/money'
 
 const go = (user: ReturnType<typeof userEvent.setup>, section: string) =>
   user.click(within(screen.getByRole('navigation', { name: 'Secciones' })).getByRole('button', { name: new RegExp(section) }))
@@ -16,12 +17,12 @@ describe('AdminApp', () => {
     const { container } = render(<AdminApp />)
     await go(user, 'Servicios')
     expect(screen.getByRole('heading', { level: 2, name: 'Paquete básico' })).toBeInTheDocument()
-    expect(screen.getByText('1.190 €')).toBeInTheDocument()
+    expect(screen.getByText(money('1.190 €'))).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: /México/ }))
     expect(screen.getByRole('heading', { name: 'Combo agente + paquete' })).toBeInTheDocument()
     await go(user, 'Mejoras')
     expect(screen.getByRole('rowheader', { name: /Usuario adicional/ })).toBeInTheDocument()
-    expect(screen.getAllByText('150 MXN').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(money('150 MXN')).length).toBeGreaterThan(0)
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -56,7 +57,7 @@ describe('AdminApp', () => {
     const discount = screen.getByLabelText(/Descuento por pago adelantado/)
     await user.clear(discount)
     await user.type(discount, '0')
-    expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,4 MXN')).toHaveLength(2)
+    expect(within(summary).getAllByText('33.890 MXN + IVA 5.422,40 MXN')).toHaveLength(2)
     await user.click(screen.getByLabelText(/Prepagar el año 2/))
     expect(within(summary).getByText('Año 2 por adelantado (meses 13–24)')).toBeInTheDocument()
 

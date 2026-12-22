@@ -1,6 +1,7 @@
 import type { Plan } from '@/content/budget-types'
 import { ui } from '@/content/es/budget'
 import { Money } from '../components/Money'
+import { PlanScope } from '../components/PlanScope'
 
 /** Ficha de un paquete: cuota grande, pago único, mantenimiento y alcance. */
 export function PlanCard({ plan }: { readonly plan: Plan }) {
@@ -32,13 +33,7 @@ export function PlanCard({ plan }: { readonly plan: Plan }) {
       </dl>
       <div className="grid gap-3">
         <h3 className="eyebrow">{ui.plans.includes}</h3>
-        <ul className="grid gap-2">
-          {plan.includes.map((item) => (
-            <li key={item} className="hairline border-b pb-2 last:border-0">
-              {item}
-            </li>
-          ))}
-        </ul>
+        <PlanScope plan={plan} variant="card" />
       </div>
     </article>
   )

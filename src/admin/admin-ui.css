@@ -11,6 +11,19 @@
   color: var(--color-ink-muted);
 }
 .figure { font-variant-numeric: tabular-nums; }
+/* Moneda a media altura y en versalitas de texto: la cifra manda (ver Amount.tsx). */
+.money { white-space: nowrap; }
+.money-unit {
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  /* 0,42 em en cifras grandes; en texto normal no baja de 0,72 rem ni supera la cifra. */
+  font-size: min(1em, max(0.42em, 0.72rem));
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+}
+/* Totales del resumen: se ajustan al ancho del panel (container query), nunca lo desbordan. */
+.summary { container-type: inline-size; }
+.summary-lead { font-size: min(var(--text-display), 16cqi); line-height: 1; letter-spacing: -0.03em; }
+.summary-figure { font-size: min(var(--text-headline), 13cqi); line-height: 1; letter-spacing: -0.03em; }
 .hairline { border-color: rgb(20 20 20 / 0.1); }
 
 .rail-item {

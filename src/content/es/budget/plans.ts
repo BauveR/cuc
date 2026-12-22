@@ -53,7 +53,11 @@ export const plans: readonly Plan[] = [
     monthly: 179,
     upfront: 1949,
     maintenance: 69,
-    includes: ['Agente básico con IA', 'Paquete básico completo', esAgentScope[2] ?? '', ...basicScope.slice(4)],
+    includes: [],
+    bundle: [
+      { name: 'Agente básico con IA', includes: esAgentScope },
+      { name: 'Paquete básico', includes: basicScope },
+    ],
   },
   {
     id: 'mx-agent',
@@ -83,6 +87,10 @@ export const plans: readonly Plan[] = [
     monthly: 2990,
     upfront: 32690,
     maintenance: 690,
-    includes: ['Agente básico con IA', 'Paquete básico completo', ...basicScope.slice(4)],
+    includes: [],
+    bundle: [
+      { name: 'Agente básico con IA', includes: agentScope },
+      { name: 'Paquete básico', includes: basicScope },
+    ],
   },
 ]
