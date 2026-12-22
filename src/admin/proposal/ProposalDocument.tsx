@@ -7,6 +7,8 @@ import {
 } from '../domain'
 import { ProposalTable } from './ProposalTable'
 import { ProposalTotals } from './ProposalTotals'
+import { Monogram } from '@/components/brand/Monogram'
+import { Wordmark } from '@/components/brand/Wordmark'
 
 interface ProposalDocumentProps {
   readonly client: Client
@@ -30,7 +32,11 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
   return (
     <article aria-labelledby="proposal-title" className="proposal mx-auto grid w-full max-w-[52rem] gap-10 p-8 md:p-14">
       <header className="flex flex-wrap items-start justify-between gap-6">
-        <p className="serif text-headline">{brand}</p>
+        {/* Logo de la web (monograma + logotipo), en tinta: se imprime igual. */}
+        <p role="img" aria-label={brand} className="flex h-4 items-start gap-3 md:h-5">
+          <Monogram className="h-12 shrink-0 md:h-14" />
+          <Wordmark />
+        </p>
         <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-caption">
           {meta.map(([label, value]) => (
             <div key={label} className="contents">

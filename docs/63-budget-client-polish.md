@@ -39,3 +39,10 @@ solo a la izquierda; el combo de México (3 puntos) se veía cojo.
 
 Pendiente de contenido: en los combos, «Agente básico con IA» y «Paquete básico completo»
 no detallan qué incluye cada uno.
+
+## Logo en el documento
+
+La cabecera de la propuesta mostraba el texto `[NOMBRE]`. Ahora lleva el logo de la web,
+monograma y logotipo (`Monogram` + `Wordmark`), en tinta para que se imprima igual. El
+nombre accesible sigue siendo `brand.name`, como en la cabecera de la web: cuando se fije
+la marca definitiva en `src/content/es/index.ts`, cambia en los dos sitios.
