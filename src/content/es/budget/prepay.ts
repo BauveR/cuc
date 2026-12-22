@@ -12,6 +12,8 @@ export const prepay = {
   saving: 'Ahorro total por pagar por adelantado',
   rows: {
     yearTwo: 'Año 2 por adelantado (meses 13–24)',
+    /** Con el año 2 prepagado el primer cobro supera al año 1: se dice qué suma. */
+    dueNowWithYearTwo: 'Primer cobro (año 1 + año 2)',
   },
   kinds: {
     prepaid: '12 meses por adelantado',

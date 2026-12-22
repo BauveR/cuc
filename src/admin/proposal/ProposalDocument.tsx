@@ -2,7 +2,7 @@ import type { Plan } from '@/content/budget-types'
 import { markets, notes, proposal, terms, ui } from '@/content/es/budget'
 import { getContent } from '@/content/site'
 import {
-  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals, summaryRows,
+  addDays, extraById, formatDate, formatMoney, formatPercent, proposalReference, proposalRows, quoteTotals,
   type Client, type Quote,
 } from '../domain'
 import { ProposalTable } from './ProposalTable'
@@ -73,7 +73,7 @@ export function ProposalDocument({ client, quote, plan, issuedAt }: ProposalDocu
 
       <section className="proposal-block grid gap-4">
         <h2 className="eyebrow">{proposal.totals}</h2>
-        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
+        <ProposalTotals totals={quoteTotals(quote, plan, extraById)} market={client.market} quote={quote} />
       </section>
 
       <footer className="proposal-block hairline grid gap-3 border-t pt-6 text-caption text-ink-muted">

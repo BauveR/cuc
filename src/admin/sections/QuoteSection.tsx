@@ -4,7 +4,7 @@ import { SectionHead } from '../components/SectionHead'
 import { AnnexDocument } from '../contract/AnnexDocument'
 import { ContractSection } from '../contract/ContractSection'
 import { PrintView } from '../components/PrintView'
-import { extraById, localDay, planById, quoteTotals, summaryRows } from '../domain'
+import { extraById, localDay, planById, quoteTotals } from '../domain'
 import type { BudgetStore } from '../state/useBudgetStore'
 import { ProposalView } from '../proposal/ProposalView'
 import { QuoteLines } from './QuoteLines'
@@ -61,7 +61,7 @@ export function QuoteSection({ state, dispatch, clientId, onPick }: QuoteSection
               />
               <QuoteLines quote={quote} market={client.market} dispatch={dispatch} />
             </fieldset>
-            <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} rows={summaryRows(quote)} />
+            <QuoteSummary totals={quoteTotals(quote, plan, extraById)} market={client.market} quote={quote} />
           </div>
           {accepted && (
             <ContractSection client={client} quote={quote} plan={plan} today={today} dispatch={dispatch} onAnnex={setAnnexId} />
