@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/**/*.{ts,tsx}', 'config/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'config/**/*.ts', 'api/**/*.js'],
       exclude: ['**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/admin/main.tsx', '**/*.d.ts', 'src/content/types.ts'],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
