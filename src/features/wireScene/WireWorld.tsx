@@ -56,8 +56,8 @@ export function WireWorld() {
       <primitive object={fog} attach="fog" />
       <lineSegments geometry={track} material={materials.track} />
       <lineSegments geometry={streaks} material={materials.streaks} />
-      {WIRE.spheres.map(([x, z, r]) => (
-        <lineSegments key={`${x}:${z}`} geometry={sphere} material={materials.spheres} position={[x, r, z]} scale={r} />
+      {WIRE.spheres.map(([x, z, r, lift]) => (
+        <lineSegments key={`${x}:${z}`} geometry={sphere} material={materials.spheres} position={[x, r + lift, z]} scale={r} />
       ))}
     </>
   )

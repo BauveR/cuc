@@ -2,8 +2,9 @@
 
 ## Esferas en lugar de cajas
 
-- Las 9 cajas de la pista son ahora esferas en alambre apoyadas en el suelo
-  (`WIRE.spheres`: `[x, z, radio]`, mismas posiciones que las cajas).
+- Las cajas de la pista son ahora esferas en alambre. Hay 16 (`WIRE.spheres`:
+  `[x, z, radio, altura]`), con radios de 0,5 a 4,5 y alturas de 0 (apoyadas) a 8 (flotando).
+  Ninguna corta el eje por el que pasa la cámara.
 - `sphereSegments()` crea una esfera unitaria con 12 meridianos y 7 paralelos de 40 pasos
   cada uno (`WIRE.sphere`). Se reutiliza en todas, escalada. Son solo líneas, así que pesa
   lo mismo que antes.
