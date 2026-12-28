@@ -24,10 +24,10 @@ export const DAVID = {
   /** Multiplica pantallas y sol (materiales sin luz) para que brillen. */
   glow: 1.6,
   /**
-   * Retoques de material por nombre. Cromo 0,08 → 0,2: tan pulido, el foco rosa
+   * Retoques de material por nombre. Cromo 0,08 → 0,3: tan pulido, el foco rosa
    * dejaba puntos muy intensos que el bloom convertía en destellos.
    */
-  materials: { Cromo: { roughness: 0.2 } } as Readonly<Record<string, { readonly roughness: number }>>,
+  materials: { Cromo: { roughness: 0.3 } } as Readonly<Record<string, { readonly roughness: number }>>,
   /** Contraluz naranja del synthwave (1,2 en el original: franja fuerte en el suelo). */
   synthBacklight: 0.35,
   /** Luz rosa de los paneles (12 en el original): a 2 m del busto de cromo lo quemaba. */

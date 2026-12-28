@@ -62,7 +62,8 @@ export const synthRig = (camera: PerspectiveCamera, sky: Sky): Rig => {
   return {
     lights: [
       sun('#c8c4e8', 1.1, [0, 9, 4]),
-      sun('#ffffff', 0.9, [-3, 3, 5]),
+      // Relleno blanco (0,9 en el original): de frente, dejaba manchas en el busto de cromo.
+      sun('#ffffff', 0.55, [-3, 3, 5]),
       // Contraluz del sol: bajo, para que no deje una franja naranja en el suelo.
       sun('#ff9a50', DAVID.synthBacklight, [0, 5, -30]),
       point('#ff5fc8', DAVID.synthPanelLight, 9, [-3.2, 1.6, -9]),
