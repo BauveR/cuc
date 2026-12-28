@@ -31,8 +31,12 @@ describe('head tags', () => {
 describe('JSON-LD', () => {
   const data = buildJsonLd(content, SITE)
 
-  it('es un LocalBusiness en Barcelona que ofrece el servicio de la sección', () => {
-    expect(data).toMatchObject({ '@type': 'LocalBusiness', address: { addressLocality: 'Barcelona' } })
+  it('es un LocalBusiness en Barcelona, sirve Barcelona y CDMX y ofrece el servicio de la sección', () => {
+    expect(data).toMatchObject({ '@type': 'LocalBusiness', name: 'CUC Hearts', address: { addressLocality: 'Barcelona' } })
+    expect(data['areaServed']).toEqual([
+      { '@type': 'City', name: 'Barcelona' },
+      { '@type': 'City', name: 'Ciudad de México' },
+    ])
     const catalog = data['hasOfferCatalog'] as { itemListElement: unknown[] }
     expect(catalog.itemListElement).toEqual([
       expect.objectContaining({

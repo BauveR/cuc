@@ -7,7 +7,7 @@ export const workProcess: SiteContent['process'] = {
   steps: [
     {
       title: 'Diagnóstico',
-      description: 'Escuchamos, analizamos tu situación actual y detectamos riesgos y oportunidades.',
+      description: 'En 48–72 h analizamos tu situación y te enseñamos una demo con tu caso.',
     },
     {
       title: 'Propuesta',
