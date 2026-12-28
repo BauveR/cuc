@@ -1,5 +1,7 @@
-import { PerspectiveCamera, Scene, type Material, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Object3D } from 'three'
+import { PerspectiveCamera, Scene, type Material, type Texture, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Object3D } from 'three'
 import { DAVID, DAVID_SCENES, type DavidSceneId } from './david.config'
+import { createMirrorFloor } from './mirrorFloor'
+import { REFLECTIONS } from './reflections.config'
 import { officeRig, synthRig } from './rigs'
 import { createOfficeSky, createSynthSky } from './sky'
 import { fovFor } from './timeline'
@@ -10,6 +12,8 @@ export interface DavidScene {
   readonly camera: PerspectiveCamera
   readonly update: (progress: number) => void
   readonly resize: (width: number, height: number) => void
+  /** Entornos horneados (uno por momento del recorrido) e intensidad; [] los quita. */
+  readonly setEnvironments: (textures: readonly Texture[], intensity: number) => void
   /** Pone cielo, luces y modelo en la Scene (al montar el lienzo). */
   readonly attach: () => void
   /**
@@ -29,7 +33,8 @@ const prepareModel = (model: Object3D, shadows: boolean, hidden: readonly string
     if (shadows) mesh.castShadow = mesh.receiveShadow = !mat.transparent
     const basic = mat as MeshBasicMaterial
     if (basic.isMeshBasicMaterial) basic.color.setScalar(DAVID.glow)
-    if (mat.name === DAVID.floor.material) (mat as MeshStandardMaterial).roughness = DAVID.floor.roughness
+    const tweak = DAVID.materials[mat.name]
+    if (tweak) (mat as MeshStandardMaterial).roughness = tweak.roughness
   })
 }
 
@@ -46,7 +51,14 @@ export const mountDavidScene = (id: DavidSceneId, model: Object3D): DavidScene =
   prepareModel(model, office, config.hidden)
 
   const scene = new Scene()
-  const update = (p: number) => rig.update(Math.min(1, Math.max(0, p)))
+  const mirror = REFLECTIONS[id].mirror
+  const extras = [sky, ...rig.lights, ...(mirror ? [createMirrorFloor(mirror)] : [])]
+  let environments: readonly Texture[] = []
+  const update = (progress: number) => {
+    const p = Math.min(1, Math.max(0, progress))
+    rig.update(p)
+    scene.environment = environments[Math.round(p * (environments.length - 1))] ?? null
+  }
   update(0)
 
   return {
@@ -58,12 +70,16 @@ export const mountDavidScene = (id: DavidSceneId, model: Object3D): DavidScene =
       camera.fov = fovFor(camera.aspect, DAVID.vFov, config.minHFov)
       camera.updateProjectionMatrix()
     },
-    attach: () => void scene.add(sky, ...rig.lights, model),
+    setEnvironments: (textures, intensity) => {
+      environments = textures
+      scene.environmentIntensity = intensity
+    },
+    attach: () => void scene.add(...extras, model),
     dispose: () => {
-      scene.remove(sky, ...rig.lights, model)
+      scene.remove(...extras, model)
       sky.geometry.dispose()
       sky.material.dispose()
-      for (const light of rig.lights) (light as { dispose?: () => void }).dispose?.()
+      for (const o of extras.slice(1)) (o as { dispose?: () => void }).dispose?.()
     },
   }
 }

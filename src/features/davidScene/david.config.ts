@@ -10,7 +10,8 @@ export const DAVID_SCENES = [
     /** Nodos del GLB que no se muestran: sin visor de RV en la cara del David. */
     hidden: ['VisorRV'],
   },
-  { id: 'synthwave', url: '/models/escena-2-synthwave.glb', duration: 2.52, minHFov: 40, hidden: [] },
+  { id: 'synthwave', url: '/models/escena-2-synthwave.glb', duration: 2.52, minHFov: 40, hidden: ['Suelo'] },
+  // Suelo: lo sustituye el espejo de reflections.config.
 ] as const
 
 export type DavidSceneId = (typeof DAVID_SCENES)[number]['id']
@@ -22,8 +23,13 @@ export const DAVID = {
   far: 600,
   /** Multiplica pantallas y sol (materiales sin luz) para que brillen. */
   glow: 1.6,
+  /**
+   * Retoques de material por nombre. Cromo 0,08 → 0,2: tan pulido, el foco rosa
+   * dejaba puntos muy intensos que el bloom convertía en destellos.
+   */
+  materials: { Cromo: { roughness: 0.2 } } as Readonly<Record<string, { readonly roughness: number }>>,
   /** Contraluz naranja del synthwave (1,2 en el original: franja fuerte en el suelo). */
   synthBacklight: 0.35,
-  /** Suelo del synthwave algo más mate (0,32 en el GLB): reflejos más suaves y anchos. */
-  floor: { material: 'Suelo_oscuro', roughness: 0.55 },
+  /** Luz rosa de los paneles (12 en el original): a 2 m del busto de cromo lo quemaba. */
+  synthPanelLight: 4,
 } as const

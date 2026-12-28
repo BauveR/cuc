@@ -3,8 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useHeroGltf } from '@/features/hero3d/useHeroGltf'
 import { DAVID_SCENES, type DavidSceneId } from './david.config'
 import { LOOKS } from './look.config'
-import { applyMetalReflections } from './metalReflections'
 import { mountDavidScene, type DavidScene } from './mountScene'
+import { REFLECTIONS } from './reflections.config'
+import { bakeEnvironment } from './sceneEnvironment'
 import { sceneAt } from './timeline'
 import { usePostFx } from './usePostFx'
 import { useScrollProgress } from './useScrollProgress'
@@ -40,15 +41,17 @@ export function DavidStage({ track, onReady, effects }: DavidStageProps) {
   useEffect(() => {
     const all = Object.values(scenes)
     for (const s of all) s.attach()
-    const releaseReflections = applyMetalReflections(gl, [office.scene, synth.scene])
+    const releases = (Object.keys(scenes) as DavidSceneId[]).map((id) =>
+      bakeEnvironment(gl, scenes[id], REFLECTIONS[id].environment),
+    )
     // Compila los shaders de ambas ya: sin tirón al pasar de una a otra.
     for (const s of all) gl.compile(s.scene, s.camera)
     invalidate()
     return () => {
-      releaseReflections()
+      for (const release of releases) release()
       for (const s of all) s.dispose()
     }
-  }, [gl, scenes, invalidate, office, synth])
+  }, [gl, scenes, invalidate])
 
   useEffect(() => {
     for (const s of Object.values(scenes)) s.resize(size.width, size.height)
