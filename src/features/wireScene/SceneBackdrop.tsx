@@ -4,6 +4,7 @@ import { dprForGpu } from '@/features/hero3d/quality'
 import { useAfterLoad } from '@/hooks/useAfterLoad'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { supportsWebGL } from '@/lib/webgl'
+import { useNightZones } from './useNightZones'
 
 // Chunk propio (vendor-three): three no entra en el bundle inicial.
 const WireCanvas = lazy(() => import('./WireCanvas'))
@@ -14,9 +15,11 @@ const WireCanvas = lazy(() => import('./WireCanvas'))
  * - Se monta tras el load (no compite con el LCP: el titular es texto).
  * - Sin WebGL o GPU sin capacidad: solo papel (la escena es decorativa).
  * - Reduced-motion: fotograma fijo, sin avance.
+ * - En las secciones tone="night" el papel pasa a azul noche (también sin WebGL).
  */
 export function SceneBackdrop() {
   const reducedMotion = usePrefersReducedMotion()
+  useNightZones()
   const canTry = useAfterLoad() && supportsWebGL()
   const gpu = useGpuTier(canTry)
   const dpr = canTry && gpu ? dprForGpu(gpu) : null
@@ -25,7 +28,7 @@ export function SceneBackdrop() {
     <div
       aria-hidden="true"
       data-testid="scene-backdrop"
-      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-paper"
+      className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-paper transition-colors duration-700 night:bg-night"
     >
       {dpr && (
         <Suspense fallback={null}>

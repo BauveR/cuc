@@ -19,6 +19,8 @@ const PAIRS: ReadonlyArray<readonly [string, string, number]> = [
   ['accent', 'surface', 4.5],
   ['on-inverse', 'inverse', 4.5],
   ['on-inverse-muted', 'inverse', 4.5],
+  ['on-inverse', 'night', 4.5],
+  ['on-inverse-muted', 'night', 4.5],
 ]
 
 describe('design tokens', () => {

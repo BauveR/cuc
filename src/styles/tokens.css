@@ -15,6 +15,8 @@
   --color-inverse: #141414;
   --color-on-inverse: #f3f0ea;
   --color-on-inverse-muted: #a8a29e;
+  /* Escena de noche («Cómo trabajamos»): azul oscuro; texto on-inverse. */
+  --color-night: #0b1730;
   --color-transparent: transparent;
   --color-current: currentColor;
 

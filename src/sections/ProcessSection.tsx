@@ -32,7 +32,7 @@ export function ProcessSection({ content }: ProcessSectionProps) {
   const { steps } = content
 
   return (
-    <Section id={SECTION_IDS.process} labelledBy={TITLE_ID}>
+    <Section id={SECTION_IDS.process} labelledBy={TITLE_ID} tone="night">
       <div className="grid gap-stack md:grid-cols-12 md:gap-gutter">
         <div className="flex flex-col gap-10 md:sticky md:top-[calc(var(--spacing-header)+5.5rem)] md:col-span-5 md:self-start">
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
