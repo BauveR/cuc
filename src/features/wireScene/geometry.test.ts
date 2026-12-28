@@ -50,9 +50,15 @@ describe('geometría de la escena de líneas', () => {
     expect(cameraZ(Number.NaN)).toBe(WIRE.travel.from)
   })
 
-  it('esferas con radio positivo y dentro del recorrido de la cámara', () => {
-    for (const [, z, r] of WIRE.spheres) {
+  it('esferas de tamaños y alturas variados, sobre el suelo y dentro del recorrido', () => {
+    const radii = WIRE.spheres.map(([, , r]) => r)
+    expect(Math.max(...radii) / Math.min(...radii)).toBeGreaterThanOrEqual(5)
+    expect(new Set(WIRE.spheres.map(([, , , lift]) => lift)).size).toBeGreaterThanOrEqual(8)
+    for (const [x, z, r, lift] of WIRE.spheres) {
       expect(r).toBeGreaterThan(0)
+      expect(lift).toBeGreaterThanOrEqual(0)
+      // La cámara avanza por x = 0 a la altura camera.y: no atraviesa ninguna esfera.
+      expect(Math.hypot(x, r + lift - WIRE.camera.y)).toBeGreaterThan(r + 0.3)
       expect(z).toBeLessThan(WIRE.travel.from)
       expect(z).toBeGreaterThan(WIRE.track.to)
     }
