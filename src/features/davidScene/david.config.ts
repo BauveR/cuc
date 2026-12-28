@@ -1,0 +1,23 @@
+/** Las dos escenas del David que sustituyen al vídeo de Integraciones, en orden. */
+export const DAVID_SCENES = [
+  {
+    id: 'office',
+    url: '/models/escena-1-oficina.glb',
+    /** Duración del tramo en el vídeo original (s): reparte el scroll igual. */
+    duration: 2.27,
+    /** Ángulo horizontal mínimo (°): en pantallas verticales abre el campo para no cortar el busto. */
+    minHFov: 26,
+  },
+  { id: 'synthwave', url: '/models/escena-2-synthwave.glb', duration: 2.52, minHFov: 40 },
+] as const
+
+export type DavidSceneId = (typeof DAVID_SCENES)[number]['id']
+
+export const DAVID = {
+  /** 50° horizontales en 16:9, como en el vídeo. */
+  vFov: 29.4,
+  near: 0.05,
+  far: 600,
+  /** Multiplica pantallas y sol (materiales sin luz) para que brillen. */
+  glow: 1.6,
+} as const
