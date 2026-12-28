@@ -19,9 +19,10 @@ export interface DavidScene {
   readonly dispose: () => void
 }
 
-/** Sombras solo en la oficina; pantallas y sol (sin luz, color por vértice) más brillantes. */
-const prepareModel = (model: Object3D, shadows: boolean): void => {
+/** Oculta los nodos de `hidden`; sombras solo en la oficina; pantallas y sol (sin luz, color por vértice) más brillantes. */
+const prepareModel = (model: Object3D, shadows: boolean, hidden: readonly string[]): void => {
   model.traverse((o) => {
+    if (hidden.includes(o.name)) o.visible = false
     const mesh = o as Mesh
     if (!mesh.isMesh) return
     const mat = mesh.material as Material
@@ -42,7 +43,7 @@ export const mountDavidScene = (id: DavidSceneId, model: Object3D): DavidScene =
   const office = id === 'office'
   const sky = office ? createOfficeSky() : createSynthSky()
   const rig = office ? officeRig(camera) : synthRig(camera, sky)
-  prepareModel(model, office)
+  prepareModel(model, office, config.hidden)
 
   const scene = new Scene()
   const update = (p: number) => rig.update(Math.min(1, Math.max(0, p)))

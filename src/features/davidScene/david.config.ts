@@ -7,8 +7,10 @@ export const DAVID_SCENES = [
     duration: 2.27,
     /** Ángulo horizontal mínimo (°): en pantallas verticales abre el campo para no cortar el busto. */
     minHFov: 26,
+    /** Nodos del GLB que no se muestran: sin visor de RV en la cara del David. */
+    hidden: ['VisorRV'],
   },
-  { id: 'synthwave', url: '/models/escena-2-synthwave.glb', duration: 2.52, minHFov: 40 },
+  { id: 'synthwave', url: '/models/escena-2-synthwave.glb', duration: 2.52, minHFov: 40, hidden: [] },
 ] as const
 
 export type DavidSceneId = (typeof DAVID_SCENES)[number]['id']

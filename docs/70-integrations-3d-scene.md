@@ -52,3 +52,5 @@ elementos). El comportamiento es el mismo que tenía el vídeo.
   `DAVID.floor` (de 0,32 a 0,55): así no queda una franja naranja en el suelo.
 - Brillo de pantallas y sol: `DAVID.glow` en `david.config.ts`.
 - Reparto del scroll entre escenas: `duration` en `DAVID_SCENES`.
+- Elementos ocultos: `hidden` en `DAVID_SCENES` (nombres de nodo del GLB).
+  En la oficina se oculta `VisorRV`: el David va sin visor de RV.
