@@ -3,6 +3,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 /** Por encima de esto el material se trata como metal (cromo del busto, esfera, CRT). */
 const METAL = 0.5
+/** El RoomEnvironment tiene focos muy intensos: a 1 el cromo se quema con el bloom. */
+const INTENSITY = 0.35
 
 /**
  * Sin entorno, un metal solo refleja negro: el busto y la esfera de cromo
@@ -19,6 +21,7 @@ export const applyMetalReflections = (gl: WebGLRenderer, roots: readonly Object3
       const mat = (o as Mesh).material as MeshStandardMaterial | undefined
       if (!(o as Mesh).isMesh || !mat?.isMeshStandardMaterial || mat.metalness < METAL) return
       mat.envMap = target.texture
+      mat.envMapIntensity = INTENSITY
       mat.needsUpdate = true
       metals.add(mat)
     })

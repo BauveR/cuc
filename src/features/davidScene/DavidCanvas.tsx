@@ -9,6 +9,7 @@ interface DavidCanvasProps {
   readonly dpr: DprRange
   readonly track: RefObject<HTMLElement | null>
   readonly onReady: () => void
+  readonly effects: boolean
 }
 
 /**
@@ -16,7 +17,7 @@ interface DavidCanvasProps {
  * frameloop "demand": solo dibuja cuando cambia el scroll; pestaña oculta → nada.
  * `flat` (sin tone mapping) y sombras: como el render de referencia.
  */
-export default function DavidCanvas({ dpr, track, onReady }: DavidCanvasProps) {
+export default function DavidCanvas({ dpr, track, onReady, effects }: DavidCanvasProps) {
   const visible = usePageVisible()
   return (
     <Canvas
@@ -30,7 +31,7 @@ export default function DavidCanvas({ dpr, track, onReady }: DavidCanvasProps) {
     >
       <AdaptiveQuality dpr={dpr} />
       <Suspense fallback={null}>
-        <DavidStage track={track} onReady={onReady} />
+        <DavidStage track={track} onReady={onReady} effects={effects} />
       </Suspense>
     </Canvas>
   )

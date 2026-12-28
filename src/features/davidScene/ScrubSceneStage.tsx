@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useRef, useState, type ReactNode } from 'r
 import { INTEGRATIONS_VIDEO as POSTERS } from '@/features/scrubVideo/integrations.config'
 import { useGpuTier } from '@/features/hero3d/useGpuTier'
 import { dprForGpu } from '@/features/hero3d/quality'
+import { effectsForGpu } from './effects'
 import { prefersSaveData } from '@/hooks/prefersSaveData'
 import { useAfterLoad } from '@/hooks/useAfterLoad'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -68,7 +69,7 @@ export function ScrubSceneStage({ children }: { readonly children?: ReactNode })
               className="absolute inset-0 opacity-0 transition-opacity duration-500 data-[ready=true]:opacity-100"
             >
               <Suspense fallback={null}>
-                <DavidCanvas dpr={dpr} track={trackRef} onReady={onReady} />
+                <DavidCanvas dpr={dpr} track={trackRef} onReady={onReady} effects={effectsForGpu(gpu)} />
               </Suspense>
             </div>
           )}
