@@ -36,3 +36,9 @@ igualmente por buena práctica y trazabilidad.
 - Tipografía Inter (Rasmus Andersson), licencia SIL Open Font License 1.1,
   vía `@fontsource-variable/inter`.
 - Póster del hero y `og-image.jpg`: generados para el proyecto (provisionales).
+
+## Modelos 3D
+
+- `public/models/escena-*.glb`: la cabeza del David procede del escaneo del
+  vaciado en yeso KAS2232 de SMK – Statens Museum for Kunst (SMK Open,
+  dominio público). El resto de la geometría es propio.
