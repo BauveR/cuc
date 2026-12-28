@@ -47,6 +47,8 @@ elementos). El comportamiento es el mismo que tenía el vídeo.
 
 ## Ajustes fáciles
 
-- Luces e intensidades: `rigs.ts`.
+- Luces e intensidades: `rigs.ts`. El contraluz naranja del synthwave está en
+  `DAVID.synthBacklight` (bajado de 1,2 a 0,35) y la rugosidad del suelo en
+  `DAVID.floor` (de 0,32 a 0,55): así no queda una franja naranja en el suelo.
 - Brillo de pantallas y sol: `DAVID.glow` en `david.config.ts`.
 - Reparto del scroll entre escenas: `duration` en `DAVID_SCENES`.

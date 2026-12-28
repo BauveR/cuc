@@ -20,4 +20,8 @@ export const DAVID = {
   far: 600,
   /** Multiplica pantallas y sol (materiales sin luz) para que brillen. */
   glow: 1.6,
+  /** Contraluz naranja del synthwave (1,2 en el original: franja fuerte en el suelo). */
+  synthBacklight: 0.35,
+  /** Suelo del synthwave algo más mate (0,32 en el GLB): reflejos más suaves y anchos. */
+  floor: { material: 'Suelo_oscuro', roughness: 0.55 },
 } as const

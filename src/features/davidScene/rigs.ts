@@ -1,5 +1,6 @@
 import { Color, DirectionalLight, HemisphereLight, MathUtils, PointLight, type Object3D, type PerspectiveCamera } from 'three'
 import type { ShaderMaterial, Mesh, SphereGeometry } from 'three'
+import { DAVID } from './david.config'
 
 type Vec3 = readonly [number, number, number]
 type Sky = Mesh<SphereGeometry, ShaderMaterial>
@@ -62,7 +63,8 @@ export const synthRig = (camera: PerspectiveCamera, sky: Sky): Rig => {
     lights: [
       sun('#c8c4e8', 1.1, [0, 9, 4]),
       sun('#ffffff', 0.9, [-3, 3, 5]),
-      sun('#ff9a50', 1.2, [0, 5, -30]),
+      // Contraluz del sol: bajo, para que no deje una franja naranja en el suelo.
+      sun('#ff9a50', DAVID.synthBacklight, [0, 5, -30]),
       point('#ff5fc8', 12, 9, [-3.2, 1.6, -9]),
       point('#36c8d8', 6, 7, [1.6, 0.5, -6.2]),
     ],

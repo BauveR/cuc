@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Scene, type Material, type Mesh, type MeshBasicMaterial, type Object3D } from 'three'
+import { PerspectiveCamera, Scene, type Material, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Object3D } from 'three'
 import { DAVID, DAVID_SCENES, type DavidSceneId } from './david.config'
 import { officeRig, synthRig } from './rigs'
 import { createOfficeSky, createSynthSky } from './sky'
@@ -28,6 +28,7 @@ const prepareModel = (model: Object3D, shadows: boolean): void => {
     if (shadows) mesh.castShadow = mesh.receiveShadow = !mat.transparent
     const basic = mat as MeshBasicMaterial
     if (basic.isMeshBasicMaterial) basic.color.setScalar(DAVID.glow)
+    if (mat.name === DAVID.floor.material) (mat as MeshStandardMaterial).roughness = DAVID.floor.roughness
   })
 }
 
