@@ -2,6 +2,21 @@
 @import './tokens.css';
 @import './fonts.css';
 
+/* <html data-scene="night">: lo pone useNightZones en las secciones tone="night". */
+@custom-variant night (&:where([data-scene='night'], [data-scene='night'] *));
+
+/* Registradas para que el cambio de tinta a blanco se funda (transición de variables). */
+@property --color-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #141414;
+}
+@property --color-ink-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #57534e;
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -44,6 +59,17 @@
    * editoriales (< 1) recortarían los descendentes (g, j, p, y). Se amplía
    * la caja de recorte hacia abajo sin alterar el ritmo vertical.
    */
+  /* Noche: la sección invierte su tinta; todo lo que usa ink (texto, raíl) se vuelve claro. */
+  [data-tone='night'] {
+    transition:
+      --color-ink 0.7s ease,
+      --color-ink-muted 0.7s ease;
+  }
+  [data-scene='night'] [data-tone='night'] {
+    --color-ink: var(--color-on-inverse);
+    --color-ink-muted: var(--color-on-inverse-muted);
+  }
+
   [data-reveal] > div {
     padding-bottom: 0.18em;
     margin-bottom: -0.18em;
