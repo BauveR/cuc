@@ -21,3 +21,25 @@ eje del SVG (48 × 98), las dos curvas de radio 8,5 y las puntas redondeadas.
 
 Tests (`tubeGeometry.test.ts`): recorrido del eje, medidas, malla cerrada con normales
 hacia fuera y tope de vértices.
+
+## Paso 2 · Render y giro con el scroll
+
+- **Dónde**: columna izquierda de «Cómo trabajamos», bajo el contador de pasos. Desde md
+  esa columna va fija, así que el tubo gira mientras pasan los pasos. En móvil no se muestra.
+- **Giro**: una vuelta completa sobre el eje vertical en el mismo tramo que los pasos
+  (`top center` → `bottom center` de la lista). Empieza y acaba de frente, con la forma del
+  monograma como en la cabecera. Con reduced-motion se queda quieto de frente.
+- **Aspecto** (sobre papel claro el render oscuro de Blender no sirve):
+  - Neón: filamento azul `#1499ff` sin tone mapping y un halo translúcido alrededor.
+  - Cristal: shader propio (`glassMaterial.ts`) con borde por Fresnel (casi transparente en
+    el centro, más opaco y claro en los bordes) y una franja vertical de brillo que hace de
+    reflejo. Se pinta antes la cara trasera, más tenue, y después la delantera.
+  - Tinte `#4fb8c4`, del `TINTE` del script algo más oscuro para que se lea sobre el papel.
+- **Coste**: lienzo propio pequeño (≈ 150 × 300 px), `frameloop="demand"` (solo dibuja al
+  cambiar el scroll de la lista y solo invalida su propio lienzo), chunk diferido de 2 KB
+  gzip que reutiliza `vendor-three`, montaje tras el load y sin WebGL o con GPU tier 0 no
+  aparece. Mismo patrón que `RunnerLayer`.
+
+Archivos: `ProcessTube.tsx` (montaje y condiciones), `TubeCanvas.tsx` (lienzo y scroll),
+`GlassTube.tsx` (mallas y materiales), `glassMaterial.ts`, `tube.config.ts`.
+Tests: `ProcessTube.test.tsx` (decorativo, carga diferida, sin WebGL/GPU, reduced-motion).

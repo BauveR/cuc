@@ -11,15 +11,16 @@ export const TUBE = {
   neonRadius: 1.1,
   mesh: { sides: 40, bendSteps: 28, capSteps: 8 },
   glass: {
-    tint: '#73d9e0', // (0.45, 0.85, 0.88) del script
-    ior: 1.5,
-    roughness: 0.04,
-    opacity: 0.32,
+    tint: '#4fb8c4', // (0.45, 0.85, 0.88) del script, algo más oscuro para leerse sobre papel
+    /** Opacidad del centro, extra en los bordes (Fresnel) y franja de brillo. */
+    base: 0.06,
+    edge: 0.75,
+    streak: 0.9,
   },
-  neon: { color: '#1499ff', glow: 0.22, glowRadius: 2.6 },
-  /** Vueltas completas sobre su eje mientras la sección cruza la pantalla. */
+  neon: { color: '#1499ff', glow: 0.12, glowRadius: 2.2 },
+  /** Vueltas completas sobre su eje mientras pasan los pasos (empieza y acaba de frente). */
   turns: 1,
-  /** Giro inicial (rad): de tres cuartos, para que se lea el volumen. */
-  restAngle: -0.6,
+  /** Giro en reposo (reduced-motion y antes de empezar): de frente, se lee el monograma. */
+  restAngle: 0,
   camera: { fov: 30, z: 5.2 },
 } as const
