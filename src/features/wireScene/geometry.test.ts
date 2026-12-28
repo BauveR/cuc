@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cameraZ, seeded, streakSegments, trackSegments } from './geometry'
+import { cameraZ, seeded, sphereSegments, streakSegments, trackSegments } from './geometry'
 import { WIRE } from './wire.config'
 
 /** Segmentos de 6 números → [[x1,y1,z1],[x2,y2,z2]]. */
@@ -50,11 +50,24 @@ describe('geometría de la escena de líneas', () => {
     expect(cameraZ(Number.NaN)).toBe(WIRE.travel.from)
   })
 
-  it('cajas apoyadas en la pista y dentro del recorrido de la cámara', () => {
-    for (const [, z, w, h, d] of WIRE.boxes) {
-      expect(Math.min(w, h, d)).toBeGreaterThan(0)
+  it('esferas de tamaños y alturas variados, sobre el suelo y dentro del recorrido', () => {
+    const radii = WIRE.spheres.map(([, , r]) => r)
+    expect(Math.max(...radii) / Math.min(...radii)).toBeGreaterThanOrEqual(5)
+    expect(new Set(WIRE.spheres.map(([, , , lift]) => lift)).size).toBeGreaterThanOrEqual(8)
+    for (const [x, z, r, lift] of WIRE.spheres) {
+      expect(r).toBeGreaterThan(0)
+      expect(lift).toBeGreaterThanOrEqual(0)
+      // La cámara avanza por x = 0 a la altura camera.y: no atraviesa ninguna esfera.
+      expect(Math.hypot(x, r + lift - WIRE.camera.y)).toBeGreaterThan(r + 0.3)
       expect(z).toBeLessThan(WIRE.travel.from)
       expect(z).toBeGreaterThan(WIRE.track.to)
     }
+  })
+
+  it('esfera unitaria: todos los puntos a radio 1, con meridianos y paralelos completos', () => {
+    const { meridians, parallels, steps } = WIRE.sphere
+    const segs = segments(sphereSegments())
+    expect(segs).toHaveLength((meridians + parallels) * steps)
+    for (const point of segs.flat()) expect(Math.hypot(...(point as [number, number, number]))).toBeCloseTo(1, 6)
   })
 })

@@ -45,6 +45,27 @@ export const streakSegments = ({ count, radius, length, from, to, seed } = WIRE.
   return out
 }
 
+/**
+ * Esfera unitaria en alambre: meridianos (polo a polo) y paralelos (sin los
+ * polos). Cada circunferencia se divide en `steps` segmentos.
+ */
+export const sphereSegments = ({ meridians, parallels, steps } = WIRE.sphere): number[] => {
+  const out: number[] = []
+  const ring = (point: (t: number) => readonly [number, number, number], arc: number) => {
+    for (let i = 0; i < steps; i++) out.push(...point((arc * i) / steps), ...point((arc * (i + 1)) / steps))
+  }
+  for (let m = 0; m < meridians; m++) {
+    const phi = (Math.PI * 2 * m) / meridians
+    ring((t) => [Math.sin(t) * Math.cos(phi), Math.cos(t), Math.sin(t) * Math.sin(phi)], Math.PI)
+  }
+  for (let p = 1; p <= parallels; p++) {
+    const theta = (Math.PI * p) / (parallels + 1)
+    const [y, r] = [Math.cos(theta), Math.sin(theta)]
+    ring((t) => [Math.cos(t) * r, y, Math.sin(t) * r], Math.PI * 2)
+  }
+  return out
+}
+
 /** Posición z de la cámara para un progreso de scroll 0..1. */
 export const cameraZ = (progress: number, { from, to } = WIRE.travel): number => {
   const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0))

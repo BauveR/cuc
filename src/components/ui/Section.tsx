@@ -2,18 +2,21 @@ import type { ReactNode } from 'react'
 import type { SectionId } from '@/content/site'
 import { cx } from '@/lib/cx'
 
-export type SectionTone = 'transparent' | 'paper' | 'surface' | 'inverse'
+export type SectionTone = 'transparent' | 'paper' | 'surface' | 'inverse' | 'night'
 
 /**
  * Sobre la escena de líneas (fondo fijo): papel = transparente y superficie =
  * translúcida, para que la escena siga viéndose al avanzar. Inverso, opaco:
- * las líneas son de tinta y no se verían sobre él (pausa visual).
+ * las líneas son de tinta y no se verían sobre él (pausa visual). Noche: al
+ * llegar, la escena entera pasa a azul con líneas blancas.
  */
 const TONES: Readonly<Record<SectionTone, string>> = {
   transparent: '',
   paper: 'text-ink',
   surface: 'bg-surface/50 text-ink',
   inverse: 'bg-inverse text-on-inverse',
+  // Transparente: el fondo azul lo pone la escena (useNightZones); el texto se invierte en index.css.
+  night: 'text-ink',
 }
 
 interface SectionProps {
