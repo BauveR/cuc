@@ -43,3 +43,14 @@ hacia fuera y tope de vértices.
 Archivos: `ProcessTube.tsx` (montaje y condiciones), `TubeCanvas.tsx` (lienzo y scroll),
 `GlassTube.tsx` (mallas y materiales), `glassMaterial.ts`, `tube.config.ts`.
 Tests: `ProcessTube.test.tsx` (decorativo, carga diferida, sin WebGL/GPU, reduced-motion).
+
+## Ajuste · Centrado y luz del neón
+
+- Más grande (`clamp(15rem, 48vh, 30rem)` de alto) y centrado en la columna.
+- Filamento más luminoso: núcleo casi blanco `#e8f6ff` (sin depthTest, brilla a través
+  del filamento azul `#2ea6ff`), como un neón real, que es más claro en el centro.
+- La luz sale del objeto:
+  - el cristal se tiñe por dentro con el azul del neón (`glass.inner`);
+  - en el papel hay un charco de luz difuso (gradiente radial con blur detrás del lienzo)
+    y un halo que sigue la silueta mientras gira (doble `drop-shadow` del lienzo).
+  Todo es CSS sobre el lienzo, así que no añade pasadas de render ni postprocesado.

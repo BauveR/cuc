@@ -18,6 +18,8 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uTint;
+  uniform vec3 uNeon;
+  uniform float uInner;
   uniform float uBase;
   uniform float uEdge;
   uniform float uStreak;
@@ -28,8 +30,9 @@ const fragmentShader = /* glsl */ `
     if (!gl_FrontFacing) n = -n;
     float fresnel = pow(1.0 - clamp(abs(dot(n, normalize(vView))), 0.0, 1.0), 2.5);
     float streak = smoothstep(0.35, 0.5, n.x) * (1.0 - smoothstep(0.5, 0.68, n.x)) * smoothstep(0.0, 0.4, n.z);
-    vec3 color = mix(uTint, vec3(1.0), fresnel * 0.45 + streak * uStreak);
-    float alpha = clamp(uBase + fresnel * uEdge + streak * uStreak * 0.8, 0.0, 1.0);
+    float lit = (1.0 - fresnel) * uInner; // el neón ilumina el cristal desde dentro
+    vec3 color = mix(mix(uTint, uNeon, lit), vec3(1.0), fresnel * 0.45 + streak * uStreak);
+    float alpha = clamp(uBase + lit * 0.15 + fresnel * uEdge + streak * uStreak * 0.8, 0.0, 1.0);
     gl_FragColor = vec4(color, alpha);
   }
 `
@@ -42,10 +45,13 @@ export interface GlassOptions {
   readonly edge: number
   /** Intensidad de la franja de brillo (0 = sin ella). */
   readonly streak: number
+  /** Color y fuerza de la luz del neón sobre el cristal (0 = sin teñir). */
+  readonly neon: string
+  readonly inner: number
   readonly side: Side
 }
 
-export const createGlassMaterial = ({ tint, base, edge, streak, side }: GlassOptions): ShaderMaterial =>
+export const createGlassMaterial = ({ tint, base, edge, streak, neon, inner, side }: GlassOptions): ShaderMaterial =>
   new ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -54,6 +60,8 @@ export const createGlassMaterial = ({ tint, base, edge, streak, side }: GlassOpt
       uBase: { value: base },
       uEdge: { value: edge },
       uStreak: { value: streak },
+      uNeon: { value: new Color(neon) },
+      uInner: { value: inner },
     },
     side,
     transparent: true,

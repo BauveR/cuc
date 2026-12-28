@@ -38,7 +38,7 @@ export function ProcessSection({ content }: ProcessSectionProps) {
           <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
           <StepCounter active={active ?? steps.length - 1} total={steps.length} />
           {/* Solo ≥ md: aquí la columna va fija y el tubo gira mientras pasan los pasos. */}
-          <ProcessTube trigger={list} className="hidden h-(--tube-h) w-[calc(var(--tube-h)*48/98)] [--tube-h:clamp(13rem,40vh,25rem)] md:block" />
+          <ProcessTube trigger={list} className="hidden h-(--tube-h) w-[calc(var(--tube-h)*48/98)] self-center [--tube-h:clamp(15rem,48vh,30rem)] md:block" />
         </div>
         <div className="relative md:col-span-7">
           <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-ink/15" />

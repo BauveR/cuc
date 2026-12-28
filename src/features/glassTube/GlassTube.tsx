@@ -20,28 +20,29 @@ interface GlassTubeProps {
 }
 
 /**
- * Filamento de neón, halo suave y cristal (cara trasera más tenue, luego la
+ * Núcleo blanco, filamento de neón, halo suave y cristal teñido por su luz (cara trasera más tenue, luego la
  * delantera: el orden evita cortes en la transparencia). Gira sobre su eje
  * vertical: TUBE.turns vueltas a lo largo de los pasos.
  */
 export function GlassTube({ progress }: GlassTubeProps) {
   const group = useRef<Group>(null)
-  const [glass, neon, glow] = useMemo(
-    () => [geometry(TUBE.radius), geometry(TUBE.neonRadius), geometry(TUBE.neon.glowRadius)],
+  const [glass, neon, core, glow] = useMemo(
+    () => [geometry(TUBE.radius), geometry(TUBE.neonRadius), geometry(TUBE.coreRadius), geometry(TUBE.neon.glowRadius)],
     [],
   )
   const [back, front] = useMemo(() => {
-    const { tint, base, edge, streak } = TUBE.glass
+    const { tint, base, edge, streak, inner } = TUBE.glass
+    const neon = TUBE.neon.color
     return [
-      createGlassMaterial({ tint, base: base * 0.5, edge: edge * 0.4, streak: 0, side: BackSide }),
-      createGlassMaterial({ tint, base, edge, streak, side: FrontSide }),
+      createGlassMaterial({ tint, base: base * 0.5, edge: edge * 0.4, streak: 0, neon, inner, side: BackSide }),
+      createGlassMaterial({ tint, base, edge, streak, neon, inner, side: FrontSide }),
     ]
   }, [])
-  const blue = useMemo(() => new Color(TUBE.neon.color), [])
+  const [blue, white] = useMemo(() => [new Color(TUBE.neon.color), new Color(TUBE.neon.core)], [])
 
   useEffect(
-    () => () => [glass, neon, glow, back, front].forEach((resource) => resource.dispose()),
-    [glass, neon, glow, back, front],
+    () => () => [glass, neon, core, glow, back, front].forEach((resource) => resource.dispose()),
+    [glass, neon, core, glow, back, front],
   )
 
   useFrame(() => {
@@ -53,11 +54,15 @@ export function GlassTube({ progress }: GlassTubeProps) {
       <mesh geometry={neon} renderOrder={0}>
         <meshBasicMaterial color={blue} toneMapped={false} />
       </mesh>
-      <mesh geometry={glow} renderOrder={1}>
+      {/* Sin depthTest: el núcleo brilla a través del filamento que lo envuelve. */}
+      <mesh geometry={core} renderOrder={1}>
+        <meshBasicMaterial color={white} depthTest={false} toneMapped={false} />
+      </mesh>
+      <mesh geometry={glow} renderOrder={2}>
         <meshBasicMaterial color={blue} transparent opacity={TUBE.neon.glow} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh geometry={glass} material={back} renderOrder={2} />
-      <mesh geometry={glass} material={front} renderOrder={3} />
+      <mesh geometry={glass} material={back} renderOrder={3} />
+      <mesh geometry={glass} material={front} renderOrder={4} />
     </group>
   )
 }
