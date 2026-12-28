@@ -1,4 +1,4 @@
-import { PMREMGenerator, Vector3, type WebGLRenderTarget, type WebGLRenderer } from 'three'
+import { PMREMGenerator, Vector3, Vector4, type WebGLRenderTarget, type WebGLRenderer } from 'three'
 import type { DavidScene } from './mountScene'
 
 /** Desde dónde se fotografía el entorno y en cuántos momentos del recorrido. */
@@ -18,6 +18,11 @@ export interface EnvironmentConfig {
  * sol y los neones en vez de un estudio genérico. Devuelve la limpieza.
  */
 export const bakeEnvironment = (gl: WebGLRenderer, david: DavidScene, config: EnvironmentConfig): (() => void) => {
+  // El horneado (y el Reflector, que se dibuja dentro) toca viewport y tijera
+  // del renderer: sin restaurarlos, parte del lienzo deja de redibujarse.
+  const viewport = gl.getViewport(new Vector4())
+  const scissor = gl.getScissor(new Vector4())
+  const scissorTest = gl.getScissorTest()
   const pmrem = new PMREMGenerator(gl)
   const position = new Vector3(...config.position)
   const targets: WebGLRenderTarget[] = []
@@ -30,6 +35,10 @@ export const bakeEnvironment = (gl: WebGLRenderer, david: DavidScene, config: En
     config.intensity,
   )
   david.update(0)
+  gl.setRenderTarget(null)
+  gl.setViewport(viewport)
+  gl.setScissor(scissor)
+  gl.setScissorTest(scissorTest)
   return () => {
     david.setEnvironments([], 0)
     for (const t of targets) t.dispose()

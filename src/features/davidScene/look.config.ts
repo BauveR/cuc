@@ -1,4 +1,5 @@
 import type { DavidSceneId } from './david.config'
+import type { GodRaysConfig } from './godRays'
 
 /** Gradación de color de una escena (se aplica tras el bloom). */
 export interface Grade {
@@ -29,6 +30,8 @@ export interface Bloom {
 export interface Look {
   readonly bloom: Bloom
   readonly grade: Grade
+  /** Rayos de luz volumétrica desde el sol (solo synthwave). */
+  readonly godRays?: GodRaysConfig
 }
 
 /**
@@ -50,6 +53,7 @@ export const LOOKS: Record<DavidSceneId, Look> = {
   },
   synthwave: {
     bloom: { strength: 0.6, radius: 0.45, threshold: 1.05 },
+    godRays: { source: [0.25, 5.1, -52], strength: 2.4, decay: 0.97, density: 0.6, threshold: 1.2, radius: 0.22 },
     grade: {
       exposure: 1.0,
       contrast: 1.14,

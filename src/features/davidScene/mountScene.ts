@@ -1,10 +1,13 @@
-import { PerspectiveCamera, Scene, type Material, type Texture, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial, type Object3D } from 'three'
+import { PerspectiveCamera, Scene, type Object3D, type Texture } from 'three'
 import { DAVID, DAVID_SCENES, type DavidSceneId } from './david.config'
+import { createLightCones } from './lightCones'
+import { prepareModel, release } from './modelPrep'
 import { createMirrorFloor } from './mirrorFloor'
 import { REFLECTIONS } from './reflections.config'
 import { officeRig, synthRig } from './rigs'
 import { createOfficeSky, createSynthSky } from './sky'
 import { fovFor } from './timeline'
+import { createHaze, VOLUMETRIC } from './volumetric.config'
 
 /** Una escena del David lista para dibujar con su propia cámara. */
 export interface DavidScene {
@@ -23,21 +26,6 @@ export interface DavidScene {
   readonly dispose: () => void
 }
 
-/** Oculta los nodos de `hidden`; sombras solo en la oficina; pantallas y sol (sin luz, color por vértice) más brillantes. */
-const prepareModel = (model: Object3D, shadows: boolean, hidden: readonly string[]): void => {
-  model.traverse((o) => {
-    if (hidden.includes(o.name)) o.visible = false
-    const mesh = o as Mesh
-    if (!mesh.isMesh) return
-    const mat = mesh.material as Material
-    if (shadows) mesh.castShadow = mesh.receiveShadow = !mat.transparent
-    const basic = mat as MeshBasicMaterial
-    if (basic.isMeshBasicMaterial) basic.color.setScalar(DAVID.glow)
-    const tweak = DAVID.materials[mat.name]
-    if (tweak) (mat as MeshStandardMaterial).roughness = tweak.roughness
-  })
-}
-
 /**
  * Monta cielo, luces y cámara (port de escenasDavid.ts) alrededor de la
  * geometría del GLB, en una Scene propia: las dos escenas comparten origen.
@@ -52,7 +40,14 @@ export const mountDavidScene = (id: DavidSceneId, model: Object3D): DavidScene =
 
   const scene = new Scene()
   const mirror = REFLECTIONS[id].mirror
-  const extras = [sky, ...rig.lights, ...(mirror ? [createMirrorFloor(mirror)] : [])]
+  const { cones, haze } = VOLUMETRIC[id]
+  const extras = [
+    sky,
+    ...rig.lights,
+    ...(mirror ? [createMirrorFloor(mirror)] : []),
+    ...(cones ? createLightCones(model, cones) : []),
+  ]
+  scene.fog = haze ? createHaze(haze) : null
   let environments: readonly Texture[] = []
   const update = (progress: number) => {
     const p = Math.min(1, Math.max(0, progress))
@@ -77,9 +72,7 @@ export const mountDavidScene = (id: DavidSceneId, model: Object3D): DavidScene =
     attach: () => void scene.add(...extras, model),
     dispose: () => {
       scene.remove(...extras, model)
-      sky.geometry.dispose()
-      sky.material.dispose()
-      for (const o of extras.slice(1)) (o as { dispose?: () => void }).dispose?.()
+      for (const o of extras) release(o)
     },
   }
 }
