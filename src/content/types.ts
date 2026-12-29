@@ -19,8 +19,10 @@ import type { SeoContent, Service, ServicePage, TrustContent } from './service-t
 export type * from './section-types.ts'
 export type * from './service-types.ts'
 export type * from './layout-types.ts'
+export type * from './plans-types.ts'
 export type * from './contact-types.ts'
 import type { FooterContent, LayoutContent, MediaContent } from './layout-types.ts'
+import type { PlansContent } from './plans-types.ts'
 
 export const LOCALES = ['es'] as const // añadir 'ca' | 'en' cuando existan
 export type Locale = (typeof LOCALES)[number]
@@ -70,6 +72,8 @@ export interface SiteContent {
   readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }
   readonly cases: WithItems<CaseStudy> & { readonly labels: CaseLabels }
   readonly trust: TrustContent
+  /** Planes con precio (importes del gestor de presupuestos). */
+  readonly plans: PlansContent
   /** Una página por servicio, con su propia URL. */
   readonly pages: readonly ServicePage[]
   readonly cta: CtaContent

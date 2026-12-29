@@ -1,6 +1,7 @@
 import type { SiteContent } from '@/content/site'
 import { CasesSection } from '@/sections/CasesSection'
 import { IntroSection } from '@/sections/IntroSection'
+import { PlansSection } from '@/sections/PlansSection'
 import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
 import { SeoSection } from '@/sections/SeoSection'
@@ -25,6 +26,7 @@ export function Home({ content }: HomeProps) {
       <SeoSection content={content.seo} />
       <WhySection content={content.why} imageAlt={media.fishes} />
       <ServicesSection content={content.services} pages={content.pages} />
+      <PlansSection content={content.plans} />
       <ProcessSection content={content.process} />
       <SectorsSection content={content.sectors} media={media} />
       <CasesSection content={content.cases} image={{ id: 'team', alt: media.team }} />

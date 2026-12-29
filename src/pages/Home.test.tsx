@@ -14,6 +14,7 @@ describe('<Home />', () => {
       SECTION_IDS.seo,
       SECTION_IDS.why,
       SECTION_IDS.services,
+      SECTION_IDS.plans,
       SECTION_IDS.process,
       SECTION_IDS.sectors,
       SECTION_IDS.cases,
