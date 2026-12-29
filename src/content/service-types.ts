@@ -1,4 +1,4 @@
-/** Tipos de las secciones de oferta: Servicios y SEO. Ver contrato en types.ts. */
+/** Tipos de las secciones de oferta: Servicios, SEO y Confianza. Ver contrato en types.ts. */
 import type { SectionHeading } from './types.ts'
 
 type Text = string
@@ -27,4 +27,18 @@ export interface SeoContent extends SectionHeading {
   readonly items: List<SeoPoint>
   /** Aviso honesto al pie (sin promesas de posición). */
   readonly note: Text
+}
+
+/** Compromiso de la propuesta de valor: título corto + explicación. */
+export interface TrustPoint {
+  readonly id: string
+  readonly title: Text
+  readonly description: Text
+}
+
+/** Confianza: sin entradilla, solo titular y compromisos. */
+export interface TrustContent {
+  readonly eyebrow: Text
+  readonly title: Text
+  readonly items: List<TrustPoint>
 }

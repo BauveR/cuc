@@ -14,7 +14,7 @@ import type {
   SectorCities,
   Highlight,
 } from './section-types.ts'
-import type { SeoContent, Service } from './service-types.ts'
+import type { SeoContent, Service, TrustContent } from './service-types.ts'
 
 export type * from './section-types.ts'
 export type * from './service-types.ts'
@@ -68,6 +68,7 @@ export interface SiteContent {
   readonly process: SectionHeading & { readonly steps: readonly ProcessStep[] }
   readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }
   readonly cases: WithItems<CaseStudy> & { readonly labels: CaseLabels }
+  readonly trust: TrustContent
   readonly cta: CtaContent
   readonly contact: ContactContent
   readonly layout: LayoutContent

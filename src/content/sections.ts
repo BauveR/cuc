@@ -13,6 +13,7 @@ export const SECTION_IDS = {
   sectors: 'sectores',
   cases: 'casos',
   plans: 'planes',
+  trust: 'confianza',
   contact: 'contacto',
 } as const
 
