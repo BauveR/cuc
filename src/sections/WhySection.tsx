@@ -38,7 +38,7 @@ export function WhySection({ content, imageAlt }: WhySectionProps) {
   useStepRelay(trackRef)
 
   return (
-    // Con escena, sin margen inferior: lo siguiente (vídeo de Integraciones)
+    // Con escena, sin margen inferior: lo siguiente (escena 3D de Servicios)
     // entra justo cuando se suelta el último paso.
     <Section id={SECTION_IDS.why} labelledBy={TITLE_ID} className="motion-safe:lg:pb-0">
       <div ref={trackRef} data-fish-track className="motion-safe:lg:h-[700svh]">

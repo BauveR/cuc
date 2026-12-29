@@ -9,7 +9,6 @@ export const layout: LayoutContent = {
     { label: 'Servicios', href: anchor(SECTION_IDS.services) },
     // Planes: su sección llega más adelante (el enlace va ya en el menú).
     { label: 'SEO', href: anchor(SECTION_IDS.seo) },
-    { label: 'Integraciones', href: anchor(SECTION_IDS.integrations) },
     { label: 'Proceso', href: anchor(SECTION_IDS.process) },
     { label: 'Sectores', href: anchor(SECTION_IDS.sectors) },
     { label: 'Planes', href: anchor(SECTION_IDS.plans) },

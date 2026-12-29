@@ -1,6 +1,5 @@
 import type { SiteContent } from '@/content/site'
 import { CasesSection } from '@/sections/CasesSection'
-import { IntegrationsSection } from '@/sections/IntegrationsSection'
 import { IntroSection } from '@/sections/IntroSection'
 import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
@@ -13,16 +12,19 @@ interface HomeProps {
   readonly content: SiteContent
 }
 
-/** Home: compone las secciones en orden a partir del contenido tipado. */
+/**
+ * Home: compone las secciones en orden a partir del contenido tipado.
+ * Integraciones no se muestra de momento (se recolocará); sigue en las
+ * páginas de servicio que la piden.
+ */
 export function Home({ content }: HomeProps) {
   const { media } = content
   return (
     <>
       <IntroSection content={content.hero} />
-      <ServicesSection content={content.services} pages={content.pages} />
       <SeoSection content={content.seo} />
       <WhySection content={content.why} imageAlt={media.fishes} />
-      <IntegrationsSection content={content.integrations} />
+      <ServicesSection content={content.services} pages={content.pages} />
       <ProcessSection content={content.process} />
       <SectorsSection content={content.sectors} media={media} />
       <CasesSection content={content.cases} image={{ id: 'team', alt: media.team }} />
