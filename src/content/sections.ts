@@ -5,6 +5,8 @@
 export const SECTION_IDS = {
   main: 'contenido',
   intro: 'inicio',
+  /** Cabecera de una página de servicio (en lugar de la portada). */
+  service: 'servicio',
   services: 'servicios',
   why: 'por-que',
   seo: 'seo',

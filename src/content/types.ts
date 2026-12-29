@@ -14,7 +14,7 @@ import type {
   SectorCities,
   Highlight,
 } from './section-types.ts'
-import type { SeoContent, Service, TrustContent } from './service-types.ts'
+import type { SeoContent, Service, ServicePage, TrustContent } from './service-types.ts'
 
 export type * from './section-types.ts'
 export type * from './service-types.ts'
@@ -69,6 +69,8 @@ export interface SiteContent {
   readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }
   readonly cases: WithItems<CaseStudy> & { readonly labels: CaseLabels }
   readonly trust: TrustContent
+  /** Una página por servicio, con su propia URL. */
+  readonly pages: readonly ServicePage[]
   readonly cta: CtaContent
   readonly contact: ContactContent
   readonly layout: LayoutContent

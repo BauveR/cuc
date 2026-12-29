@@ -10,6 +10,7 @@ import { cases } from './cases.ts'
 import { contact } from './contact.ts'
 import { cta } from './cta.ts'
 import { trust } from './trust.ts'
+import { pages } from './pages.ts'
 import { footer, layout } from './layout.ts'
 import { media } from './media.ts'
 
@@ -37,6 +38,7 @@ export const es: SiteContent = {
   sectors,
   cases,
   trust,
+  pages,
   cta,
   contact,
   layout,

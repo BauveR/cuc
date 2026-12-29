@@ -1,4 +1,4 @@
-/** Tipos de las secciones de oferta: Servicios, SEO y Confianza. Ver contrato en types.ts. */
+/** Tipos de la oferta: Servicios, SEO, Confianza y páginas por servicio. Ver contrato en types.ts. */
 import type { SectionHeading } from './types.ts'
 
 type Text = string
@@ -41,4 +41,20 @@ export interface TrustContent {
   readonly eyebrow: Text
   readonly title: Text
   readonly items: List<TrustPoint>
+}
+
+/** Secciones de la home que una página de servicio puede reutilizar. */
+export type RelatedSection = 'why' | 'seo' | 'integrations' | 'sectors'
+
+/** Página propia de un servicio (/desarrollo-web…): su URL y lo que ve Google. */
+export interface ServicePage {
+  readonly id: ServiceId
+  /** Ruta con barra inicial y sin barra final: /desarrollo-web. */
+  readonly path: `/${string}`
+  /** Título en Google (≤ 60 caracteres). */
+  readonly title: Text
+  /** Descripción en Google (≤ 160 caracteres). */
+  readonly description: Text
+  /** Secciones de la home que se muestran tras la cabecera, en orden. */
+  readonly related: List<RelatedSection>
 }

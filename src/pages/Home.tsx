@@ -20,7 +20,7 @@ export function Home({ content }: HomeProps) {
   return (
     <>
       <IntroSection content={content.hero} />
-      <ServicesSection content={content.services} />
+      <ServicesSection content={content.services} pages={content.pages} />
       <SeoSection content={content.seo} />
       <WhySection content={content.why} imageAlt={media.mirror} />
       <IntegrationsSection content={content.integrations} />
