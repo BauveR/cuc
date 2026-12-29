@@ -1,6 +1,6 @@
 import type { ImageId } from '@/content/site'
 import { cx } from '@/lib/cx'
-import { IMAGES, imageSrcSet, imageUrl } from './images'
+import { IMAGES, fallbackWidth, imageSrcSet, imageUrl } from './images'
 
 interface ResponsiveImageProps {
   readonly id: ImageId
@@ -22,7 +22,7 @@ export function ResponsiveImage({ id, alt, sizes, className }: ResponsiveImagePr
     <picture>
       <source type="image/avif" srcSet={imageSrcSet(id, 'avif')} sizes={sizes} />
       <img
-        src={imageUrl(id, 1280, 'webp')}
+        src={imageUrl(id, fallbackWidth(id), 'webp')}
         srcSet={imageSrcSet(id, 'webp')}
         sizes={sizes}
         alt={alt}

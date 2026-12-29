@@ -32,6 +32,11 @@ igualmente por buena práctica y trazabilidad.
   (`media-src/fishes.png`) y recortada pez a pez con `scripts/split-fishes.py`
   (ver `docs/83-why-fishes.md`).
 
+- `public/images/plate-*`: lámina «Plate 20» (langosta y conchas de nautilo),
+  recoloreada en violeta (`media-src/pdia-…png`), 640 y 1157 px sin metadatos
+  (ver `docs/85-closing-section.md`).
+  TODO(créditos): confirmar obra, autor y licencia de la lámina original.
+
 ## Vídeo
 
 - `public/video/hero-*`: grabación propia del responsable del proyecto,

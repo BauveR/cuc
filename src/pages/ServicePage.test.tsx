@@ -14,7 +14,7 @@ describe('<ServicePage />', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(service.claim)
     const ids = [...container.querySelectorAll('section')].map((s) => s.id)
-    expect(ids).toEqual([SECTION_IDS.service, SECTION_IDS.seo, SECTION_IDS.process, SECTION_IDS.trust, SECTION_IDS.contact])
+    expect(ids).toEqual([SECTION_IDS.service, SECTION_IDS.seo, SECTION_IDS.process, SECTION_IDS.contact])
   })
 
   it('pone su título y descripción en el documento', () => {
