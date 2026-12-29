@@ -10,11 +10,12 @@ import { supportsWebGL } from '@/lib/webgl'
 const RunnerCanvas = lazy(() => import('./RunnerCanvas'))
 
 /**
- * Capa fija de toda la página con el personaje 3D (gominola que corre tras
- * el cursor y salta con un clic). Fija para poder pasar de una sección a
- * otra; su suelo se ata a la sección donde está (ver stage.ts). En el hero va
- * encima del fondo de líneas y debajo del titular; al caer en otra sección
- * sube por encima del contenido (sobre la foto), bajo el header (z-40).
+ * Capa fija de toda la página con el personaje 3D (burbuja que camina tras
+ * el cursor en el hero y salta con un clic; en Nuestro método flota en
+ * gravedad cero). Fija para poder pasar de una sección a otra; se ata a la
+ * sección donde está (ver stage.ts). En el hero va encima del fondo de líneas
+ * y debajo del titular; flotando sube por encima del contenido, bajo el
+ * header (z-40).
  * Decorativa: aria-hidden y sin eventos propios (no tapa clics).
  * - Se monta tras el load (no compite con el LCP: el titular es texto).
  * - Sin WebGL o GPU sin capacidad: no aparece.

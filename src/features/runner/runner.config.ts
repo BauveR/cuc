@@ -17,29 +17,31 @@ export const RUNNER = {
   /** Distancia mínima al objetivo para considerarse en marcha. */
   arrive: 0.05,
   /**
-   * Viaje entre secciones. Suelo = línea a `ground` (0 arriba, 1 abajo) del
-   * elemento `anchor` de la sección (o de la sección entera).
-   * Hero: 0.654 = donde caía y = 0 cuando el lienzo era la sección.
-   * `drops`: secciones en las que cae después (por ahora, Servicios: de pie
-   * justo donde termina la foto, ground 1). Activa cuando su borde superior pasa
+   * Viaje entre secciones. Hero: el suelo es una línea a `ground` (0 arriba,
+   * 1 abajo) de la sección y se va con ella al hacer scroll, como contenido.
+   * `drops`: sección en la que entra flotando (Nuestro método); su punto de
+   * reposo está a `ground` de `anchor`. Activa cuando su borde superior pasa
    * `activeAt` de la pantalla.
    */
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
-  drops: [{ id: SECTION_IDS.why, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
+  drops: [{ id: SECTION_IDS.why, anchor: '[data-runner-ground]', ground: 0.5, activeAt: 0.15 }],
   /**
-   * Fuera del hero se ve a `dropSize` de su tamaño (encoge al caer, a
-   * `sizeRate` por segundo: ~0.5 al aterrizar). Vuelta: vuela del suelo de
-   * la sección al del hero en `flyTime` s, creciendo, y se posa con un
-   * pequeño salto de `plop` unidades; sale cuando el suelo del hero está ya
-   * a `returnAt` (fracción desde arriba) de la pantalla, para verlo llegar.
+   * Fuera del hero se ve a `dropSize` (cambia a `sizeRate` por segundo). Vuelve
+   * al hero cuando su suelo está ya a `returnAt` (fracción desde arriba) de la
+   * pantalla y se posa con un saltito de `plop` unidades.
    */
-  journey: { dropSize: 0.5, sizeRate: 4, flyTime: 1.1, plop: 0.12, returnAt: 0.3 },
+  journey: { dropSize: 0.5, sizeRate: 3, plop: 0.12, returnAt: 0.3 },
   /**
-   * Salida del hero al bajar (fracciones de su altura ya scrolleadas):
-   * empieza en `start` (el suelo se queda ahí) y acaba en `end`, a `depth`
-   * unidades hacia el fondo.
+   * Flotación (gravedad cero): muelle hacia el cursor `pull` con poco
+   * rozamiento `drag` (se pasa y vuelve), tope de velocidad, deriva `bob`,
+   * giro sobre su eje `spin` (rad/s; más al moverse: `spinGain`), inclinación
+   * por velocidad `tilt`, bajada al entrar `enter`, "nado" de la animación
+   * `swim`, apertura de brazos `arms` y distancia de llegada al hero `arrive`.
    */
-  exit: { start: 0.03, end: 0.5, depth: 14 },
+  float: {
+    pull: 1.6, drag: 1.3, maxSpeed: 2.6, bob: 0.08, spin: 0.6, spinGain: 0.5, tilt: 0.28,
+    enter: 0.8, swim: 0.25, arms: 1.2, arrive: 0.08,
+  },
   camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
   jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012 },
   /** Muelles: rigidez k y amortiguación d. */

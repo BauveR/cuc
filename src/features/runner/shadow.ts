@@ -10,10 +10,6 @@ export class GroundShadow extends Mesh<PlaneGeometry, ShadowMaterial> {
     this.receiveShadow = true
   }
 
-  fade(amount: number): void {
-    this.material.opacity = OPACITY * amount
-  }
-
   release(): void {
     this.geometry.dispose()
     this.material.dispose()

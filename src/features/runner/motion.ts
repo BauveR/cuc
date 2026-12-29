@@ -49,9 +49,9 @@ export class RunnerMotion {
     this.launchIn = J.delay
   }
 
-  /** Cae desde `height` sobre el suelo (entrada en una sección): mismo "splat" al aterrizar. */
-  drop(height: number): void {
-    Object.assign(this, { y: height, velY: 0, airborne: height > 0, launchIn: -1 })
+  /** Cae desde `height` sobre el suelo en `x` (al posarse en el hero): mismo "splat" al aterrizar. */
+  drop(height: number, x = this.x): void {
+    Object.assign(this, { x, targetX: x, y: height, velY: 0, airborne: height > 0, launchIn: -1 })
   }
 
   step(dt: number): RunnerPose {

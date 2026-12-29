@@ -1,6 +1,8 @@
 import { Group, type Camera } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { ExitRun } from './exitRun'
+import { RunnerBody } from './body'
+import { SpaceFloat } from './float'
+import { floatTarget, SIDE } from './floatTarget'
 import { FloorProjector } from './floor'
 import { ArmGestures } from './gestures'
 import { createJellyUniforms } from './jellyMaterial'
@@ -13,26 +15,19 @@ import { GroundShadow } from './shadow'
 import type { StageRead } from './stage'
 import type { RunnerInput } from './usePointerInput'
 
-const { sun } = RUNNER.lights
-/** Margen sobre el borde superior desde el que cae, y a los lados (medio cuerpo: en móvil no se sale). */
-const ABOVE = 0.15
-const SIDE = 0.35
-/** Sin animación (reduced-motion) no corre al fondo: pose normal. */
-const STILL = { z: 0, away: 0, fade: 1, timeScale: 0 }
+const { lights, float: F, journey: J } = RUNNER
 
 /**
- * Personaje + luces + sombra, fuera de React. `tick`: Journey decide la fase
- * y el suelo; física, salida al fondo, tamaño y gestos. Devuelve si debe ir
- * por encima del contenido.
+ * Personaje + luces + sombra, fuera de React. Journey decide la fase: en el hero camina
+ * (RunnerMotion), fuera flota en gravedad cero (SpaceFloat). `tick` dice si va sobre el contenido.
  */
 export class RunnerController {
-  /** Raíz para la escena (su y = suelo): luces + sombra + holder (posición/giro) → jelly (deformación). */
+  /** Raíz para la escena (su y = suelo): luces + sombra + cuerpo. */
   readonly group = new Group()
-  private readonly holder = new Group()
-  private readonly jelly = new Group()
+  private readonly body: RunnerBody
   private readonly uniforms = createJellyUniforms()
   private readonly motion = new RunnerMotion()
-  private readonly exit = new ExitRun()
+  private readonly space = new SpaceFloat()
   private readonly journey = new Journey()
   private readonly lights = new RunnerLights()
   private readonly floor = new FloorProjector()
@@ -40,56 +35,61 @@ export class RunnerController {
   /** Gestos de los brazos (saludo, aire): `arms.greet()` saluda. */
   readonly arms: ArmGestures
   private readonly shadow = new GroundShadow()
-  private height = 0
+  private arrived = false
 
   constructor(gltf: GLTF) {
     this.runner = prepareRunner(gltf, this.uniforms)
     this.arms = new ArmGestures(...this.runner.arms, this.runner.head)
-    this.jelly.add(this.runner.root)
-    this.holder.add(this.jelly)
-    this.group.add(...this.lights.list, this.shadow, this.holder)
-    this.uniforms.uSunDir.value.set(...sun.position).normalize()
-    this.uniforms.uSunCol.value.setScalar(sun.intensity * 0.5)
+    this.body = new RunnerBody(this.runner.root)
+    this.group.add(...this.lights.list, this.shadow, this.body.holder)
+    this.uniforms.uSunDir.value.set(...lights.sun.position).normalize()
+    this.uniforms.uSunCol.value.setScalar(lights.sun.intensity * 0.5)
   }
 
   tick(camera: Camera, input: RunnerInput, dt: number, stage: StageRead): boolean {
-    const { exit, drop } = stage
-    const dropY = this.floor.yAt(camera, drop.ground, 0)
-    const ceiling = this.floor.yAt(camera, 1, dropY + 3) - dropY + ABOVE
-    const heroY = this.floor.yAt(camera, stage.home, 0)
-    const heroInView = stage.home < 1 - 2 * RUNNER.journey.returnAt
-    const step = this.journey.step({ exit, active: drop.active, ceiling, height: this.height, heroAbove: heroY - dropY, heroInView }, dt)
-    if (step.dropFrom !== null) this.motion.drop(step.dropFrom)
-    const inHero = step.phase === 'hero'
-    const ground = inHero ? (step.runOut ? stage.ground : stage.home) : drop.ground
-    this.group.position.y = inHero ? this.floor.yAt(camera, ground, 0) : dropY + (heroY - dropY) * step.flyK
-    const edge = (this.floor.toFloor(camera, 1, ground)?.x ?? Infinity) - SIDE
-    this.motion.targetX = Math.max(-edge, Math.min(edge, this.motion.targetX))
-    const free = (inHero && (exit === 0 || !step.runOut)) || step.phase === 'stop'
-    const hit = free && input.pointer ? this.floor.toFloor(camera, input.pointer.x, input.pointer.y) : null
-    if (hit) this.motion.targetX = hit.x
-    if (input.jumps > 0 && free) this.motion.jump()
-    input.jumps = 0
-    const pose = this.motion.step(dt)
-    this.height = pose.y
-    const ran = this.exit.step(exit, dt)
-    const out = step.runOut && dt > 0 ? ran : STILL
+    const heroInView = stage.home < 1 - 2 * J.returnAt
+    const step = this.journey.step({ active: stage.drop.active, heroInView, arrived: this.arrived }, dt)
+    if (step.landed) this.motion.drop(dt > 0 ? J.plop : 0, this.space.x)
+    this.body.holder.scale.setScalar(step.size)
     this.uniforms.uTime.value += dt
-    this.uniforms.uWobble.value = pose.wobble
-    this.uniforms.uFade.value = out.fade
-    this.shadow.fade(out.fade)
-    this.group.visible = out.fade > 0
-    this.holder.position.set(pose.x, pose.y, out.z)
-    this.holder.scale.setScalar(step.size)
-    this.holder.rotation.set(0, pose.rotY + (Math.PI - pose.rotY) * out.away, 0)
-    this.jelly.scale.set(pose.scaleXZ, pose.scaleY, pose.scaleXZ)
-    this.jelly.rotation.set(pose.lean, 0, 0)
-    this.runner.run.timeScale = Math.max(pose.timeScale, out.timeScale)
+    if (step.phase === 'hero') this.walk(camera, input, dt, stage.home)
+    else this.drift(camera, input, dt, stage, step.entered, step.size)
+    input.jumps = 0
     this.runner.update(dt)
+    this.lights.follow(this.body.holder.position.x, 0, this.uniforms)
+    return step.phase !== 'hero'
+  }
+
+  /** De pie en el hero: persigue el cursor en horizontal y salta con un clic. */
+  private walk(camera: Camera, input: RunnerInput, dt: number, ground: number): void {
+    this.group.position.y = this.floor.yAt(camera, ground, 0)
+    const edge = (this.floor.toFloor(camera, 1, ground)?.x ?? Infinity) - SIDE
+    const hit = input.pointer ? this.floor.toFloor(camera, input.pointer.x, input.pointer.y) : null
+    this.motion.targetX = Math.max(-edge, Math.min(edge, hit?.x ?? this.motion.targetX))
+    if (input.jumps > 0) this.motion.jump()
+    const pose = this.motion.step(dt)
+    this.body.stand(pose.x, pose.y, pose.rotY, pose.scaleY, pose.scaleXZ, pose.lean)
+    this.runner.run.timeScale = pose.timeScale
     if (this.runner.head) this.runner.head.rotation.x += pose.head
-    this.arms.step(step.phase === 'fly' ? step.flyV : this.motion.velY, dt, step.phase === 'stop' && pose.timeScale < 0.1)
-    this.lights.follow(pose.x, out.z, this.uniforms)
-    return !inHero
+    this.arms.step(this.motion.velY, dt)
+    this.uniforms.uWobble.value = pose.wobble
+    this.shadow.visible = true
+  }
+
+  /** Flotando: sigue al cursor (o a su reposo); en `fly` vuelve a su sitio en el hero, derecho. */
+  private drift(camera: Camera, input: RunnerInput, dt: number, stage: StageRead, entered: boolean, size: number) {
+    const fly = this.journey.phase === 'fly'
+    const target = floatTarget(this.floor, camera, stage, input, 2 * this.body.center * size, this.motion.targetX, fly)
+    this.group.position.y = target.y0
+    if (dt === 0) this.space.place(target.x, target.y)
+    else if (entered) this.space.enter(target.entry.x, target.entry.y)
+    const pose = this.space.step(target.x, target.y, dt, fly)
+    this.arrived = fly && Math.hypot(pose.x - target.x, pose.y - target.y, pose.vx / 5, pose.vy / 5) < F.arrive
+    this.body.float(pose.x, pose.y, pose.rotX, pose.rotY, pose.rotZ)
+    this.runner.run.timeScale = F.swim
+    this.arms.step(pose.vy - F.arms, dt)
+    this.uniforms.uWobble.value = Math.min(Math.hypot(pose.vx, pose.vy) * 0.003, 0.008)
+    this.shadow.visible = false // su plano infinito lo taparía al flotar al otro lado
   }
 
   dispose(): void {

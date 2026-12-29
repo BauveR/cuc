@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { RUNNER } from './runner.config'
-import { findSection, groundNdc, readDrop, readHero, scrollProgress } from './stage'
+import { centerNdc, findSection, groundNdc, readDrop, readHero } from './stage'
 
 const el = (top: number, height: number): Element => {
   const div = document.createElement('div')
@@ -38,29 +38,21 @@ describe('groundNdc', () => {
   })
 })
 
-describe('salida del hero', () => {
-  it('progreso entre dos fracciones scrolleadas', () => {
-    expect(scrollProgress(el(100, 1000), 0.1, 0.5)).toBe(0) // aún no ha subido
-    expect(scrollProgress(el(-300, 1000), 0.1, 0.5)).toBeCloseTo(0.5)
-    expect(scrollProgress(el(-900, 1000), 0.1, 0.5)).toBe(1)
-    expect(scrollProgress(null, 0.1, 0.5)).toBe(0)
-  })
-
-  it('el suelo se queda quieto desde el inicio de la salida', () => {
+describe('readHero', () => {
+  it('el suelo sigue al hero como contenido (sin quedarse fijo al bajar)', () => {
     const stage = el(0, 1000)
-    const exit = { start: 0.1, end: 0.5 }
-    const atStart = readHero(el(-100, 1000), stage, 0.5, exit)
-    const later = readHero(el(-400, 1000), stage, 0.5, exit)
-    expect(later.ground).toBeCloseTo(atStart.ground)
-    expect(later.exit).toBeCloseTo(0.75)
-    expect(readHero(el(-50, 1000), stage, 0.5, exit).ground).toBeLessThan(atStart.ground)
+    const atTop = readHero(el(0, 1000), stage, 0.5)
+    expect(atTop.home).toBeCloseTo(0)
+    expect(readHero(el(-400, 1000), stage, 0.5).home).toBeGreaterThan(atTop.home)
   })
+})
 
-  it('sin animación el suelo no se fija: sigue al hero', () => {
-    const stage = el(0, 1000)
-    const exit = { start: 0.1, end: 0.5 }
-    const atStart = readHero(el(-100, 1000), stage, 0.5, exit, false)
-    expect(readHero(el(-400, 1000), stage, 0.5, exit, false).ground).toBeGreaterThan(atStart.ground)
+describe('centerNdc', () => {
+  it('centro horizontal del elemento en NDC del lienzo', () => {
+    const stage = el(0, 1000) // 1000 de ancho
+    const box = el(0, 100)
+    expect(centerNdc(box, stage)).toBeCloseTo(0) // 0…1000 → centro 500
+    expect(centerNdc(null, stage)).toBe(0)
   })
 })
 
@@ -71,11 +63,12 @@ describe('readDrop', () => {
     const read = readDrop(el(100, 3000), el(200, 600), stage, 0.5, 0.15)
     expect(read.active).toBe(true)
     expect(read.ground).toBeCloseTo(1 - (500 / 1000) * 2) // 200 + 600 × 0.5
+    expect(read.x).toBeCloseTo(0) // anchor centrado en el lienzo
   })
 
   it('inactiva si ya salió por arriba o falta algo', () => {
     expect(readDrop(el(-3100, 3000), null, el(0, 1000), 0.5, 0.15).active).toBe(false)
-    expect(readDrop(null, null, el(0, 1000), 0.5, 0.15)).toEqual({ ground: -1, active: false })
+    expect(readDrop(null, null, el(0, 1000), 0.5, 0.15)).toEqual({ x: 0, ground: -1, active: false })
   })
 })
 
