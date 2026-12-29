@@ -36,6 +36,13 @@ describe('<ServicesSection />', () => {
     }
   })
 
+  it('las tarjetas de cristal (titular + un servicio cada una) van sobre la escena 3D', () => {
+    renderSection()
+    const cards = screen.getByTestId('scrub-scene').querySelectorAll('[data-glass]')
+    expect(cards).toHaveLength(services.items.length + 1)
+    expect(cards[0]).toContainElement(screen.getByRole('heading', { level: 2, name: services.title }))
+  })
+
   it('no tiene violaciones de accesibilidad', async () => {
     const { container } = renderSection()
     expect(await axe(container)).toHaveNoViolations()
