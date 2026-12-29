@@ -52,7 +52,7 @@ describe('Wave (saludo)', () => {
     const [left, right] = [rig().arm, rig().arm]
     const arms = new ArmGestures(left, right)
     arms.greet()
-    for (let t = 0; t < delay + raise + 0.2; t += DT) arms.step(0, DT)
+    for (let t = 0; t < delay + raise + 0.2; t += DT) arms.step(null, DT)
     expect(right.rotation.z).toBeGreaterThan(1)
     expect(left.rotation.z).toBe(0)
   })

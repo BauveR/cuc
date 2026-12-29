@@ -23,6 +23,8 @@ export interface PreparedRunner {
   readonly head: Bone | undefined
   /** Brazos (izquierdo, derecho). GLTFLoader quita el punto: upper_arm.L → upper_armL. */
   readonly arms: readonly [Bone | undefined, Bone | undefined]
+  /** Muslos (izquierdo, derecho): flotando se mueven sueltos. */
+  readonly legs: readonly [Bone | undefined, Bone | undefined]
   /** mixer.update sin arrastrar los giros procedurales del frame anterior (ver restorable). */
   readonly update: (dt: number) => void
   readonly dispose: () => void
@@ -48,13 +50,11 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   const back = createJellyMaterial(uniforms, BackSide, LOOK.back)
   for (const mesh of meshes) {
     addThickness(mesh, bones)
-    mesh.castShadow = true
     mesh.material = front
     mesh.renderOrder = 2
     const inner = mesh.clone()
     inner.material = back
     inner.renderOrder = 1
-    inner.castShadow = false
     mesh.parent?.add(inner)
   }
 
@@ -69,13 +69,15 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   const byName = (name: string) => bones.find((b) => b.name === name)
   const head = byName(RUNNER.headBone)
   const arms = [byName('upper_armL'), byName('upper_armR')] as const
-  const touched = restorable([head, ...arms, ...arms.map(childBone)])
+  const legs = [byName('thighL'), byName('thighR')] as const
+  const touched = restorable([head, ...arms, ...legs, ...[...arms, ...legs].map(childBone)])
   return {
     root,
     mixer,
     run,
     head,
     arms,
+    legs,
     update: (dt) => {
       touched.restore()
       mixer.update(dt)
