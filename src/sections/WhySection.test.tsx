@@ -4,7 +4,7 @@ import { axe, renderWithProviders, screen, within } from '@/test/renderWithProvi
 import { WhySection } from './WhySection'
 
 const { why, media } = getContent()
-const renderSection = () => renderWithProviders(<WhySection content={why} imageAlt={media.mirror} />)
+const renderSection = () => renderWithProviders(<WhySection content={why} imageAlt={media.fishes} />)
 const step = (container: HTMLElement, n: number) => [...container.querySelectorAll(`[data-step="${n}"]`)]
 
 describe('<WhySection />', () => {
@@ -43,9 +43,9 @@ describe('<WhySection />', () => {
     })
   })
 
-  it('la imagen marca el recorrido del parallax (escena fija) y el índice es decorativo', () => {
+  it('los peces marcan el recorrido de la escena fija y el índice es decorativo', () => {
     const { container } = renderSection()
-    expect(screen.getByRole('img', { name: media.mirror }).closest('[data-parallax-track]')).not.toBeNull()
+    expect(screen.getByRole('img', { name: media.fishes }).closest('[data-fish-track]')).not.toBeNull()
     expect(within(container.querySelector('li') as HTMLElement).getByText('01')).toHaveAttribute('aria-hidden', 'true')
   })
 
