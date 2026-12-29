@@ -21,7 +21,7 @@ const ok = () => vi.fn(async () => new Response('{}', { status: 200 }))
 describe('validación del formulario', () => {
   it('limpia, normaliza y acepta un envío correcto', () => {
     const parsed = parseContact({ ...valid, name: '  Ana   Pérez\u0007 ' })
-    expect(parsed).toEqual({ ok: true, form: { ...valid, name: 'Ana Pérez', email: 'ana@empresa.test' } })
+    expect(parsed).toEqual({ ok: true, form: { ...valid, name: 'Ana Pérez', email: 'ana@empresa.test', services: [] } })
   })
 
   it('señala los campos que fallan y marca los bots (campo trampa)', () => {
@@ -41,6 +41,14 @@ describe('validación del formulario', () => {
     expect(mail).toMatchObject({ to: [env.CONTACT_TO], reply_to: 'ana@empresa.test', subject: 'Contacto web (MX): Ana Pérez' })
     expect(mail).not.toHaveProperty('html')
     expect(mail.text).toContain('Mercado: México')
+  })
+
+  it('los servicios marcados: solo ids conocidos, sin repetir, con su nombre en el email', () => {
+    const parsed = parseContact({ ...valid, services: ['seo', 'ai', 'seo', 'hack', 42, '__proto__'] })
+    if (!parsed.ok) throw new Error('debería ser válido')
+    expect(parsed.form.services).toEqual(['seo', 'ai'])
+    const mail = contactEmail(parsed.form, { from: env.CONTACT_FROM, to: env.CONTACT_TO })
+    expect(mail.text).toContain('Servicios: SEO, IA aplicada')
   })
 })
 

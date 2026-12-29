@@ -26,7 +26,7 @@ export function Home({ content }: HomeProps) {
       <ProcessSection content={content.process} />
       <SectorsSection content={content.sectors} media={media} />
       <CasesSection content={content.cases} image={{ id: 'team', alt: media.team }} />
-      <ClosingSection trust={content.trust} cta={content.cta} imageAlt={content.media.plate} />
+      <ClosingSection trust={content.trust} cta={content.cta} services={content.services.items} imageAlt={content.media.plate} />
     </>
   )
 }

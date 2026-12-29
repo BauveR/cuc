@@ -53,7 +53,7 @@ export function ServicePage({ content, page }: ServicePageProps) {
         <Related key={id} id={id} content={content} />
       ))}
       <ProcessSection content={content.process} />
-      <ClosingSection trust={content.trust} cta={content.cta} imageAlt={content.media.plate} />
+      <ClosingSection trust={content.trust} cta={content.cta} services={content.services.items} imageAlt={content.media.plate} />
     </>
   )
 }

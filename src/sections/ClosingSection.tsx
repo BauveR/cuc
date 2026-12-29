@@ -1,8 +1,8 @@
 import { Card } from '@/components/ui/Card'
 import { Heading } from '@/components/ui/Heading'
-import { SafeLink } from '@/components/ui/SafeLink'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type SiteContent } from '@/content/site'
+import { ContactForm } from '@/features/contact/ContactForm'
 import { ResponsiveImage } from '@/features/media/ResponsiveImage'
 
 const TITLE_ID = 'trust-title'
@@ -11,6 +11,8 @@ const CTA_TITLE_ID = 'cta-title'
 interface ClosingSectionProps {
   readonly trust: SiteContent['trust']
   readonly cta: SiteContent['cta']
+  /** Opciones de servicio del formulario. */
+  readonly services: SiteContent['services']['items']
   readonly imageAlt: string
 }
 
@@ -20,10 +22,10 @@ interface ClosingSectionProps {
  *   Confianza encima en blanco (degradado oscuro arriba para el contraste);
  *   a la altura de la pantalla, recortada por abajo si hace falta.
  * - Derecha, fluyendo junto a ella: los cuatro compromisos y, debajo, la
- *   llamada a la acción con su botón.
+ *   llamada a la acción con el formulario de contacto.
  * Móvil/tablet: imagen con titular arriba y el resto apilado.
  */
-export function ClosingSection({ trust, cta, imageAlt }: ClosingSectionProps) {
+export function ClosingSection({ trust, cta, services, imageAlt }: ClosingSectionProps) {
   return (
     <Section id={SECTION_IDS.contact} labelledBy={TITLE_ID}>
       <div className="grid gap-stack lg:grid-cols-12 lg:items-start lg:gap-gutter">
@@ -52,11 +54,7 @@ export function ClosingSection({ trust, cta, imageAlt }: ClosingSectionProps) {
 
           <div className="flex flex-col gap-stack border-t border-ink pt-stack">
             <Heading id={CTA_TITLE_ID} eyebrow={cta.eyebrow} title={cta.title} intro={cta.intro} />
-            <div>
-              <SafeLink href={cta.action.href} variant="primary">
-                {cta.action.label}
-              </SafeLink>
-            </div>
+            <ContactForm content={cta.form} services={services} />
           </div>
         </div>
       </div>

@@ -5,10 +5,12 @@
  * el visitante viven en src/content.
  */
 
-/** @typedef {{ name: string, email: string, company: string, message: string, market: 'es' | 'mx' }} ContactForm */
+/** @typedef {{ name: string, email: string, company: string, message: string, market: 'es' | 'mx', services: string[] }} ContactForm */
 
 /** @type {Record<'name' | 'email' | 'company' | 'message', readonly [number, number]>} */
 const LIMITS = { name: [2, 80], email: [6, 254], company: [0, 120], message: [10, 2000] }
+/** Servicios que se pueden marcar (ids de src/content/es/services.ts) y su nombre en el email. */
+const SERVICES = { web: 'Web y desarrollo', seo: 'SEO', automation: 'Automatización', ai: 'IA aplicada', data: 'Datos y reportes' }
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i
 // Controles salvo salto de línea y tabulador (el mensaje puede tener varias líneas).
 // eslint-disable-next-line no-control-regex
@@ -31,6 +33,10 @@ export const parseContact = (body) => {
     company: clean(raw['company']).replace(/\s+/g, ' '),
     message: clean(raw['message']),
     market: /** @type {'es' | 'mx'} */ (raw['market'] === 'mx' ? 'mx' : 'es'),
+    // Solo ids conocidos y sin repetir; lo demás se descarta en silencio.
+    services: Array.isArray(raw['services'])
+      ? [...new Set(raw['services'].filter((s) => typeof s === 'string' && Object.hasOwn(SERVICES, s)))]
+      : [],
   }
   const fields = Object.entries(LIMITS)
     .filter(([key, [min, max]]) => {
@@ -57,6 +63,7 @@ export const contactEmail = (form, { from, to }) => ({
     `Email: ${form.email}`,
     `Empresa: ${form.company || '—'}`,
     `Mercado: ${form.market === 'mx' ? 'México' : 'España'}`,
+    `Servicios: ${form.services.map((s) => SERVICES[/** @type {keyof typeof SERVICES} */ (s)]).join(', ') || '—'}`,
     '',
     form.message,
   ].join('\n'),
