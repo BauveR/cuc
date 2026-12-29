@@ -19,6 +19,7 @@ import type { SeoContent, Service, ServicePage, TrustContent } from './service-t
 export type * from './section-types.ts'
 export type * from './service-types.ts'
 export type * from './layout-types.ts'
+export type * from './contact-types.ts'
 import type { FooterContent, LayoutContent, MediaContent } from './layout-types.ts'
 
 export const LOCALES = ['es'] as const // añadir 'ca' | 'en' cuando existan

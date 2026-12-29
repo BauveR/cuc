@@ -1,5 +1,6 @@
 /** Tipos de contenido por sección de la home. Ver contrato en types.ts. */
 import type { Link, SectionHeading } from './types.ts'
+import type { ContactFormContent } from './contact-types.ts'
 
 type Text = string
 type List<T> = readonly T[]
@@ -77,7 +78,7 @@ export interface CaseLabels {
 }
 
 export interface CtaContent extends SectionHeading {
-  readonly action: Link
+  readonly form: ContactFormContent
 }
 
 export interface ContactContent extends SectionHeading {

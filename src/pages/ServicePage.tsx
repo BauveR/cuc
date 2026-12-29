@@ -2,12 +2,11 @@ import { useEffect } from 'react'
 import { Heading } from '@/components/ui/Heading'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type RelatedSection, type ServicePage as Page, type SiteContent } from '@/content/site'
-import { CtaSection } from '@/sections/CtaSection'
 import { IntegrationsSection } from '@/sections/IntegrationsSection'
 import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
 import { SeoSection } from '@/sections/SeoSection'
-import { TrustSection } from '@/sections/TrustSection'
+import { ClosingSection } from '@/sections/ClosingSection'
 import { WhySection } from '@/sections/WhySection'
 
 const TITLE_ID = 'service-title'
@@ -54,8 +53,7 @@ export function ServicePage({ content, page }: ServicePageProps) {
         <Related key={id} id={id} content={content} />
       ))}
       <ProcessSection content={content.process} />
-      <TrustSection content={content.trust} />
-      <CtaSection content={content.cta} />
+      <ClosingSection trust={content.trust} cta={content.cta} services={content.services.items} imageAlt={content.media.plate} />
     </>
   )
 }
