@@ -39,11 +39,12 @@ describe('groundNdc', () => {
 })
 
 describe('readHero', () => {
-  it('el suelo sigue al hero como contenido (sin quedarse fijo al bajar)', () => {
+  it('reposo y bordes siguen al hero como contenido; siempre disponible', () => {
     const stage = el(0, 1000)
     const atTop = readHero(el(0, 1000), stage, 0.5)
-    expect(atTop.home).toBeCloseTo(0)
-    expect(readHero(el(-400, 1000), stage, 0.5).home).toBeGreaterThan(atTop.home)
+    expect(atTop).toMatchObject({ x: null, top: 1, bottom: -1, active: true })
+    expect(atTop.ground).toBeCloseTo(0)
+    expect(readHero(el(-400, 1000), stage, 0.5).ground).toBeGreaterThan(atTop.ground)
   })
 })
 
@@ -64,11 +65,12 @@ describe('readDrop', () => {
     expect(read.active).toBe(true)
     expect(read.ground).toBeCloseTo(1 - (500 / 1000) * 2) // 200 + 600 × 0.5
     expect(read.x).toBeCloseTo(0) // anchor centrado en el lienzo
+    expect(read.top).toBeCloseTo(0.8) // borde superior de la sección (100 px)
   })
 
   it('inactiva si ya salió por arriba o falta algo', () => {
     expect(readDrop(el(-3100, 3000), null, el(0, 1000), 0.5, 0.15).active).toBe(false)
-    expect(readDrop(null, null, el(0, 1000), 0.5, 0.15)).toEqual({ x: 0, ground: -1, active: false })
+    expect(readDrop(null, null, el(0, 1000), 0.5, 0.15)).toEqual({ x: 0, ground: -1, top: -1, bottom: -1, active: false })
   })
 })
 

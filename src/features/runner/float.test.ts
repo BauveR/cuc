@@ -3,9 +3,9 @@ import { SpaceFloat } from './float'
 import { RUNNER } from './runner.config'
 
 const DT = 1 / 60
-const run = (f: SpaceFloat, tx: number, ty: number, frames: number, settle = false) => {
-  let pose = f.step(tx, ty, 0, settle)
-  for (let i = 0; i < frames; i++) pose = f.step(tx, ty, DT, settle)
+const run = (f: SpaceFloat, tx: number, ty: number, frames: number) => {
+  let pose = f.step(tx, ty, 0)
+  for (let i = 0; i < frames; i++) pose = f.step(tx, ty, DT)
   return pose
 }
 
@@ -34,38 +34,17 @@ describe('SpaceFloat', () => {
     expect(b.rotZ).toBeLessThan(0) // se mueve a la derecha: alabea
   })
 
-  it('entra desde arriba bajando', () => {
+  it('al cambiar de zona conserva su sitio en pantalla (solo cambia el origen)', () => {
     const f = new SpaceFloat()
-    f.enter(0.5, 3)
-    const p = f.step(0, 0, DT)
-    expect(p.vy).toBeLessThan(0)
-    expect(p.y).toBeLessThan(3)
-  })
-
-  it('al posarse se endereza y queda de frente (vuelta entera)', () => {
-    const f = new SpaceFloat()
-    run(f, 0, 0, 100)
-    const p = run(f, 0, 0, 300, true)
-    const turns = p.rotY / (Math.PI * 2)
-    expect(turns).toBeCloseTo(Math.round(turns), 2)
-    expect(Math.abs(p.rotX) + Math.abs(p.rotZ)).toBeLessThan(0.01)
+    f.place(0.3, 1)
+    f.shift(-2)
+    expect(f.y).toBe(-1)
+    expect(f.vx).toBe(0)
   })
 
   it('sin animación se coloca derecho en su sitio', () => {
     const f = new SpaceFloat()
     f.place(0.3, -0.2)
     expect(f.step(0.3, -0.2, 0)).toMatchObject({ x: 0.3, y: -0.2, rotY: 0 })
-  })
-
-  it('al posarse se queda encima, baja sin rebote y toca el suelo', () => {
-    const f = new SpaceFloat()
-    f.place(1, -2)
-    let lowest = Infinity
-    let frames = 0
-    while (!f.arrived && frames++ < 600) lowest = Math.min(lowest, f.step(0, 0, DT, true).y)
-    expect(f.arrived).toBe(true)
-    expect(lowest).toBeGreaterThan(-2 - 1e-6) // no se mete bajo el suelo al bajar…
-    expect(Math.abs(f.vy)).toBeLessThan(0.3) // …y llega despacio
-    expect(f.y).toBeGreaterThanOrEqual(-RUNNER.float.arrive)
   })
 })

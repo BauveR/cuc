@@ -62,7 +62,6 @@ export default function RunnerCanvas({ dpr, animated, onLift }: RunnerCanvasProp
         frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
         dpr={[dpr[0], dpr[1]]}
         performance={{ min: PERFORMANCE_MIN }}
-        shadows="percentage"
         camera={{ fov: CAM.fov, position: [...CAM.position], near: 0.1, far: 100 }}
         onCreated={({ camera }) => camera.lookAt(...CAM.target)}
         gl={{ antialias: true, alpha: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: lights.exposure }}
@@ -71,7 +70,7 @@ export default function RunnerCanvas({ dpr, animated, onLift }: RunnerCanvasProp
         <AdaptiveQuality dpr={dpr} />
         <Environment />
         <hemisphereLight args={[lights.sky, lights.ground, lights.ambient]} />
-        <directionalLight castShadow intensity={lights.sun.intensity} position={[...lights.sun.position]} />
+        <directionalLight intensity={lights.sun.intensity} position={[...lights.sun.position]} />
         <ModelErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <RunnerRig input={input} animated={animated} readStage={stage.read} onLift={onLift} />

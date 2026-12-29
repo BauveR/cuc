@@ -22,23 +22,33 @@ export const centerNdc = (el: Element | null, stage: Element | null): number => 
   return ((r.left + r.width / 2 - c.left) / c.width) * 2 - 1
 }
 
-/** Sección en la que flota: su punto de reposo (NDC) y si ya está en su sitio. */
-export interface DropRead {
-  readonly x: number
+/**
+ * Zona en la que flota el personaje (hero o sección de destino), en NDC del
+ * lienzo: punto de reposo (`x` null = RUNNER.startX, con los pies en
+ * `ground`; si no, centro del cuerpo en (x, ground)), bordes de la sección
+ * (no se sale de ellos) y si es la zona actual.
+ */
+export interface ZoneRead {
+  readonly x: number | null
   readonly ground: number
+  readonly top: number
+  readonly bottom: number
   readonly active: boolean
 }
 
 /** Lo que el personaje necesita saber de la página en cada frame. */
 export interface StageRead {
-  /** Suelo del hero en NDC del lienzo: sigue al hero como contenido. */
-  readonly home: number
-  readonly drop: DropRead
+  readonly hero: ZoneRead
+  readonly drop: ZoneRead
 }
 
-/** Suelo del hero a `ground` de su altura. */
-export const readHero = (hero: Element | null, stage: Element | null, ground: number): Omit<StageRead, 'drop'> => ({
-  home: groundNdc(hero, stage, ground),
+/** Hero: reposo con los pies a `ground` de su altura; siempre disponible. */
+export const readHero = (hero: Element | null, stage: Element | null, ground: number): ZoneRead => ({
+  x: null,
+  ground: groundNdc(hero, stage, ground),
+  top: groundNdc(hero, stage, 0),
+  bottom: groundNdc(hero, stage, 1),
+  active: true,
 })
 
 /**
@@ -51,13 +61,14 @@ export const readDrop = (
   stage: Element | null,
   ground: number,
   activeAt: number,
-): DropRead => {
+): ZoneRead => {
   const c = stage?.getBoundingClientRect()
   const s = section?.getBoundingClientRect()
-  if (!c || !s || c.height === 0) return { x: 0, ground: -1, active: false }
+  if (!c || !s || c.height === 0) return { x: 0, ground: -1, top: -1, bottom: -1, active: false }
   const active = s.top - c.top <= activeAt * c.height && s.bottom > c.top
   const at = anchor ?? section
-  return { x: centerNdc(at, stage), ground: groundNdc(at, stage, ground), active }
+  const edges = { top: groundNdc(section, stage, 0), bottom: groundNdc(section, stage, 1) }
+  return { x: centerNdc(at, stage), ground: groundNdc(at, stage, ground), ...edges, active }
 }
 
 /** Elemento de una sección por id, resuelto una vez (el lienzo se monta tras el load). */

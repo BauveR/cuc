@@ -1,24 +1,17 @@
 import type { Bone } from 'three'
-import { ArmLift } from './arms'
 import { FloatLimbs, type Drift } from './floatLimbs'
-import { Think } from './think'
 import { Wave } from './wave'
 
 /**
- * Gestos encima de la carrera, en orden: saludo (al cargar), pose pensativa,
- * brazos movidos por el aire (caída/abducción) y, flotando, brazos y piernas
- * sueltos (FloatLimbs), que mandan sobre el resto.
+ * Gestos encima de la animación: brazos y piernas sueltos al flotar
+ * (FloatLimbs) y, encima, el saludo al cargar (Wave).
  */
 export class ArmGestures {
   private readonly wave: Wave
-  private readonly think: Think
-  private readonly lift: ArmLift
   private readonly limbs: FloatLimbs
 
-  constructor(left: Bone | undefined, right: Bone | undefined, head?: Bone, legs: readonly (Bone | undefined)[] = []) {
+  constructor(left: Bone | undefined, right: Bone | undefined, legs: readonly (Bone | undefined)[] = []) {
     this.wave = new Wave(right)
-    this.think = new Think(left, right, head)
-    this.lift = new ArmLift(left, right)
     this.limbs = new FloatLimbs([left, right], [legs[0], legs[1]])
   }
 
@@ -27,11 +20,9 @@ export class ArmGestures {
     this.wave.start()
   }
 
-  /** `vy`: velocidad vertical; `thinking`: pose pensativa; `drift`: flotando (brazos y piernas sueltos). */
-  step(vy: number, dt: number, thinking = false, drift: Drift | null = null): void {
-    this.wave.step(dt)
-    this.think.step(thinking, dt)
-    this.lift.step(vy, dt)
+  /** `drift`: velocidad flotando (null = quieto, sin pose de flotar). */
+  step(drift: Drift | null, dt: number): void {
     this.limbs.step(drift, dt)
+    this.wave.step(dt)
   }
 }

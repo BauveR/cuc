@@ -27,7 +27,7 @@ export const useRunnerStage = (stage: RefObject<HTMLElement | null>): RunnerStag
 
   const read = useCallback(
     (): StageRead => ({
-      ...readHero(els.hero, stage.current, HERO.ground),
+      hero: readHero(els.hero, stage.current, HERO.ground),
       drop: readDrop(els.drop, els.anchor, stage.current, DROP.ground, DROP.activeAt),
     }),
     [els, stage],

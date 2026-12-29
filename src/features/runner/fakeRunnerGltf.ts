@@ -10,11 +10,11 @@ import {
 } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
-/** Solo para tests: GLB falso, caja con esqueleto root → hips y un clip "Run" que mueve hips. */
+/** Solo para tests: GLB falso, caja de 1 de alto (pies en 0) con esqueleto root → hips y un clip "Run". */
 export const fakeRunnerGltf = (): GLTF => {
   const [root, hips] = ['root', 'hips'].map((name) => Object.assign(new Bone(), { name })) as [Bone, Bone]
   root.add(hips)
-  const mesh = new SkinnedMesh(new BoxGeometry(0.4, 1, 0.3))
+  const mesh = new SkinnedMesh(new BoxGeometry(0.4, 1, 0.3).translate(0, 0.5, 0))
   mesh.add(root)
   mesh.bind(new Skeleton([root, hips]))
   const run = new AnimationClip('Run', 1, [new NumberKeyframeTrack('hips.position[x]', [0, 1], [0, 0.5])])

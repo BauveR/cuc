@@ -50,13 +50,11 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   const back = createJellyMaterial(uniforms, BackSide, LOOK.back)
   for (const mesh of meshes) {
     addThickness(mesh, bones)
-    mesh.castShadow = true
     mesh.material = front
     mesh.renderOrder = 2
     const inner = mesh.clone()
     inner.material = back
     inner.renderOrder = 1
-    inner.castShadow = false
     mesh.parent?.add(inner)
   }
 

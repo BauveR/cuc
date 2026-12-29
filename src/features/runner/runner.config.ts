@@ -1,52 +1,36 @@
 import { SECTION_IDS } from '@/content/sections'
 
 /**
- * Personaje corredor del hero (gominola 3D). Valores portados del prototipo
- * de Blender + three (media-src/runner/corredor_web.html), estilo "lisa":
- * goma húmeda y brillante, sin azúcar.
+ * Personaje 3D (burbuja de jabón) que flota tras el cursor, en el hero y en
+ * Nuestro método. Modelo y materiales portados del prototipo de Blender +
+ * three (media-src/runner/corredor_web.html).
  */
 export const RUNNER = {
   url: '/models/runner.glb',
   clip: 'Run',
-  /** Hueso que bambolea encima de la animación. */
+  /** Hueso de la cabeza (saludo). */
   headBone: 'head',
-  /** Unidades/segundo al perseguir el cursor. */
-  speed: 2.2,
-  /** Posición inicial (x): a la derecha, lejos del titular. */
+  /** Reposo en el hero (x): a la derecha, lejos del titular. */
   startX: 1.3,
-  /** Distancia mínima al objetivo para considerarse en marcha. */
-  arrive: 0.05,
   /**
-   * Viaje entre secciones. Hero: el suelo es una línea a `ground` (0 arriba,
-   * 1 abajo) de la sección y se va con ella al hacer scroll, como contenido.
-   * `drops`: sección en la que entra flotando (Nuestro método); su punto de
-   * reposo está a `ground` de `anchor`. Activa cuando su borde superior pasa
-   * `activeAt` de la pantalla.
+   * Zonas. Hero: reposo con los pies en la línea a `ground` (0 arriba, 1
+   * abajo) de la sección; se va con ella al hacer scroll, como contenido.
+   * `drops`: sección a la que pasa (Nuestro método), con el reposo en el
+   * centro de `anchor` (`ground` 0.5). Pasa a ella cuando su borde superior
+   * cruza `activeAt` de la pantalla.
    */
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
   drops: [{ id: SECTION_IDS.why, anchor: '[data-runner-ground]', ground: 0.5, activeAt: 0.15 }],
-  /**
-   * Fuera del hero se ve a `dropSize` (cambia a `sizeRate` por segundo). Vuelve
-   * al hero cuando su suelo está ya a `returnAt` (fracción desde arriba) de la
-   * pantalla.
-   */
-  journey: { dropSize: 0.5, sizeRate: 3, returnAt: 0.3 },
+  /** Tamaño en el hero 1; en la sección `dropSize` (cambia a `sizeRate` por segundo). */
+  journey: { dropSize: 0.5, sizeRate: 3 },
   /**
    * Flotación (gravedad cero): muelle hacia el cursor `pull` con poco
    * rozamiento `drag` (se pasa y vuelve), tope de velocidad, deriva `bob`,
-   * giro sobre su eje `spin` (rad/s; más al moverse: `spinGain`), inclinación
-   * por velocidad `tilt` y bajada al entrar `enter`. Vuelta al hero: se
-   * queda `hover` por encima de su sitio, baja sin rebote (muelle crítico
-   * `settlePull`/`settleDrag`) y se posa a menos de `arrive`.
+   * giro sobre su eje `spin` (rad/s; más al moverse: `spinGain`) e
+   * inclinación por velocidad `tilt`.
    */
-  float: {
-    pull: 1.6, drag: 1.3, maxSpeed: 2.6, bob: 0.08, spin: 0.6, spinGain: 0.5, tilt: 0.28,
-    enter: 0.8, hover: 0.18, settlePull: 6, settleDrag: 4.9, arrive: 0.025,
-  },
+  float: { pull: 1.6, drag: 1.3, maxSpeed: 2.6, bob: 0.08, spin: 0.6, spinGain: 0.5, tilt: 0.28 },
   camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
-  jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012, land: 0.8 },
-  /** Muelles: rigidez k y amortiguación d. */
-  springs: { squash: [260, 9], lean: [140, 7], head: [90, 4] },
   lights: {
     sky: 0xcfe8ff,
     ground: 0xd2f6f2,

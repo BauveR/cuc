@@ -4,78 +4,76 @@ import { fakeRunnerGltf as fakeGltf, runnerCamera as makeCamera } from './fakeRu
 import { RunnerController } from './RunnerController'
 import type { RunnerInput } from './usePointerInput'
 
-const IDLE = { x: 0, ground: -0.3, active: false }
-const HERE = { x: 0, ground: -0.2, active: true }
-const at = (home: number, drop = IDLE) => ({ home, drop })
+const zone = (ground: number, active: boolean, x: number | null = 0) => ({ x, ground, top: ground + 0.6, bottom: ground - 0.6, active })
+const HERO = zone(-0.308, true, null) // y = 0 del mundo con la cámara del config
+const IDLE = zone(-0.3, false)
+const HERE = zone(-0.2, true)
+const at = (hero = HERO, drop = IDLE) => ({ hero, drop })
 const setup = (aspect = 1) => {
-  const input: RunnerInput = { pointer: null, jumps: 0 }
+  const input: RunnerInput = { pointer: null }
   return { controller: new RunnerController(fakeGltf()), camera: makeCamera(aspect), input }
 }
-const hipsOf = (root: Object3D): Object3D | undefined => root.getObjectByName('hips')
+const holderOf = (c: RunnerController) => c.group.children.at(-1) as Object3D
+const run = (c: RunnerController, camera: ReturnType<typeof makeCamera>, input: RunnerInput, frames: number, stage = at()) => {
+  let lifted = false
+  for (let i = 0; i < frames; i++) lifted = c.tick(camera, input, 1 / 60, stage)
+  return lifted
+}
 
 describe('RunnerController', () => {
-  it('sigue corriendo tras dispose + reutilización (doble montaje de StrictMode)', () => {
+  it('en el hero flota a tamaño entero en su reposo y no corre', () => {
     const { controller, camera, input } = setup()
-    controller.dispose() // desmontaje simulado: el mismo controlador se vuelve a montar
-    input.pointer = { x: -0.9, y: 0 }
-    for (let i = 0; i < 20; i++) controller.tick(camera, input, 1 / 60, at(-0.3))
-    expect(hipsOf(controller.group)?.position.x).toBeGreaterThan(0) // el clip avanza
+    expect(run(controller, camera, input, 60)).toBe(false) // bajo el contenido
+    const holder = holderOf(controller)
+    expect(holder.scale.x).toBe(1)
+    expect(holder.position.x).toBeCloseTo(1.3, 0) // RUNNER.startX
+    expect(controller.group.position.y).toBeCloseTo(0, 1)
+    expect(controller.group.children.some((c) => c.type === 'Mesh')).toBe(false) // sin plano de sombra
   })
 
-  it('al bajar no corre al fondo: se va con el hero, en primer plano', () => {
+  it('sigue al cursor en x e y y gira sobre su eje (mismo componente que en la sección)', () => {
     const { controller, camera, input } = setup()
-    for (let i = 0; i < 30; i++) controller.tick(camera, input, 1 / 60, at(0.6))
-    const holder = controller.group.children.at(-1)
-    expect(holder?.position.z).toBe(0)
-    expect(holder?.rotation.y).toBeCloseTo(0, 1) // sigue de frente
-    expect(controller.group.position.y).toBeGreaterThan(1)
+    run(controller, camera, input, 10)
+    const holder = holderOf(controller)
+    const spin = holder.rotation.y
+    input.pointer = { x: -0.3, y: 0.2 }
+    run(controller, camera, input, 400)
+    expect(holder.position.x).toBeLessThan(0)
+    expect(holder.rotation.y).toBeGreaterThan(spin + 1)
   })
 
-  it('flota en la sección de destino (por encima del contenido), gira y sigue al cursor en x e y', () => {
+  it('no se sale de su sección: si el hero sube con el scroll, se va con él', () => {
     const { controller, camera, input } = setup()
-    expect(controller.tick(camera, input, 1 / 60, at(1.5, HERE))).toBe(true) // entra
-    const holder = controller.group.children.at(-1)
-    const startY = holder?.position.y ?? 0
-    for (let i = 0; i < 30; i++) controller.tick(camera, input, 1 / 60, at(1.5, HERE))
-    expect(holder?.position.y).toBeLessThan(startY) // entra bajando desde arriba
-    input.pointer = { x: 0.5, y: 0.4 }
-    const spin = holder?.rotation.y ?? 0
-    for (let i = 0; i < 400; i++) controller.tick(camera, input, 1 / 60, at(1.5, HERE))
-    expect(holder?.rotation.y).toBeGreaterThan(spin + 1) // gira sobre su eje
-    expect(holder?.position.x).toBeGreaterThan(0.3) // hacia el cursor
-    expect(controller.group.children.find((c) => c.type === 'Mesh')).toBeDefined()
+    input.pointer = { x: 0, y: -0.9 } // abajo de la pantalla
+    run(controller, camera, input, 200, at(zone(1.2, true, null)))
+    const feet = controller.group.position.y + holderOf(controller).position.y
+    expect(feet).toBeGreaterThan(0.9) // el borde inferior del hero ya está arriba
   })
 
-  it('vuelve flotando al hero, se endereza y se posa', () => {
+  it('al llegar a la sección encoge, va por encima del contenido y sigue flotando desde donde estaba', () => {
     const { controller, camera, input } = setup()
-    for (let i = 0; i < 60; i++) controller.tick(camera, input, 1 / 60, at(1.5, HERE))
-    let lifted = true
-    for (let i = 0; i < 600 && lifted; i++) lifted = controller.tick(camera, input, 1 / 60, at(0.3))
-    expect(lifted).toBe(false) // se posó en el hero
-    for (let i = 0; i < 60; i++) controller.tick(camera, input, 1 / 60, at(0.3))
-    const holder = controller.group.children.at(-1)
-    expect(holder?.scale.x).toBeCloseTo(1, 1)
-    expect(Math.abs(holder?.rotation.x ?? 1) + Math.abs(holder?.rotation.z ?? 1)).toBeLessThan(0.05)
+    run(controller, camera, input, 30)
+    const holder = holderOf(controller)
+    const before = controller.group.position.y + holder.position.y
+    expect(controller.tick(camera, input, 1 / 60, at(HERO, HERE))).toBe(true)
+    const after = controller.group.position.y + holder.position.y
+    expect(Math.abs(after - before)).toBeLessThan(0.1) // sin saltos al cambiar de zona
+    run(controller, camera, input, 120, at(HERO, HERE))
+    expect(holder.scale.x).toBeCloseTo(0.5, 2)
+    expect(run(controller, camera, input, 120)).toBe(false) // vuelve al hero
+    expect(holder.scale.x).toBeCloseTo(1, 2)
   })
 
-  it('sin animación (dt = 0) aparece directamente en el destino', () => {
+  it('sin animación (dt = 0) aparece directamente en su sitio', () => {
     const { controller, camera, input } = setup()
-    expect(controller.tick(camera, input, 0, at(0.9))).toBe(false)
-    expect(controller.tick(camera, input, 0, at(1.2, HERE))).toBe(true)
+    expect(controller.tick(camera, input, 0, at())).toBe(false)
+    expect(controller.tick(camera, input, 0, at(HERO, HERE))).toBe(true)
+    expect(holderOf(controller).scale.x).toBe(0.5)
   })
 
   it('se queda dentro de la pantalla (móvil en vertical)', () => {
     const { controller, camera, input } = setup(0.46)
-    for (let i = 0; i < 120; i++) controller.tick(camera, input, 1 / 60, at(-0.308))
-    const holder = controller.group.children.at(-1)
-    expect(holder?.position.x).toBeLessThan(0.74 - 0.3) // startX 1.3 quedaría fuera
-  })
-
-  it('sube o baja con el suelo de su sección', () => {
-    const { controller, camera, input } = setup()
-    controller.tick(camera, input, 0, at(-0.308))
-    expect(controller.group.position.y).toBeCloseTo(0, 1)
-    controller.tick(camera, input, 0, at(0.5)) // la sección subió con el scroll
-    expect(controller.group.position.y).toBeGreaterThan(1)
+    run(controller, camera, input, 120)
+    expect(holderOf(controller).position.x).toBeLessThan(0.74 - 0.3) // startX 1.3 quedaría fuera
   })
 })
