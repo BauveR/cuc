@@ -10,9 +10,13 @@ describe('securityHeaders', () => {
 
   it('la CSP de producción no permite scripts inline ni eval de JS', () => {
     const scripts = directive(csp, 'script-src')
-    // Solo WebAssembly (decoders 3D); nunca 'unsafe-eval' ni 'unsafe-inline'.
-    expect(scripts).toBe("script-src 'self' 'wasm-unsafe-eval'")
+    // Solo WebAssembly (decoders 3D) y Turnstile; nunca 'unsafe-eval' ni 'unsafe-inline'.
+    expect(scripts).toBe("script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com")
     expect(scripts).not.toMatch(/'unsafe-(eval|inline)'/)
+  })
+
+  it('solo deja incrustar el iframe de Turnstile', () => {
+    expect(directive(csp, 'frame-src')).toBe('frame-src https://challenges.cloudflare.com')
   })
 
   it('bloquea framing, plugins y base-uri externos', () => {

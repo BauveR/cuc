@@ -1,9 +1,9 @@
 import { useId, type FormEvent } from 'react'
 import type { ContactFormContent, Service } from '@/content/site'
 import { LINK_VARIANTS } from '@/components/ui/SafeLink'
-import { CaptchaDemo } from './CaptchaDemo'
 import { ChoiceChips } from './ChoiceChips'
 import { ContactField, FIELD } from './ContactField'
+import { Turnstile } from './Turnstile'
 import { useContactSubmit, type ContactField as Field } from './useContactSubmit'
 
 interface ContactFormProps {
@@ -17,13 +17,13 @@ const CARD = 'rounded-[2rem] border border-line bg-paper p-6 shadow-[0_24px_60px
 /**
  * Formulario de contacto → /api/contact (Resend), en una tarjeta redondeada:
  * una columna, campos rellenos con etiqueta encima, chips para servicio y
- * mercado, captcha de muestra y botón en píldora. El navegador valida primero
+ * mercado, Cloudflare Turnstile (anti-spam) y botón en píldora. El navegador valida primero
  * (required, type=email, longitudes = las de la API) y la API tiene la última
  * palabra. Estado anunciado en una región aria-live.
  */
 export function ContactForm({ content, services }: ContactFormProps) {
   const id = useId()
-  const { status, submit } = useContactSubmit()
+  const { status, submit, failures } = useContactSubmit()
   const invalid = status.kind === 'invalid' ? status.fields : []
   const error = (field: Field) => (invalid.includes(field) ? content.fieldErrors[field] : undefined)
   const sending = status.kind === 'sending'
@@ -75,7 +75,7 @@ export function ContactForm({ content, services }: ContactFormProps) {
         <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="md:col-span-2">
-        <CaptchaDemo id={`${id}-captcha`} content={content.captcha} />
+        <Turnstile content={content.captcha} resetKey={failures} />
       </div>
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <p className="text-caption text-ink-muted">{content.privacy}</p>

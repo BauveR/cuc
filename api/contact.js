@@ -1,12 +1,14 @@
 // @ts-check
 /**
- * POST /api/contact: envía el formulario de contacto al equipo con Resend.
- * JavaScript ESM con APIs web estándar (como middleware.js), sin SDK: un fetch.
- * Entorno (Vercel, nunca VITE_*): RESEND_API_KEY, CONTACT_TO y CONTACT_FROM
- * (remitente del dominio verificado, p. ej. «CUC Hearts <web@cuchearts.com>»).
- * Sin ellas responde 503: falla cerrado.
+ * POST /api/contact: comprueba Cloudflare Turnstile y envía el formulario de
+ * contacto al equipo con Resend. JavaScript ESM con APIs web estándar (como
+ * middleware.js), sin SDK: dos fetch.
+ * Entorno (Vercel, nunca VITE_*): RESEND_API_KEY, CONTACT_TO, CONTACT_FROM
+ * (remitente del dominio verificado, p. ej. «CUC Hearts <web@cuchearts.com>»)
+ * y TURNSTILE_SECRET_KEY. Sin ellas responde 503: falla cerrado.
  */
 import { contactEmail, parseContact } from './_contact-form.js'
+import { verifyHuman } from './_turnstile.js'
 
 const MAX_BODY = 8 * 1024
 const RATE = { max: 5, windowMs: 10 * 60 * 1000 }
@@ -34,7 +36,8 @@ export const handle = async (request, env, send = fetch) => {
   const key = env['RESEND_API_KEY']
   const to = env['CONTACT_TO']
   const from = env['CONTACT_FROM']
-  if (!key || !to || !from) return json(503, { error: 'not-configured' })
+  const secret = env['TURNSTILE_SECRET_KEY']
+  if (!key || !to || !from || !secret) return json(503, { error: 'not-configured' })
 
   // Solo desde nuestra propia web (el navegador siempre envía Origin en un POST).
   if (request.headers.get('origin') !== new URL(request.url).origin) return json(403, { error: 'origin' })
@@ -54,6 +57,8 @@ export const handle = async (request, env, send = fetch) => {
   const parsed = parseContact(body)
   // Al bot se le responde como si hubiera ido bien: no aprende nada.
   if (!parsed.ok) return parsed.bot ? json(200, { ok: true }) : json(400, { error: 'invalid', fields: parsed.fields })
+  const token = /** @type {Record<string, unknown>} */ (body)['turnstile']
+  if (!(await verifyHuman(token, secret, ip, send))) return json(403, { error: 'captcha' })
 
   const res = await send('https://api.resend.com/emails', {
     method: 'POST',
