@@ -45,7 +45,7 @@ describe('content', () => {
     })
 
     it('incluye los seis argumentos de «Por qué», sin duplicados', () => {
-      const ids = content.services.items.map((s) => s.id)
+      const ids = content.why.items.map((s) => s.id)
       expect([...ids].sort()).toEqual([...REQUIRED_HIGHLIGHTS].sort())
     })
 

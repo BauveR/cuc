@@ -34,6 +34,18 @@ export interface Highlight {
   readonly detail?: Text
 }
 
+export type ServiceId = 'web' | 'seo' | 'automation' | 'ai' | 'data'
+
+/** Servicio contratable: categoría corta, afirmación y descripción. */
+export interface Service {
+  readonly id: ServiceId
+  /** Categoría (Web y desarrollo, SEO…). */
+  readonly name: Text
+  /** Qué es, en una frase. */
+  readonly claim: Text
+  readonly description: Text
+}
+
 export interface IntegrationGroup {
   readonly id: string
   readonly category: Text

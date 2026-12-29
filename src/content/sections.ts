@@ -6,6 +6,7 @@ export const SECTION_IDS = {
   main: 'contenido',
   intro: 'inicio',
   services: 'servicios',
+  why: 'por-que',
   seo: 'seo',
   integrations: 'integraciones',
   process: 'proceso',

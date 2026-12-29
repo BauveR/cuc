@@ -6,6 +6,7 @@ import { IntroSection } from '@/sections/IntroSection'
 import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
 import { ServicesSection } from '@/sections/ServicesSection'
+import { WhySection } from '@/sections/WhySection'
 
 interface HomeProps {
   readonly content: SiteContent
@@ -17,7 +18,8 @@ export function Home({ content }: HomeProps) {
   return (
     <>
       <IntroSection content={content.hero} />
-      <ServicesSection content={content.services} imageAlt={media.mirror} />
+      <ServicesSection content={content.services} />
+      <WhySection content={content.why} imageAlt={media.mirror} />
       <IntegrationsSection content={content.integrations} />
       <ProcessSection content={content.process} />
       <SectorsSection content={content.sectors} media={media} />

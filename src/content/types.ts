@@ -13,6 +13,7 @@ import type {
   Sector,
   SectorCities,
   Highlight,
+  Service,
 } from './section-types.ts'
 
 export type * from './section-types.ts'
@@ -57,7 +58,10 @@ export interface SiteContent {
   readonly meta: MetaContent
   readonly brand: BrandContent
   readonly hero: HeroContent
-  readonly services: WithItems<Highlight>
+  /** Los servicios contratables. */
+  readonly services: WithItems<Service>
+  /** Por qué CUC Hearts: argumentos de valor (no son servicios). */
+  readonly why: WithItems<Highlight>
   readonly integrations: WithItems<IntegrationGroup>
   readonly process: SectionHeading & { readonly steps: readonly ProcessStep[] }
   readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }

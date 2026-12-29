@@ -12,6 +12,7 @@ describe('<Home />', () => {
     expect(ids).toEqual([
       SECTION_IDS.intro,
       SECTION_IDS.services,
+      SECTION_IDS.why,
       SECTION_IDS.integrations,
       SECTION_IDS.process,
       SECTION_IDS.sectors,
