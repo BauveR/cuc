@@ -7,7 +7,7 @@ export const layout: LayoutContent = {
   navLabel: 'Navegación principal',
   nav: [
     { label: 'Servicios', href: anchor(SECTION_IDS.services) },
-    // SEO y Planes: sus secciones llegan en pasos siguientes (el enlace va ya en el menú).
+    // Planes: su sección llega más adelante (el enlace va ya en el menú).
     { label: 'SEO', href: anchor(SECTION_IDS.seo) },
     { label: 'Integraciones', href: anchor(SECTION_IDS.integrations) },
     { label: 'Proceso', href: anchor(SECTION_IDS.process) },

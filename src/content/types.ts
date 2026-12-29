@@ -13,10 +13,11 @@ import type {
   Sector,
   SectorCities,
   Highlight,
-  Service,
 } from './section-types.ts'
+import type { SeoContent, Service } from './service-types.ts'
 
 export type * from './section-types.ts'
+export type * from './service-types.ts'
 export type * from './layout-types.ts'
 import type { FooterContent, LayoutContent, MediaContent } from './layout-types.ts'
 
@@ -60,6 +61,7 @@ export interface SiteContent {
   readonly hero: HeroContent
   /** Los servicios contratables. */
   readonly services: WithItems<Service>
+  readonly seo: SeoContent
   /** Por qué CUC Hearts: argumentos de valor (no son servicios). */
   readonly why: WithItems<Highlight>
   readonly integrations: WithItems<IntegrationGroup>

@@ -5,6 +5,7 @@ import { IntegrationsSection } from '@/sections/IntegrationsSection'
 import { IntroSection } from '@/sections/IntroSection'
 import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
+import { SeoSection } from '@/sections/SeoSection'
 import { ServicesSection } from '@/sections/ServicesSection'
 import { WhySection } from '@/sections/WhySection'
 
@@ -19,6 +20,7 @@ export function Home({ content }: HomeProps) {
     <>
       <IntroSection content={content.hero} />
       <ServicesSection content={content.services} />
+      <SeoSection content={content.seo} />
       <WhySection content={content.why} imageAlt={media.mirror} />
       <IntegrationsSection content={content.integrations} />
       <ProcessSection content={content.process} />

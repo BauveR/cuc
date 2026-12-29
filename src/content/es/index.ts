@@ -1,6 +1,7 @@
 import type { SiteContent } from '../types.ts'
 import { hero } from './hero.ts'
 import { services } from './services.ts'
+import { seo } from './seo.ts'
 import { why } from './why.ts'
 import { integrations } from './integrations.ts'
 import { workProcess } from './process.ts'
@@ -28,6 +29,7 @@ export const es: SiteContent = {
   },
   hero,
   services,
+  seo,
   why,
   integrations,
   process: workProcess,
