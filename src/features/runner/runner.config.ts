@@ -28,22 +28,23 @@ export const RUNNER = {
   /**
    * Fuera del hero se ve a `dropSize` (cambia a `sizeRate` por segundo). Vuelve
    * al hero cuando su suelo está ya a `returnAt` (fracción desde arriba) de la
-   * pantalla y se posa con un saltito de `plop` unidades.
+   * pantalla.
    */
-  journey: { dropSize: 0.5, sizeRate: 3, plop: 0.12, returnAt: 0.3 },
+  journey: { dropSize: 0.5, sizeRate: 3, returnAt: 0.3 },
   /**
    * Flotación (gravedad cero): muelle hacia el cursor `pull` con poco
    * rozamiento `drag` (se pasa y vuelve), tope de velocidad, deriva `bob`,
    * giro sobre su eje `spin` (rad/s; más al moverse: `spinGain`), inclinación
-   * por velocidad `tilt`, bajada al entrar `enter`, "nado" de la animación
-   * `swim`, apertura de brazos `arms` y distancia de llegada al hero `arrive`.
+   * por velocidad `tilt` y bajada al entrar `enter`. Vuelta al hero: se
+   * queda `hover` por encima de su sitio, baja sin rebote (muelle crítico
+   * `settlePull`/`settleDrag`) y se posa a menos de `arrive`.
    */
   float: {
     pull: 1.6, drag: 1.3, maxSpeed: 2.6, bob: 0.08, spin: 0.6, spinGain: 0.5, tilt: 0.28,
-    enter: 0.8, swim: 0.25, arms: 1.2, arrive: 0.08,
+    enter: 0.8, hover: 0.18, settlePull: 6, settleDrag: 4.9, arrive: 0.025,
   },
   camera: { fov: 30, position: [0, 0.9, 6], target: [0, 0.5, 0] },
-  jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012 },
+  jump: { crouch: 4, delay: 0.09, velocity: 3.4, kick: 9, gravity: 9.8, splat: 2.6, wobble: 0.012, land: 0.8 },
   /** Muelles: rigidez k y amortiguación d. */
   springs: { squash: [260, 9], lean: [140, 7], head: [90, 4] },
   lights: {

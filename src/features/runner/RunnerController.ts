@@ -15,7 +15,7 @@ import { GroundShadow } from './shadow'
 import type { StageRead } from './stage'
 import type { RunnerInput } from './usePointerInput'
 
-const { lights, float: F, journey: J } = RUNNER
+const { lights, journey: J } = RUNNER
 
 /**
  * Personaje + luces + sombra, fuera de React. Journey decide la fase: en el hero camina
@@ -39,7 +39,7 @@ export class RunnerController {
 
   constructor(gltf: GLTF) {
     this.runner = prepareRunner(gltf, this.uniforms)
-    this.arms = new ArmGestures(...this.runner.arms, this.runner.head)
+    this.arms = new ArmGestures(...this.runner.arms, this.runner.head, this.runner.legs)
     this.body = new RunnerBody(this.runner.root)
     this.group.add(...this.lights.list, this.shadow, this.body.holder)
     this.uniforms.uSunDir.value.set(...lights.sun.position).normalize()
@@ -49,13 +49,13 @@ export class RunnerController {
   tick(camera: Camera, input: RunnerInput, dt: number, stage: StageRead): boolean {
     const heroInView = stage.home < 1 - 2 * J.returnAt
     const step = this.journey.step({ active: stage.drop.active, heroInView, arrived: this.arrived }, dt)
-    if (step.landed) this.motion.drop(dt > 0 ? J.plop : 0, this.space.x)
+    if (step.landed) this.motion.land(this.space.x, this.space.vy)
     this.body.holder.scale.setScalar(step.size)
     this.uniforms.uTime.value += dt
+    this.runner.update(dt) // antes de los giros procedurales: el mixer los pisaría
     if (step.phase === 'hero') this.walk(camera, input, dt, stage.home)
     else this.drift(camera, input, dt, stage, step.entered, step.size)
     input.jumps = 0
-    this.runner.update(dt)
     this.lights.follow(this.body.holder.position.x, 0, this.uniforms)
     return step.phase !== 'hero'
   }
@@ -84,10 +84,10 @@ export class RunnerController {
     if (dt === 0) this.space.place(target.x, target.y)
     else if (entered) this.space.enter(target.entry.x, target.entry.y)
     const pose = this.space.step(target.x, target.y, dt, fly)
-    this.arrived = fly && Math.hypot(pose.x - target.x, pose.y - target.y, pose.vx / 5, pose.vy / 5) < F.arrive
+    this.arrived = fly && this.space.arrived
     this.body.float(pose.x, pose.y, pose.rotX, pose.rotY, pose.rotZ)
-    this.runner.run.timeScale = F.swim
-    this.arms.step(pose.vy - F.arms, dt)
+    this.runner.run.timeScale = 0 // sin carrera: brazos y piernas sueltos (FloatLimbs)
+    this.arms.step(0, dt, false, this.space.descending ? null : pose) // al bajar, piernas a su sitio
     this.uniforms.uWobble.value = Math.min(Math.hypot(pose.vx, pose.vy) * 0.003, 0.008)
     this.shadow.visible = false // su plano infinito lo taparía al flotar al otro lado
   }

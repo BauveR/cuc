@@ -56,4 +56,16 @@ describe('SpaceFloat', () => {
     f.place(0.3, -0.2)
     expect(f.step(0.3, -0.2, 0)).toMatchObject({ x: 0.3, y: -0.2, rotY: 0 })
   })
+
+  it('al posarse se queda encima, baja sin rebote y toca el suelo', () => {
+    const f = new SpaceFloat()
+    f.place(1, -2)
+    let lowest = Infinity
+    let frames = 0
+    while (!f.arrived && frames++ < 600) lowest = Math.min(lowest, f.step(0, 0, DT, true).y)
+    expect(f.arrived).toBe(true)
+    expect(lowest).toBeGreaterThan(-2 - 1e-6) // no se mete bajo el suelo al bajar…
+    expect(Math.abs(f.vy)).toBeLessThan(0.3) // …y llega despacio
+    expect(f.y).toBeGreaterThanOrEqual(-RUNNER.float.arrive)
+  })
 })

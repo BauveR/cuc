@@ -28,6 +28,9 @@ export class SpaceFloat {
   y = 0
   vx = 0
   vy = 0
+  /** Al posarse: ya sobre su sitio, bajando; `arrived`: ha tocado el suelo. */
+  descending = false
+  arrived = false
   private spin = 0
   private spinV: number = F.spin
   private time = 0
@@ -41,15 +44,20 @@ export class SpaceFloat {
 
   /** Sin animación: directamente en (x, y), derecho. */
   place(x: number, y: number): void {
-    Object.assign(this, { x, y, vx: 0, vy: 0, spin: 0 })
+    Object.assign(this, { x, y, vx: 0, vy: 0, spin: 0, descending: false })
   }
 
   step(tx: number, ty: number, dt: number, settle = false): FloatPose {
     this.time += dt
     const t = this.time
+    // Al posarse: primero sobre su sitio (`hover`), luego baja frenando hasta tocar el suelo.
+    if (settle && !this.descending) this.descending = Math.hypot(tx - this.x, ty + F.hover - this.y) < 0.1
+    if (!settle) this.descending = false
+    const gy = settle && !this.descending ? ty + F.hover : ty
     const drift = settle ? 0 : F.bob
-    const ax = (tx + Math.sin(t * 0.37) * drift - this.x) * F.pull - this.vx * F.drag
-    const ay = (ty + Math.sin(t * 0.53 + 1) * drift - this.y) * F.pull - this.vy * F.drag
+    const [pull, drag] = settle ? [F.settlePull, F.settleDrag] : [F.pull, F.drag]
+    const ax = (tx + Math.sin(t * 0.37) * drift - this.x) * pull - this.vx * drag
+    const ay = (gy + Math.sin(t * 0.53 + 1) * drift - this.y) * pull - this.vy * drag
     this.vx += ax * dt
     this.vy += ay * dt
     const speed = Math.hypot(this.vx, this.vy)
@@ -59,6 +67,7 @@ export class SpaceFloat {
     }
     this.x += this.vx * dt
     this.y += this.vy * dt
+    this.arrived = this.descending && Math.hypot(tx - this.x, ty - this.y) < F.arrive
     if (settle) {
       // De frente: la vuelta entera más cercana.
       this.spin += (Math.round(this.spin / TAU) * TAU - this.spin) * Math.min(1, dt * 3)

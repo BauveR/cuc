@@ -74,4 +74,19 @@ describe('RunnerMotion', () => {
     const a = motion.step(0)
     expect(motion.step(0)).toEqual(a)
   })
+
+  it('se posa sin rebote: en el suelo, en su sitio, solo se aplasta un poco', () => {
+    const motion = new RunnerMotion()
+    motion.land(0.4, -0.2)
+    let pose = motion.step(1 / 60)
+    let minScale = pose.scaleY
+    for (let i = 0; i < 60; i++) {
+      pose = motion.step(1 / 60)
+      minScale = Math.min(minScale, pose.scaleY)
+      expect(pose.y).toBe(0) // nunca sale del suelo
+    }
+    expect(pose.x).toBeCloseTo(0.4)
+    expect(minScale).toBeLessThan(1) // las rodillas absorben
+    expect(minScale).toBeGreaterThan(0.8)
+  })
 })
