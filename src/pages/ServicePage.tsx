@@ -19,7 +19,7 @@ interface ServicePageProps {
 
 /** Sección de la home reutilizada en la página de un servicio. */
 function Related({ id, content }: { readonly id: RelatedSection; readonly content: SiteContent }) {
-  if (id === 'why') return <WhySection content={content.why} imageAlt={content.media.mirror} />
+  if (id === 'why') return <WhySection content={content.why} imageAlt={content.media.fishes} />
   if (id === 'seo') return <SeoSection content={content.seo} />
   if (id === 'integrations') return <IntegrationsSection content={content.integrations} />
   return <SectorsSection content={content.sectors} media={content.media} />
