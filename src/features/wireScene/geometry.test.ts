@@ -64,6 +64,14 @@ describe('geometría de la escena de líneas', () => {
     }
   })
 
+  it('esferas repartidas a lo largo del túnel, sin amontonarse al principio', () => {
+    const zs = WIRE.spheres.map(([, z]) => z).sort((a, b) => b - a)
+    const gaps = zs.slice(1).map((z, i) => (zs[i] ?? z) - z)
+    expect(Math.max(...gaps) / Math.min(...gaps)).toBeLessThanOrEqual(1.5)
+    // Cubren también lo que se ve al final: hasta casi la niebla desde el último punto.
+    expect(Math.min(...zs)).toBeLessThan(WIRE.travel.to - WIRE.fog.far * 0.75)
+  })
+
   it('esfera unitaria: todos los puntos a radio 1, con meridianos y paralelos completos', () => {
     const { meridians, parallels, steps } = WIRE.sphere
     const segs = segments(sphereSegments())

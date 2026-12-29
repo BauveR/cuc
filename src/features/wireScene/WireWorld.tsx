@@ -10,16 +10,17 @@ const lines = (positions: number[]): BufferGeometry =>
   new BufferGeometry().setAttribute('position', new Float32BufferAttribute(positions, 3))
 
 /** Material de línea: fina, con niebla (se funde con el fondo a lo lejos). */
-const ink = (opacity: number) => new LineBasicMaterial({ color: WIRE.colors.ink, transparent: true, opacity })
+const ink = (opacity: number, color: string = WIRE.colors.ink) =>
+  new LineBasicMaterial({ color, transparent: true, opacity })
 
-const DAY = { line: new Color(WIRE.colors.ink), fog: new Color(WIRE.colors.paper) }
+const DAY = { line: new Color(WIRE.colors.ink), sphere: new Color(WIRE.colors.sphere), fog: new Color(WIRE.colors.paper) }
 const NIGHT = { line: new Color(WIRE.night.line), fog: new Color(WIRE.night.background) }
 
 /**
  * Mundo de líneas: suelo en perspectiva, esferas en alambre y destellos.
  * La cámara avanza en z según el progreso de scroll (scrollState, fuera de
- * React) con amortiguación; de noche (sceneTheme) líneas y niebla se funden
- * a blanco sobre azul. Mientras algo no llega a su objetivo pide más frames
+ * React) con amortiguación. De día las esferas van en gris claro y el resto en
+ * tinta; de noche (sceneTheme) líneas y niebla se funden a blanco sobre azul. Mientras algo no llega a su objetivo pide más frames
  * (frameloop "demand": en reposo, 0 frames).
  */
 export function WireWorld() {
@@ -27,7 +28,7 @@ export function WireWorld() {
   const streaks = useMemo(() => lines(streakSegments()), [])
   const sphere = useMemo(() => lines(sphereSegments()), [])
   const materials = useMemo(
-    () => ({ track: ink(WIRE.opacity.track), streaks: ink(WIRE.opacity.streaks), spheres: ink(WIRE.opacity.spheres) }),
+    () => ({ track: ink(WIRE.opacity.track), streaks: ink(WIRE.opacity.streaks), spheres: ink(WIRE.opacity.spheres, WIRE.colors.sphere) }),
     [],
   )
   const fog = useMemo(() => new Fog(WIRE.colors.paper, WIRE.fog.near, WIRE.fog.far), [])
@@ -46,7 +47,9 @@ export function WireWorld() {
     night.current += (goal - night.current) * step(WIRE.night.damping)
     if (Math.abs(goal - night.current) < 0.002) night.current = goal
     fog.color.lerpColors(DAY.fog, NIGHT.fog, night.current)
-    for (const m of Object.values(materials)) m.color.lerpColors(DAY.line, NIGHT.line, night.current)
+    materials.track.color.lerpColors(DAY.line, NIGHT.line, night.current)
+    materials.streaks.color.lerpColors(DAY.line, NIGHT.line, night.current)
+    materials.spheres.color.lerpColors(DAY.sphere, NIGHT.line, night.current)
 
     if (Math.abs(target - camera.position.z) >= 0.01 || night.current !== goal) invalidate()
   })
