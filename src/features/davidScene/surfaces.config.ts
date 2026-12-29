@@ -19,9 +19,8 @@ export interface Surface {
  * repiten). Lo que no aparece aquí queda liso, como en el GLB.
  */
 export const SURFACES: Readonly<Record<string, Surface>> = {
-  // Oficina: arena con ondas de viento y grano; mármol con vetas; metal cepillado.
+  // Oficina: arena con ondas de viento y grano; metal cepillado (busto y pedestal: glass.config).
   Arena: { kind: 'grain', scale: 0.9, bump: 0.03, rough: 0.1, tint: 0.3 },
-  Piedra: { kind: 'marble', scale: 2.6, bump: 0.0008, rough: 0.2, tint: 0.1, vein: '#a39caa' },
   Aluminio: { kind: 'brushed', scale: 1, bump: 0.0004, rough: 0.25, tint: 0.06 },
   Flexo: { kind: 'brushed', scale: 1, bump: 0.0004, rough: 0.25, tint: 0.06 },
   Tirador: { kind: 'brushed', scale: 1, bump: 0.0003, rough: 0.2, tint: 0.05 },

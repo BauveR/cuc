@@ -1,11 +1,12 @@
 import type { Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D } from 'three'
 import { DAVID } from './david.config'
+import { applyGlass, isGlass } from './glass'
 import { applySurface } from './surfaces'
 import { SURFACES } from './surfaces.config'
 
 /**
  * Oculta los nodos de `hidden`; sombras solo en la oficina; pantallas y sol (sin
- * luz, color por vértice) más brillantes; retoques y superficies procedurales.
+ * luz, color por vértice) más brillantes; cristal, retoques y superficies procedurales.
  */
 export const prepareModel = (model: Object3D, shadows: boolean, hidden: readonly string[]): void => {
   model.traverse((o) => {
@@ -13,6 +14,7 @@ export const prepareModel = (model: Object3D, shadows: boolean, hidden: readonly
     const mesh = o as Mesh
     if (!mesh.isMesh) return
     const mat = mesh.material as Material
+    if (isGlass(mat)) return applyGlass(mesh)
     if (shadows) mesh.castShadow = mesh.receiveShadow = !mat.transparent
     const basic = mat as MeshBasicMaterial
     if (basic.isMeshBasicMaterial) basic.color.setScalar(DAVID.glow)
