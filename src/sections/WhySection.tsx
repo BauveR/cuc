@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Section } from '@/components/ui/Section'
 import { SECTION_IDS, type Highlight, type SiteContent } from '@/content/site'
-import { ParallaxImage } from '@/features/parallax/ParallaxImage'
+import { FishCircle } from '@/features/fishes/FishCircle'
 import { useStepRelay } from '@/hooks/useStepRelay'
 import { cx } from '@/lib/cx'
 
@@ -22,16 +22,16 @@ const index = (i: number): string => String(i + 1).padStart(2, '0')
 
 interface WhySectionProps {
   readonly content: SiteContent['why']
-  /** Alt de la foto en capas (parallax) del centro de la escena. */
+  /** Alt de los peces del centro de la escena. */
   readonly imageAlt: string
 }
 
 /**
- * Por qué CUC Hearts. Escena editorial: la foto en parallax queda fija en el centro (40 % del
- * ancho) mientras, con el scroll, se relevan a sus lados el titular +
- * entradilla y luego los argumentos, alternando izquierda/derecha
- * (useStepRelay). Las capas de la foto siguen moviéndose todo el recorrido.
- * Móvil, tablet o reduced-motion: titular, foto y lista apilados, sin fijar.
+ * Por qué CUC Hearts. Escena editorial: los peces quedan fijos en el centro
+ * (40 % del ancho) y nadan en círculo con el scroll, mientras a sus lados se
+ * relevan el titular + entradilla y luego los argumentos, alternando
+ * izquierda/derecha (useStepRelay).
+ * Móvil, tablet o reduced-motion: titular, peces y lista apilados, sin fijar.
  */
 export function WhySection({ content, imageAlt }: WhySectionProps) {
   const trackRef = useRef<HTMLDivElement>(null)
@@ -41,7 +41,7 @@ export function WhySection({ content, imageAlt }: WhySectionProps) {
     // Con escena, sin margen inferior: lo siguiente (escena 3D de Servicios)
     // entra justo cuando se suelta el último paso.
     <Section id={SECTION_IDS.why} labelledBy={TITLE_ID} className="motion-safe:lg:pb-0">
-      <div ref={trackRef} data-parallax-track className="motion-safe:lg:h-[700svh]">
+      <div ref={trackRef} data-fish-track className="motion-safe:lg:h-[700svh]">
         <div className="grid gap-stack motion-safe:lg:sticky motion-safe:lg:top-header motion-safe:lg:h-[calc(100svh-var(--spacing-header))] motion-safe:lg:grid-cols-[3fr_4fr_3fr] motion-safe:lg:items-center motion-safe:lg:gap-gutter">
           <header data-step="0" data-side="start" className={cx('flex flex-col gap-4', CELL.start)}>
             <p className="text-caption font-medium text-ink-muted uppercase">{content.eyebrow}</p>
@@ -51,8 +51,8 @@ export function WhySection({ content, imageAlt }: WhySectionProps) {
           </header>
 
           {/* data-runner-ground: aquí aterriza el personaje 3D (RUNNER.drops). */}
-          <div data-runner-ground className="mx-auto w-3/5 md:w-2/5 motion-safe:lg:col-start-2 motion-safe:lg:row-start-1 motion-safe:lg:w-full motion-safe:lg:max-w-[calc((100svh-var(--spacing-header)-2*var(--spacing-stack))*0.8)]">
-            <ParallaxImage alt={imageAlt} sizes="(min-width: 768px) 40vw, 60vw" />
+          <div data-runner-ground className="mx-auto w-3/5 md:w-2/5 motion-safe:lg:col-start-2 motion-safe:lg:row-start-1 motion-safe:lg:w-full motion-safe:lg:max-w-[calc(100svh-var(--spacing-header)-2*var(--spacing-stack))]">
+            <FishCircle alt={imageAlt} />
           </div>
 
           <p data-step="0" data-side="end" className={cx('max-w-xs text-lead text-ink-muted', CELL.end)}>

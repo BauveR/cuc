@@ -19,12 +19,18 @@ igualmente por buena práctica y trazabilidad.
 
 ## Fotografía propia
 
-- `public/images/parallax-*`: foto del responsable del proyecto (espejo de
-  tráfico, Tokio), separada en capas y sin metadatos (ver `docs/15-parallax.md`).
-
 - `public/images/city-*`: fotos del responsable del proyecto (Barcelona y
   Ciudad de México al atardecer), recortadas a 4:5 y **sin metadatos** (los
   originales llevaban GPS, modelo y fecha; ver `docs/20-sectors-cities.md`).
+
+## Ilustración
+
+- `public/images/fish-*`: «Le Rouillé, Le Cerise, Le Léopard», de
+  François-Nicolas Martinet (1780), en *Histoire naturelle des dorades de la
+  Chine*. Fuente: Internet Archive / Harvard University. **Dominio público**
+  (obra de 1780; el autor murió en 1804). Recoloreada en violeta
+  (`media-src/fishes.png`) y recortada pez a pez con `scripts/split-fishes.py`
+  (ver `docs/83-why-fishes.md`).
 
 ## Vídeo
 
