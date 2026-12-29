@@ -40,18 +40,16 @@ describe('usePointerInput', () => {
     expect(input().pointer).toBeNull()
   })
 
-  it('clic en zona libre = salto; clic en un enlace no', () => {
+  it('un toque (móvil) también lo mueve', () => {
     const { input, getByText } = setup()
-    fireEvent.pointerDown(getByText('texto'), { clientX: 10, clientY: 200 })
-    expect(input().jumps).toBe(1)
-    fireEvent.pointerDown(getByText('cta'), { clientX: 10, clientY: 200 })
-    expect(input().jumps).toBe(1)
+    fireEvent.pointerDown(getByText('texto'), { clientX: 250, clientY: 200 })
+    expect(input().pointer).toEqual({ x: -0.5, y: 0.5 })
   })
 
   it('desactivado (reduced-motion o fuera de pantalla): no escucha', () => {
     const { input } = setup(false)
     fireEvent.pointerMove(window, { clientX: 750, clientY: 350 })
     fireEvent.pointerDown(window, { clientX: 750, clientY: 350 })
-    expect(input()).toEqual({ pointer: null, jumps: 0 })
+    expect(input()).toEqual({ pointer: null })
   })
 })

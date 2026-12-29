@@ -1,9 +1,41 @@
 import type { CtaContent } from '../types.ts'
-import { contact } from './contact.ts'
 
 export const cta: CtaContent = {
   eyebrow: 'Empecemos',
   title: '¿Hablamos de tu próximo paso tecnológico?',
-  intro: 'Una primera conversación de 30 minutos, sin coste, para entender qué necesitas.',
-  action: contact.cta, // mismo destino que contacto (DRY)
+  intro:
+    'Una primera conversación de 30 minutos, sin coste. Sales con una idea clara de qué hacer primero y cuánto cuesta.',
+  form: {
+    labels: { name: 'Nombre', email: 'Email', company: 'Empresa', message: '¿Qué te gustaría resolver?' },
+    placeholders: {
+      name: 'Tu nombre',
+      email: 'tu@empresa.com',
+      company: 'Opcional',
+      message: 'Por ejemplo: responder WhatsApp fuera de horario, aparecer en Google en mi zona…',
+    },
+    services: { legend: '¿Qué te interesa? (opcional)' },
+    market: { legend: '¿Dónde está tu negocio?', es: 'España', mx: 'México' },
+    captcha: {
+      label: 'Verificación anti-spam',
+      note: 'Protegido por Cloudflare Turnstile.',
+      failed: 'No se ha podido cargar la verificación. Recarga la página o escríbenos por email.',
+    },
+    honeypot: 'No rellenes este campo',
+    submit: 'Escríbenos',
+    sending: 'Enviando…',
+    sent: { title: '¡Recibido!', text: 'Te escribimos pronto para agendar la conversación.' },
+    invalid: 'Revisa los campos marcados.',
+    fieldErrors: {
+      name: 'Escribe tu nombre.',
+      email: 'Escribe un email válido.',
+      company: 'El nombre de la empresa es demasiado largo.',
+      message: 'Cuéntanos un poco más (mínimo 10 caracteres).',
+    },
+    errors: {
+      rate: 'Has enviado varios mensajes seguidos. Prueba de nuevo en unos minutos.',
+      captcha: 'No hemos podido verificar el envío. Completa la verificación y vuelve a intentarlo.',
+      generic: 'No hemos podido enviar el mensaje. Inténtalo de nuevo en un momento.',
+    },
+    privacy: 'Solo usamos tus datos para responderte. La verificación anti-spam la hace Cloudflare Turnstile, sin cookies de seguimiento.',
+  },
 }

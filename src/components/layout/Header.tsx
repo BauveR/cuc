@@ -18,6 +18,8 @@ interface HeaderProps {
    * ocupando su sitio, para que vuelen hasta ahí sin saltos de layout.
    */
   readonly introPending?: boolean
+  /** Destino del logotipo: el inicio de la home (por defecto) o "/" desde otra página. */
+  readonly brandHref?: string
 }
 
 /**
@@ -25,10 +27,11 @@ interface HeaderProps {
  * marca en las columnas 1–6; navegación e idiomas desde la 7 (≥ xl: por
  * debajo de 1280 px los 6 enlaces + idiomas no caben en 6 columnas).
  * En móvil/tablet, botón "Menú" que abre el overlay a pantalla completa.
- * Monograma a la izquierda del logotipo, alineado arriba y sobresaliendo por
- * debajo (sin capturar clics); corazones entre la nav y los idiomas (≥ xl).
+ * Monograma a la izquierda del logotipo: en móvil/tablet alineado arriba y
+ * sobresaliendo por debajo (sin capturar clics); en escritorio (≥ xl) cabe en
+ * la barra, centrado. Corazones entre la nav y los idiomas (≥ xl).
  */
-export function Header({ content, introPending = false }: HeaderProps) {
+export function Header({ content, introPending = false, brandHref = anchor(SECTION_IDS.intro) }: HeaderProps) {
   const { brand, layout, meta } = content
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -40,23 +43,24 @@ export function Header({ content, introPending = false }: HeaderProps) {
         {/*
           Logotipo 17:1: en móvil necesita 9 columnas (no hay sitio para crecer);
           desde md, más grande y más separado del monograma; desde xl, 1–6.
-          El monograma se separa del borde izquierdo.
+          El monograma se separa del borde izquierdo; desde xl, 36 px centrado
+          en los 53 px de la barra.
         */}
         <a
-          href={anchor(SECTION_IDS.intro)}
+          href={brandHref}
           aria-label={brand.name}
-          className="col-span-9 flex h-3 w-fit items-start gap-3 min-[360px]:h-3.5 md:h-5 md:gap-5 xl:col-span-6 xl:h-6 xl:gap-6"
+          className="col-span-9 flex h-3 w-fit items-start gap-3 min-[360px]:h-3.5 md:h-5 md:gap-5 xl:col-span-6 xl:h-full xl:items-center xl:gap-6"
         >
           <span
             data-intro-target="monogram"
             className={cx(
-              'pointer-events-none ml-1.5 h-14 shrink-0 min-[360px]:h-18 md:ml-3 md:h-24',
+              'pointer-events-none ml-1.5 h-14 shrink-0 min-[360px]:h-18 md:ml-3 md:h-24 xl:h-9',
               introPending && 'invisible',
             )}
           >
             <Monogram className="h-full" />
           </span>
-          <Wordmark />
+          <Wordmark className="xl:h-6" />
         </a>
         <nav
           aria-label={layout.navLabel}

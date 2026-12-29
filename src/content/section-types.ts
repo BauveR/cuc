@@ -1,5 +1,6 @@
 /** Tipos de contenido por sección de la home. Ver contrato en types.ts. */
 import type { Link, SectionHeading } from './types.ts'
+import type { ContactFormContent } from './contact-types.ts'
 
 type Text = string
 type List<T> = readonly T[]
@@ -10,6 +11,8 @@ export interface HeroContent {
   readonly title: Text
   /** Remate del titular en segunda línea (tono atenuado). */
   readonly titleAccent: Text
+  /** Frase bajo el titular: qué ofrecemos, en una línea. */
+  readonly subtitle: Text
   readonly lead: Text
   readonly primaryCta: Link
   readonly secondaryCta: Link
@@ -17,7 +20,6 @@ export interface HeroContent {
 
 export type HighlightId =
   | 'speed'
-  | 'tailored'
   | 'flexibility'
   | 'control'
   | 'talent'
@@ -76,7 +78,7 @@ export interface CaseLabels {
 }
 
 export interface CtaContent extends SectionHeading {
-  readonly action: Link
+  readonly form: ContactFormContent
 }
 
 export interface ContactContent extends SectionHeading {

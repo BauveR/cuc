@@ -1,4 +1,5 @@
 import { Color } from 'three'
+import { filmTail } from './bubbleFilm'
 import { LOOK } from './runner.config'
 
 /** Aspecto de una gominola (el corredor usa LOOK; otra figura puede pasar el suyo). */
@@ -61,6 +62,7 @@ export const fragmentTail = (alphaMul: number, look: JellyLook = LOOK): string =
          + textureLod(envMap, envMapRotation * r2, 3.0).rgb * 0.4;
   #endif
   gl_FragColor.rgb += seen * tint * ${f(look.refraction)};
+${filmTail(look)}
 
   vec3 sss = vec3(0.0);
   for (int i = 0; i < 2; i++) {
@@ -76,5 +78,5 @@ export const fragmentTail = (alphaMul: number, look: JellyLook = LOOK): string =
   float ja = mix(mix(${f(look.center)}, ${f(look.thickAlpha)}, vThick), ${f(look.edge)}, jfr);
   float lum = max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b);
   ja = max(ja, smoothstep(0.85, 1.2, lum) * ${f(look.glow)});
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.9, 1.0, 1.0), jfr * 0.2);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(1.0), film, 0.6), jfr * 0.25);
   gl_FragColor.a = clamp(ja, 0.0, 1.0) * ${f(alphaMul)} * uFade;`

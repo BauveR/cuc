@@ -17,6 +17,6 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["vite.config.ts", "middleware.js", "config", "scripts", "src/content", "src/features/hero3d/assets.ts", "src/features/hero3d/scene.config.ts"],
+  "include": ["vite.config.ts", "middleware.js", "api", "config", "scripts", "src/content", "src/features/hero3d/assets.ts", "src/features/hero3d/scene.config.ts"],
   "exclude": ["**/*.test.ts"]
 }

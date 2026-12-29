@@ -37,10 +37,10 @@ export interface FooterContent {
   readonly rights: Text
 }
 
-export type ImageId = 'city-barcelona' | 'city-cdmx' | 'team'
+export type ImageId = 'city-barcelona' | 'city-cdmx' | 'team' | 'plate'
 
-/** Imágenes con alt: las del catálogo + la compuesta por capas (parallax). */
-export type MediaId = ImageId | 'mirror'
+/** Imágenes con alt: las del catálogo + los peces de «Por qué» (varias imágenes, un alt). */
+export type MediaId = ImageId | 'fishes'
 
 /** Texto alternativo de cada imagen (descriptivo, en el idioma del sitio). */
 export type MediaContent = Readonly<Record<MediaId, Text>>

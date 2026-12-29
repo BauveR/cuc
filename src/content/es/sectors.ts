@@ -9,22 +9,22 @@ export const sectors: SiteContent['sectors'] = {
     {
       id: 'retail',
       name: 'Comercio y retail',
-      description: 'TPV, tienda online y stock sincronizados en un solo sistema.',
+      description: 'Tienda física y online con el mismo stock, y un panel que te dice qué se vende.',
     },
     {
       id: 'hospitality',
       name: 'Hostelería y turismo',
-      description: 'Reservas, pagos y redes wifi seguras para clientes y equipo.',
+      description: 'Reservas que se confirman solas y una ficha de Google que trae mesas.',
     },
     {
       id: 'professional-services',
       name: 'Despachos profesionales',
-      description: 'Asesorías y bufetes con documentación protegida y trabajo en remoto.',
+      description: 'Facturas y documentos que entran ordenados, sin perseguir a nadie.',
     },
     {
       id: 'health',
       name: 'Salud y bienestar',
-      description: 'Clínicas y centros con datos sensibles tratados según el RGPD.',
+      description: 'Citas y recordatorios automáticos, con los datos tratados según la ley de cada país.',
     },
     {
       id: 'industry',
@@ -35,6 +35,11 @@ export const sectors: SiteContent['sectors'] = {
       id: 'education',
       name: 'Educación y formación',
       description: 'Aulas conectadas, plataformas online y gestión de alumnos.',
+    },
+    {
+      id: 'real-estate',
+      name: 'Inmobiliarias',
+      description: 'Cada interesado recibe respuesta y cita sin esperar a que abras el correo.',
     },
   ],
 }

@@ -45,9 +45,15 @@ describe('design tokens', () => {
     expect(contrastRatio(color('ink'), surface)).toBeGreaterThanOrEqual(3)
   })
 
-  it('cristal de Integraciones (papel 65–80 % + blur) mantiene AA sobre un fotograma negro', () => {
-    const glass = blend(color('paper'), '#000000', 0.65)
+  it('cristal de la escena 3D (papel 55–60 % + blur) mantiene AA sobre un fotograma negro', () => {
+    const glass = blend(color('paper'), '#000000', 0.55)
     expect(contrastRatio(color('ink'), glass)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('burbuja de Servicios (azul noche 55 %, sin blur) mantiene AA con texto blanco sobre lo más claro de la escena', () => {
+    // p99 de luminancia de la escena detrás de las tarjetas ≈ gris 230.
+    const bubble = blend(color('night'), '#e6e6e6', 0.55)
+    expect(contrastRatio(color('white'), bubble)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('scrim del hero (fijo con el vídeo) mantiene AA con un fotograma blanco', () => {

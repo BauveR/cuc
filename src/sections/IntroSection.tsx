@@ -20,7 +20,8 @@ interface IntroSectionProps {
  *   antes de que entre la siguiente sección.
  * - Titular a gran escala en dos pesos (afirmación + remate ligero): jerarquía
  *   sin bajar el contraste, como haría un gris sobre vídeo.
- * - Fila inferior partida: entradilla a la izquierda, CTA a la derecha.
+ * - Subtítulo bajo el titular; fila inferior partida: entradilla a la
+ *   izquierda, CTA a la derecha.
  * El h1 lleva el texto completo para lectores (sr-only); las líneas visibles
  * se animan por separado y van aria-hidden.
  */
@@ -55,9 +56,10 @@ export function IntroSection({ content }: IntroSectionProps) {
             </RevealText>
           </span>
         </h1>
+        <p className="max-w-2xl text-lead font-medium">{content.subtitle}</p>
 
         <div className="flex flex-col gap-6 border-t border-ink/15 pt-6 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-xs text-lead">{content.lead}</p>
+          <p className="max-w-md text-lead">{content.lead}</p>
           <div className="flex flex-wrap gap-3">
             <SafeLink href={content.primaryCta.href} variant="primary" className="group gap-2">
               {content.primaryCta.label}
