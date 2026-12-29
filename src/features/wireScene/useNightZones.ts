@@ -5,9 +5,9 @@ import { setNight } from './sceneTheme'
 export const NIGHT_ZONE = '[data-tone="night"]'
 
 /**
- * Noche mientras una zona cruza la franja central de la pantalla
- * (del 60 % al 40 % del alto): la sección ya llena casi toda la vista y
- * apenas asoman las vecinas. Sin animación propia: el fundido lo hacen el
+ * Noche desde que una zona asoma por abajo hasta que su final cruza el 40 %
+ * del alto: la zona tiene fondo sólido, así que su texto ya sale claro al
+ * entrar (justo tras la escena 3D, que es opaca). Sin animación propia: el fundido lo hacen el
  * CSS (transiciones, anuladas con reduced-motion) y WireWorld.
  */
 export const useNightZones = (): void => {
@@ -16,7 +16,7 @@ export const useNightZones = (): void => {
     document.querySelectorAll(NIGHT_ZONE).forEach((zone) =>
       ScrollTrigger.create({
         trigger: zone,
-        start: 'top 60%',
+        start: 'top bottom',
         end: 'bottom 40%',
         onToggle: ({ isActive }) => {
           if (isActive) active.add(zone)
