@@ -7,7 +7,7 @@ export const WIRE = {
   /** sphere: gris claro de día para las esferas (con su opacidad queda ≈ #b9b6b1 sobre el papel). */
   colors: { ink: '#141414', paper: '#f3f0ea', sphere: '#9e9b96' },
   /** Noche (sección tone="night"): fondo azul (= token night) y líneas blancas. */
-  night: { background: '#0b1730', line: '#ffffff', damping: 4 },
+  night: { background: '#200946', line: '#ffffff', damping: 4 },
   camera: { fov: 55, near: 0.1, far: 400, y: 1.6 },
   /** Recorrido de la cámara en z de inicio (scroll 0) a fin (scroll 1). */
   travel: { from: 12, to: -260 },
