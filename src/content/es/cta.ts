@@ -16,10 +16,9 @@ export const cta: CtaContent = {
     services: { legend: '¿Qué te interesa? (opcional)' },
     market: { legend: '¿Dónde está tu negocio?', es: 'España', mx: 'México' },
     captcha: {
-      label: 'No soy un robot',
-      verifying: 'Verificando…',
-      verified: 'Verificado',
-      note: 'Verificación de muestra',
+      label: 'Verificación anti-spam',
+      note: 'Protegido por Cloudflare Turnstile.',
+      failed: 'No se ha podido cargar la verificación. Recarga la página o escríbenos por email.',
     },
     honeypot: 'No rellenes este campo',
     submit: 'Escríbenos',
@@ -34,8 +33,9 @@ export const cta: CtaContent = {
     },
     errors: {
       rate: 'Has enviado varios mensajes seguidos. Prueba de nuevo en unos minutos.',
+      captcha: 'No hemos podido verificar el envío. Completa la verificación y vuelve a intentarlo.',
       generic: 'No hemos podido enviar el mensaje. Inténtalo de nuevo en un momento.',
     },
-    privacy: 'Solo usamos tus datos para responderte.',
+    privacy: 'Solo usamos tus datos para responderte. La verificación anti-spam la hace Cloudflare Turnstile, sin cookies de seguimiento.',
   },
 }

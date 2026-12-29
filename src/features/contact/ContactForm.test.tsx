@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getContent } from '@/content/site'
 import { axe, renderWithProviders, screen } from '@/test/renderWithProviders'
 import { ContactForm } from './ContactForm'
+import { fakeTurnstile } from './fakeTurnstile'
 import { CONTACT_ENDPOINT, statusFromResponse } from './useContactSubmit'
 
 const { cta, services } = getContent()
@@ -13,14 +14,16 @@ const fill = async (user: ReturnType<typeof renderWithProviders>['user']) => {
   await user.type(screen.getByLabelText(form.labels.email), 'ana@empresa.test')
   await user.click(screen.getByLabelText(form.market.mx))
   await user.type(screen.getByLabelText(form.labels.message), 'Quiero un agente para reservas.')
-  await user.click(screen.getByLabelText(form.captcha.label))
-  await screen.findByText(form.captcha.verified, undefined, { timeout: 2000 })
 }
 
 describe('<ContactForm />', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    delete window.turnstile
+  })
 
-  it('envía JSON a /api/contact con los campos, servicios, mercado y el campo trampa vacío', async () => {
+  it('envía JSON a /api/contact con los campos, servicios, mercado, el token de Turnstile y el campo trampa vacío', async () => {
+    fakeTurnstile()
     const fetchMock = vi.fn(async () => reply(200, { ok: true }))
     vi.stubGlobal('fetch', fetchMock)
     const { user } = renderWithProviders(<ContactForm content={form} services={services.items} />)
@@ -39,12 +42,13 @@ describe('<ContactForm />', () => {
       market: 'mx',
       message: 'Quiero un agente para reservas.',
       website: '',
-      captcha: 'on',
+      turnstile: 'tok-123',
       services: ['seo', 'ai'],
     })
   })
 
   it('marca los campos que rechaza la API y lo anuncia', async () => {
+    fakeTurnstile()
     vi.stubGlobal('fetch', vi.fn(async () => reply(400, { error: 'invalid', fields: ['email', 'otro'] })))
     const { user } = renderWithProviders(<ContactForm content={form} services={services.items} />)
     await fill(user)
@@ -59,6 +63,7 @@ describe('<ContactForm />', () => {
 
   it('errores de red o de servidor: mensaje genérico; ráfagas: aviso propio', async () => {
     expect(await statusFromResponse(reply(429))).toEqual({ kind: 'error', reason: 'rate' })
+    expect(await statusFromResponse(reply(403))).toEqual({ kind: 'error', reason: 'captcha' })
     expect(await statusFromResponse(reply(503))).toEqual({ kind: 'error', reason: 'generic' })
     expect(await statusFromResponse(new Response('no json', { status: 400 }))).toEqual({ kind: 'error', reason: 'generic' })
 
@@ -69,14 +74,15 @@ describe('<ContactForm />', () => {
     expect(await screen.findByText(form.errors.generic)).toBeInTheDocument()
   })
 
-  it('el captcha de muestra es obligatorio y pasa por «verificando» antes de quedar marcado', async () => {
+  it('si la API rechaza la verificación, lo dice y pide un token nuevo a Turnstile', async () => {
+    const api = fakeTurnstile()
+    vi.stubGlobal('fetch', vi.fn(async () => reply(403, { error: 'captcha' })))
     const { user } = renderWithProviders(<ContactForm content={form} services={services.items} />)
-    const box = screen.getByLabelText(form.captcha.label)
-    expect(box).toBeRequired()
-    await user.click(box)
-    expect(screen.getByText(form.captcha.verifying)).toBeInTheDocument()
-    expect(await screen.findByText(form.captcha.verified, undefined, { timeout: 2000 })).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: form.captcha.verified })).toBeChecked()
+    expect(await screen.findByRole('group', { name: form.captcha.label })).toBeInTheDocument()
+    await fill(user)
+    await user.click(screen.getByRole('button', { name: form.submit }))
+    expect(await screen.findByText(form.errors.captcha)).toBeInTheDocument()
+    expect(api.reset).toHaveBeenCalledWith('w1')
   })
 
   it('el campo trampa no se puede tabular y no hay violaciones de accesibilidad', async () => {
