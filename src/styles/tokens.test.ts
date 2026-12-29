@@ -45,8 +45,8 @@ describe('design tokens', () => {
     expect(contrastRatio(color('ink'), surface)).toBeGreaterThanOrEqual(3)
   })
 
-  it('cristal de Integraciones (papel 65–80 % + blur) mantiene AA sobre un fotograma negro', () => {
-    const glass = blend(color('paper'), '#000000', 0.65)
+  it('cristal de la escena 3D (papel 55–60 % + blur) mantiene AA sobre un fotograma negro', () => {
+    const glass = blend(color('paper'), '#000000', 0.55)
     expect(contrastRatio(color('ink'), glass)).toBeGreaterThanOrEqual(4.5)
   })
 

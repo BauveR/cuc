@@ -2,10 +2,10 @@
  * Tarjetas de cristal sobre la escena 3D (Servicios, Integraciones).
  * Cristal claro (tinta sobre papel translúcido + blur): se lee igual sobre los
  * tonos pastel que sobre la escena nocturna. Contraste comprobado con el peor
- * caso (fotograma negro) en tokens.test.ts.
+ * caso (fotograma negro) en tokens.test.ts: 55 % es el mínimo para AA.
  */
 export const GLASS =
-  'rounded-2xl border border-paper/50 bg-linear-160 from-paper/80 to-paper/65 p-5 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_24px_60px_rgb(20_20_20/0.2)] backdrop-blur-[20px] backdrop-saturate-150'
+  'rounded-2xl border border-paper/40 bg-linear-160 from-paper/60 to-paper/55 p-5 text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_24px_60px_rgb(20_20_20/0.15)] backdrop-blur-[16px] backdrop-saturate-150'
 
 /** Móvil/tablet con animación: todas en el mismo hueco (abajo) para relevarse. */
 export const STACK = 'max-lg:motion-safe:col-start-1 max-lg:motion-safe:row-start-1 self-end lg:self-auto'

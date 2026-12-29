@@ -19,7 +19,7 @@ describe('<IntegrationsSection />', () => {
     const cards = screen.getByTestId('scrub-scene').querySelectorAll('[data-glass]')
     expect(cards).toHaveLength(integrations.items.length + 1)
     expect(cards[0]).toContainElement(screen.getByRole('heading', { level: 2, name: integrations.title }))
-    for (const card of cards) expect(card).toHaveClass('backdrop-blur-[20px]')
+    for (const card of cards) expect(card).toHaveClass('backdrop-blur-[16px]')
   })
 
   it('usa el ancla de integraciones', () => {
