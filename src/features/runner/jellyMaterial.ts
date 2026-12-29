@@ -1,4 +1,5 @@
 import { Color, FrontSide, MeshPhysicalMaterial, Vector3, type Side } from 'three'
+import { filmGlsl } from './bubbleFilm'
 import { fragmentTail, GLSL_COMMON, VERTEX_HEAD, VERTEX_SKINNING, type JellyLook } from './jellyShader'
 import { LOOK } from './runner.config'
 
@@ -44,9 +45,9 @@ export const createJellyMaterial = (
     shader.vertexShader =
       VERTEX_HEAD + GLSL_COMMON + shader.vertexShader.replace('#include <skinning_vertex>', VERTEX_SKINNING)
     shader.fragmentShader =
-      GLSL_COMMON + shader.fragmentShader.replace('#include <dithering_fragment>', fragmentTail(alphaMul, look))
+      GLSL_COMMON + filmGlsl(look) + shader.fragmentShader.replace('#include <dithering_fragment>', fragmentTail(alphaMul, look))
   }
   // Clave de caché propia: front y back compilan programas distintos.
-  material.customProgramCacheKey = () => `jelly-${side}-${alphaMul}-${look.shallow}-${look.deep}`
+  material.customProgramCacheKey = () => `jelly-${side}-${alphaMul}-${look.shallow}-${look.deep}-${look.film}`
   return material
 }

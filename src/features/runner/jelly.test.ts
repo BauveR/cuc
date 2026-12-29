@@ -24,6 +24,8 @@ describe('material gominola', () => {
     expect(shader.vertexShader).toContain('uWobble')
     expect(shader.fragmentShader).toContain('jSSS(')
     expect(shader.fragmentShader).toContain('refract(-V, Nw')
+    expect(shader.fragmentShader).toContain('vec3 jFilm(')
+    expect(shader.fragmentShader).toContain('jFilm(ndv, vJW, uTime)')
     expect(shader.uniforms['uTime']).toBe(uniforms.uTime)
     expect(material.transparent).toBe(true)
     expect(material.depthWrite).toBe(true)

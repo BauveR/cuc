@@ -57,28 +57,33 @@ export const RUNNER = {
   },
 } as const
 
-/** Aspecto de la gominola: gelatina de cristal turquesa → azul. */
+/** Aspecto del personaje: burbuja de jabón (clara, con película iridiscente). */
 export const LOOK = {
-  /** Difuso (casi nada: el color sale de la luz que atraviesa el cuerpo). */
-  color: 0x0d3a52,
-  /** Color en las zonas finas (brazos, bordes) y en las gruesas (tronco, cabeza). */
-  shallow: 0x6ff2e4,
-  deep: 0x1d4fe0,
-  /** Índice de refracción (gelatina ≈ agua) y fuerza del entorno refractado. */
+  /** Difuso (casi nada: el color sale de la película y de la luz que atraviesa). */
+  color: 0x1a2a3a,
+  /** Tinte en las zonas finas (brazos, bordes) y en las gruesas (tronco, cabeza). */
+  shallow: 0xe6f4ff,
+  deep: 0x9fb4ff,
+  /** Índice de refracción (agua jabonosa) y fuerza del entorno refractado. */
   ior: 1.33,
-  refraction: 1.1,
-  roughness: 0.04,
+  refraction: 0.7,
+  roughness: 0.02,
   clearcoat: 1,
   /** Opacidad de los bordes y anchura del borde (menor = más ancho). */
-  edge: 0.95,
-  rim: 3,
+  edge: 0.9,
+  rim: 2.2,
   /** Cuánto se ve la cara de atrás a través del cuerpo. */
-  back: 0.45,
+  back: 0.55,
   /** Fuerza de la translucidez (luces de color que atraviesan el cuerpo). */
-  sss: 0.35,
-  /** Opacidad de las zonas finas y de las gruesas: el color debe leerse sobre el papel. */
-  center: 0.6,
-  thickAlpha: 0.92,
+  sss: 0.12,
+  /** Opacidad de las zonas finas y de las gruesas: clara, pero legible sobre el papel. */
+  center: 0.32,
+  thickAlpha: 0.5,
   /** Cuánto opacan los brillos (0…1). */
-  glow: 0.6,
+  glow: 0.7,
+  /** Película: fuerza, grosor mínimo y máximo (nm) y velocidad del flujo. */
+  film: 0.75,
+  filmMin: 180,
+  filmMax: 720,
+  filmSpeed: 1,
 } as const
