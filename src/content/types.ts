@@ -14,8 +14,10 @@ import type {
   SectorCities,
   Highlight,
 } from './section-types.ts'
+import type { SeoContent, Service, ServicePage, TrustContent } from './service-types.ts'
 
 export type * from './section-types.ts'
+export type * from './service-types.ts'
 export type * from './layout-types.ts'
 import type { FooterContent, LayoutContent, MediaContent } from './layout-types.ts'
 
@@ -57,11 +59,18 @@ export interface SiteContent {
   readonly meta: MetaContent
   readonly brand: BrandContent
   readonly hero: HeroContent
-  readonly services: WithItems<Highlight>
+  /** Los servicios contratables. */
+  readonly services: WithItems<Service>
+  readonly seo: SeoContent
+  /** Por qué CUC Hearts: argumentos de valor (no son servicios). */
+  readonly why: WithItems<Highlight>
   readonly integrations: WithItems<IntegrationGroup>
   readonly process: SectionHeading & { readonly steps: readonly ProcessStep[] }
   readonly sectors: WithItems<Sector> & { readonly cities: SectorCities }
   readonly cases: WithItems<CaseStudy> & { readonly labels: CaseLabels }
+  readonly trust: TrustContent
+  /** Una página por servicio, con su propia URL. */
+  readonly pages: readonly ServicePage[]
   readonly cta: CtaContent
   readonly contact: ContactContent
   readonly layout: LayoutContent

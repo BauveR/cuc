@@ -3,7 +3,6 @@ import type { SiteContent } from '../types.ts'
 /**
  * Herramientas habituales en pymes. Se citan como ecosistema con el que
  * trabajamos, NO como partnerships oficiales.
- * TODO(contenido): confirmar la lista con el equipo antes de producción.
  */
 export const integrations: SiteContent['integrations'] = {
   eyebrow: 'Integraciones',
@@ -18,7 +17,7 @@ export const integrations: SiteContent['integrations'] = {
     {
       id: 'management',
       category: 'Gestión y ERP',
-      tools: ['Odoo', 'Holded', 'Sage', 'A3'],
+      tools: ['Odoo', 'Holded', 'Sage'],
     },
     {
       id: 'commerce',
@@ -29,6 +28,11 @@ export const integrations: SiteContent['integrations'] = {
       id: 'automation',
       category: 'Automatización',
       tools: ['Make', 'n8n', 'APIs a medida'],
+    },
+    {
+      id: 'seo-analytics',
+      category: 'SEO y analítica',
+      tools: ['Google Analytics', 'Search Console', 'Ficha de Google'],
     },
   ],
 }

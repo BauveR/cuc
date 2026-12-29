@@ -25,7 +25,7 @@ export const RUNNER = {
    * `activeAt` de la pantalla.
    */
   hero: { id: SECTION_IDS.intro, ground: 0.654 },
-  drops: [{ id: SECTION_IDS.services, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
+  drops: [{ id: SECTION_IDS.why, anchor: '[data-runner-ground]', ground: 1, activeAt: 0.15 }],
   /**
    * Fuera del hero se ve a `dropSize` de su tamaño (encoge al caer, a
    * `sizeRate` por segundo: ~0.5 al aterrizar). Vuelta: vuela del suelo de

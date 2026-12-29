@@ -3,50 +3,37 @@ import { getContent } from '@/content/site'
 import { axe, renderWithProviders, screen, within } from '@/test/renderWithProviders'
 import { ServicesSection } from './ServicesSection'
 
-const { services, media } = getContent()
-const renderSection = () => renderWithProviders(<ServicesSection content={services} imageAlt={media.mirror} />)
-const step = (container: HTMLElement, n: number) => [...container.querySelectorAll(`[data-step="${n}"]`)]
+const { services, pages } = getContent()
+const renderSection = () => renderWithProviders(<ServicesSection content={services} pages={pages} />)
 
 describe('<ServicesSection />', () => {
-  it('lista ordenada con un h3 por argumento, en orden', () => {
+  it('región con el titular y una lista ordenada con los cinco servicios', () => {
     renderSection()
     const region = screen.getByRole('region', { name: services.title })
     const list = within(region).getByRole('list')
     expect(list.tagName).toBe('OL')
-    const titles = within(list).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-    expect(titles).toEqual(services.items.map((s) => s.title))
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5)
+    // El enlace añade una flecha decorativa (aria-hidden) tras la afirmación.
+    const claims = within(list)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent?.replace('→', '').trim())
+    expect(claims).toEqual(services.items.map((s) => s.claim))
   })
 
-  it('cada argumento muestra su afirmación y, si lo tiene, su matiz', () => {
+  it('cada servicio muestra su categoría y su descripción', () => {
     renderSection()
-    for (const item of services.items) {
-      expect(screen.getByText(item.claim)).toBeInTheDocument()
-      if (item.detail) expect(screen.getByText(item.detail.trim())).toBeInTheDocument()
+    for (const service of services.items) {
+      expect(screen.getByText(service.name)).toBeInTheDocument()
+      expect(screen.getByText(service.description)).toBeInTheDocument()
     }
   })
 
-  it('paso 0: titular a la izquierda y entradilla a la derecha de la imagen', () => {
-    const { container } = renderSection()
-    const [left, right] = step(container, 0)
-    expect(left).toHaveAttribute('data-side', 'start')
-    expect(within(left as HTMLElement).getByRole('heading', { level: 2 })).toHaveTextContent(services.title)
-    expect(right).toHaveAttribute('data-side', 'end')
-    expect(right).toHaveTextContent(services.intro)
-  })
-
-  it('pasos 1–7: un argumento cada uno, alternando izquierda/derecha', () => {
-    const { container } = renderSection()
-    services.items.forEach((item, i) => {
-      const [el] = step(container, i + 1)
-      expect(el).toHaveTextContent(item.title)
-      expect(el).toHaveAttribute('data-side', i % 2 === 0 ? 'start' : 'end')
-    })
-  })
-
-  it('la imagen marca el recorrido del parallax (escena fija) y el índice es decorativo', () => {
-    const { container } = renderSection()
-    expect(screen.getByRole('img', { name: media.mirror }).closest('[data-parallax-track]')).not.toBeNull()
-    expect(within(container.querySelector('li') as HTMLElement).getByText('01')).toHaveAttribute('aria-hidden', 'true')
+  it('cada servicio enlaza a su página', () => {
+    renderSection()
+    for (const page of pages) {
+      const claim = services.items.find((s) => s.id === page.id)?.claim ?? page.id
+      expect(screen.getByRole('link', { name: (name) => name.startsWith(claim) })).toHaveAttribute('href', page.path)
+    }
   })
 
   it('no tiene violaciones de accesibilidad', async () => {

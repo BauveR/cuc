@@ -1,4 +1,4 @@
-import type { SiteContent } from '../src/content/types.ts'
+import type { ServicePage, SiteContent } from '../src/content/types.ts'
 import { escapeHtml } from './html-meta-plugin.ts'
 
 export const OG_IMAGE = { path: '/og/og-image.jpg', width: 1200, height: 630 } as const
@@ -9,17 +9,24 @@ const meta = (attr: 'name' | 'property', key: string, value: string): string =>
 /**
  * Canonical, robots, Open Graph y Twitter Card. Todos los valores escapados.
  * indexable=false (URL placeholder) → noindex, coherente con robots.txt.
+ * Con `page`, los de esa página (ruta, título y descripción) en vez de la home.
  */
-export const buildHeadTags = (content: SiteContent, siteUrl: string, indexable = true): string => {
-  const { meta: m } = content
+export const buildHeadTags = (
+  content: SiteContent,
+  siteUrl: string,
+  indexable = true,
+  page?: Pick<ServicePage, 'path' | 'title' | 'description'>,
+): string => {
+  const m = { ...content.meta, ...(page && { title: page.title, description: page.description }) }
+  const url = `${siteUrl}${page?.path ?? '/'}`
   const image = `${siteUrl}${OG_IMAGE.path}`
   return [
-    `<link rel="canonical" href="${escapeHtml(`${siteUrl}/`)}" />`,
+    `<link rel="canonical" href="${escapeHtml(url)}" />`,
     meta('name', 'robots', indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'),
     meta('property', 'og:type', 'website'),
     meta('property', 'og:site_name', content.brand.name),
     meta('property', 'og:locale', m.locale),
-    meta('property', 'og:url', `${siteUrl}/`),
+    meta('property', 'og:url', url),
     meta('property', 'og:title', m.title),
     meta('property', 'og:description', m.description),
     meta('property', 'og:image', image),
@@ -48,17 +55,14 @@ export const buildJsonLd = (content: SiteContent, siteUrl: string): Record<strin
     addressCountry: 'ES',
   },
   areaServed: { '@type': 'City', name: content.contact.location },
-  // Un único servicio: los items de Servicios son argumentos de valor
-  // (Velocidad, Control…), no ofertas; listarlos como Service sería falso.
+  // Los servicios contratables (no los argumentos de «Por qué», que no son ofertas).
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: content.services.eyebrow,
-    itemListElement: [
-      {
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: content.services.title, description: content.services.intro },
-      },
-    ],
+    name: content.services.title,
+    itemListElement: content.services.items.map((service) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: service.name, description: `${service.claim} ${service.description}` },
+    })),
   },
 })
 

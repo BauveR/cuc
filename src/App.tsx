@@ -8,8 +8,25 @@ import { RunnerLayer } from '@/features/runner/RunnerLayer'
 import { useSectionTriggers } from '@/features/scroll/useSectionTriggers'
 import { SceneBackdrop } from '@/features/wireScene/SceneBackdrop'
 import { Home } from '@/pages/Home'
+import { ServicePage } from '@/pages/ServicePage'
+import { linksFromHome, pageFor } from '@/lib/route'
 
 const content = getContent()
+
+/** Página de servicio de la URL actual (undefined = home). Se decide una vez. */
+const page = typeof window === 'undefined' ? undefined : pageFor(window.location.pathname, content.pages)
+
+/** Fuera de la home, menú y pie apuntan a las anclas de la home. */
+const chrome = page
+  ? {
+      ...content,
+      layout: { ...content.layout, nav: linksFromHome(content.layout.nav) },
+      footer: {
+        ...content.footer,
+        columns: content.footer.columns.map((c) => ({ ...c, links: linksFromHome(c.links) })),
+      },
+    }
+  : content
 
 interface AppProps {
   /** Si se pasa, se muestra la cortinilla; se llama cuando empieza a subir. */
@@ -31,14 +48,14 @@ export function App({ onIntroLift }: AppProps) {
         Los clics los bloquea el propio panel mientras cubre la pantalla.
       */}
       <SkipLink label={content.layout.skipLink} />
-      <Header content={content} introPending={introActive} />
+      <Header content={chrome} introPending={introActive} {...(page && { brandHref: '/' })} />
       <SceneBackdrop />
-      {/* Después del fondo: misma capa (-z-10), se pinta encima de las líneas. */}
-      <RunnerLayer />
+      {/* Después del fondo: misma capa (-z-10), se pinta encima de las líneas. Solo en la home (corre por la portada). */}
+      {!page && <RunnerLayer />}
       <main id={SECTION_IDS.main} ref={mainRef} tabIndex={-1} className="outline-none">
-        <Home content={content} />
+        {page ? <ServicePage content={content} page={page} /> : <Home content={content} />}
       </main>
-      <Footer content={content} />
+      <Footer content={chrome} />
     </>
   )
 }

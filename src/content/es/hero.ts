@@ -6,7 +6,8 @@ export const hero: HeroContent = {
   eyebrow: 'Desarrollo a la medida',
   title: 'Más rápido.',
   titleAccent: 'Por diseño.',
-  lead: 'Equipos ágiles que escalan contigo.',
+  subtitle: 'Tecnología de gran empresa adaptada a tu negocio.',
+  lead: 'Webs, SEO, datos y agentes de IA para pymes de Barcelona y Ciudad de México. Equipos ágiles que escalan contigo.',
   primaryCta: { label: 'Hablemos de tu proyecto', href: anchor(SECTION_IDS.contact) },
   secondaryCta: { label: 'Ver servicios', href: anchor(SECTION_IDS.services) },
 }

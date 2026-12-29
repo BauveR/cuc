@@ -9,7 +9,6 @@ const walk = (value: unknown, key = ''): Array<[string, unknown]> =>
 
 const REQUIRED_HIGHLIGHTS: readonly HighlightId[] = [
   'speed',
-  'tailored',
   'flexibility',
   'control',
   'talent',
@@ -32,14 +31,21 @@ describe('content', () => {
       }
     })
 
+    it('título y descripción caben en el resultado de Google y nombran la marca', () => {
+      expect(content.meta.title.length).toBeLessThanOrEqual(60)
+      expect(content.meta.description.length).toBeLessThanOrEqual(155)
+      expect(content.meta.title).toContain(content.brand.name)
+      expect(JSON.stringify(content)).not.toContain('[NOMBRE]')
+    })
+
     it('todos los enlaces usan esquemas seguros', () => {
       const hrefs = leaves.filter(([key]) => key === 'href').map(([, v]) => String(v))
       expect(hrefs.length).toBeGreaterThan(0)
       for (const href of hrefs) expect(isSafeHref(href), href).toBe(true)
     })
 
-    it('incluye los siete argumentos de servicio, sin duplicados', () => {
-      const ids = content.services.items.map((s) => s.id)
+    it('incluye los seis argumentos de «Por qué», sin duplicados', () => {
+      const ids = content.why.items.map((s) => s.id)
       expect([...ids].sort()).toEqual([...REQUIRED_HIGHLIGHTS].sort())
     })
 

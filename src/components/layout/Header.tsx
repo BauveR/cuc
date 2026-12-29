@@ -18,6 +18,8 @@ interface HeaderProps {
    * ocupando su sitio, para que vuelen hasta ahí sin saltos de layout.
    */
   readonly introPending?: boolean
+  /** Destino del logotipo: el inicio de la home (por defecto) o "/" desde otra página. */
+  readonly brandHref?: string
 }
 
 /**
@@ -28,7 +30,7 @@ interface HeaderProps {
  * Monograma a la izquierda del logotipo, alineado arriba y sobresaliendo por
  * debajo (sin capturar clics); corazones entre la nav y los idiomas (≥ xl).
  */
-export function Header({ content, introPending = false }: HeaderProps) {
+export function Header({ content, introPending = false, brandHref = anchor(SECTION_IDS.intro) }: HeaderProps) {
   const { brand, layout, meta } = content
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -43,7 +45,7 @@ export function Header({ content, introPending = false }: HeaderProps) {
           El monograma se separa del borde izquierdo.
         */}
         <a
-          href={anchor(SECTION_IDS.intro)}
+          href={brandHref}
           aria-label={brand.name}
           className="col-span-9 flex h-3 w-fit items-start gap-3 min-[360px]:h-3.5 md:h-5 md:gap-5 xl:col-span-6 xl:h-6 xl:gap-6"
         >

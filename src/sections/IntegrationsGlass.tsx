@@ -14,12 +14,13 @@ const GLASS =
 /** Móvil/tablet con animación: todas en el mismo hueco (abajo) para relevarse. */
 const STACK = 'max-lg:motion-safe:col-start-1 max-lg:motion-safe:row-start-1 self-end lg:self-auto'
 
-/** ≥ 1024 px: titular arriba a la izquierda; categorías alternando derecha/izquierda. */
+/** ≥ 1024 px: titular arriba a la izquierda; categorías alternando derecha/izquierda (hasta 5). */
 const CELL = [
   'lg:col-start-3 lg:row-start-2',
   'lg:col-start-1 lg:row-start-3',
   'lg:col-start-3 lg:row-start-3',
   'lg:col-start-1 lg:row-start-4',
+  'lg:col-start-3 lg:row-start-4',
 ] as const
 
 interface IntegrationsGlassProps {

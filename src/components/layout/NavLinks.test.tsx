@@ -16,10 +16,10 @@ describe('<NavLinks />', () => {
   it('con onNavigate intercepta el clic y entrega el destino', () => {
     const onNavigate = vi.fn()
     renderWithProviders(<NavLinks links={layout.nav} onNavigate={onNavigate} />)
-    const link = screen.getByRole('link', { name: 'Casos' })
+    const link = screen.getByRole('link', { name: 'Sectores' })
     const notPrevented = fireEvent.click(link)
     expect(notPrevented).toBe(false) // preventDefault
-    expect(onNavigate).toHaveBeenCalledWith('#casos')
+    expect(onNavigate).toHaveBeenCalledWith('#sectores')
   })
 
   it('no tiene violaciones de accesibilidad', async () => {

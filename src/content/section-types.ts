@@ -10,6 +10,8 @@ export interface HeroContent {
   readonly title: Text
   /** Remate del titular en segunda línea (tono atenuado). */
   readonly titleAccent: Text
+  /** Frase bajo el titular: qué ofrecemos, en una línea. */
+  readonly subtitle: Text
   readonly lead: Text
   readonly primaryCta: Link
   readonly secondaryCta: Link
@@ -17,7 +19,6 @@ export interface HeroContent {
 
 export type HighlightId =
   | 'speed'
-  | 'tailored'
   | 'flexibility'
   | 'control'
   | 'talent'

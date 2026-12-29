@@ -1,46 +1,45 @@
 import type { SiteContent } from '../types.ts'
 
 /**
- * Servicios como argumentos de valor (no catálogo): cada uno, una palabra
- * clave a gran escala + una afirmación concreta. Cifras en la afirmación
- * (2 semanas, 100 %, 0 horas, 1 agente): son lo que se recuerda.
+ * Los cinco servicios contratables (por separado o combinados). Cada uno
+ * tendrá su página (`/desarrollo-web`, `/seo-local`…) en un paso posterior.
  */
 export const services: SiteContent['services'] = {
   eyebrow: 'Servicios',
   title: 'Software a tu medida, sin fricción',
-  intro: 'Un método claro y un equipo que se adapta a ti. Esto es lo que nos diferencia.',
+  intro: 'Cinco servicios que puedes contratar por separado o combinar.',
   items: [
     {
-      id: 'speed',
-      title: 'Velocidad',
-      claim: 'Sprints de 2 semanas.',
-      detail: 'Del concepto a producción en tiempo récord.',
+      id: 'web',
+      name: 'Web y desarrollo',
+      claim: 'Webs y software a tu medida.',
+      description: 'Diseñamos lo que tu operación necesita y lo ponemos en marcha en sprints de 2 semanas.',
     },
     {
-      id: 'tailored',
-      title: 'A tu medida',
-      claim: '100 % diseñado para tu operación,',
-      detail: 'no para una plantilla.',
-    },
-    { id: 'flexibility', title: 'Flexibilidad', claim: 'Tu equipo crece cuando tu proyecto lo pide.' },
-    {
-      id: 'control',
-      title: 'Control',
-      claim: '0 horas desperdiciadas.',
-      detail: 'Pagas solo lo que se trabaja.',
-    },
-    { id: 'talent', title: 'Talento', claim: 'Expertos con la experiencia para llevarlo hasta el final.' },
-    {
-      id: 'closeness',
-      title: 'Cercanía',
-      claim: '1 agente dedicado.',
-      detail: 'Un solo punto de contacto para todo.',
+      id: 'seo',
+      name: 'SEO',
+      claim: 'SEO local.',
+      description:
+        'Arreglamos lo que impide que te encuentren, cuidamos tu ficha de Google y cada mes te contamos qué ha cambiado.',
     },
     {
-      id: 'scalability',
-      title: 'Escalabilidad',
-      claim: 'Un roadmap claro hoy.',
-      detail: 'Una solución que crece mañana.',
+      id: 'automation',
+      name: 'Automatización',
+      claim: 'Procesos conectados.',
+      description:
+        'Tus herramientas se comunican entre ellas. Citas, avisos y formularios avanzan solos y tú apruebas lo importante.',
+    },
+    {
+      id: 'ai',
+      name: 'IA aplicada',
+      claim: 'Un agente de IA para una tarea.',
+      description: 'Un chatbot supervisado que agenda citas, prepara cotizaciones, recuerda cobros o captura facturas.',
+    },
+    {
+      id: 'data',
+      name: 'Datos y reportes',
+      claim: 'Tus números en un panel.',
+      description: 'Reunimos tus fuentes de datos y te enviamos los reportes sin que tengas que pedirlos.',
     },
   ],
 }
