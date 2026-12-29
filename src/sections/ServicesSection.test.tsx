@@ -13,17 +13,16 @@ describe('<ServicesSection />', () => {
     const list = within(region).getByRole('list')
     expect(list.tagName).toBe('OL')
     expect(within(list).getAllByRole('listitem')).toHaveLength(5)
-    // El enlace añade una flecha decorativa (aria-hidden) tras la afirmación.
-    const claims = within(list)
-      .getAllByRole('heading', { level: 3 })
-      .map((h) => h.textContent?.replace('→', '').trim())
-    expect(claims).toEqual(services.items.map((s) => s.claim))
+    // Manda el nombre del servicio (número y flecha son decorativos, aria-hidden).
+    services.items.forEach((s, i) => {
+      expect(within(list).getAllByRole('heading', { level: 3 })[i]).toHaveAccessibleName(s.name)
+    })
   })
 
-  it('cada servicio muestra su categoría y su descripción', () => {
+  it('cada servicio muestra su frase y su descripción', () => {
     renderSection()
     for (const service of services.items) {
-      expect(screen.getByText(service.name)).toBeInTheDocument()
+      expect(screen.getByText(service.claim)).toBeInTheDocument()
       expect(screen.getByText(service.description)).toBeInTheDocument()
     }
   })
@@ -31,8 +30,8 @@ describe('<ServicesSection />', () => {
   it('cada servicio enlaza a su página', () => {
     renderSection()
     for (const page of pages) {
-      const claim = services.items.find((s) => s.id === page.id)?.claim ?? page.id
-      expect(screen.getByRole('link', { name: (name) => name.startsWith(claim) })).toHaveAttribute('href', page.path)
+      const name = services.items.find((s) => s.id === page.id)?.name ?? page.id
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', page.path)
     }
   })
 
