@@ -10,20 +10,20 @@ import { cta } from './cta.ts'
 import { footer, layout } from './layout.ts'
 import { media } from './media.ts'
 
-// TODO(marca): sustituir "[NOMBRE]" por el nombre comercial definitivo.
 export const es: SiteContent = {
   meta: {
     lang: 'es',
     locale: 'es_ES',
-    title: '[NOMBRE] · Tecnología para pymes en Barcelona',
+    // ≤ 60 y ≤ 155 caracteres (content.test.ts): lo que muestra Google.
+    title: 'Webs, SEO y agentes de IA en Barcelona y CDMX | CUC Hearts',
     description:
-      'Soporte IT, ciberseguridad, cloud, desarrollo web e integración de software para pymes en Barcelona.',
-    ogImageAlt: 'Tecnología para pymes en Barcelona',
+      'Creamos webs, SEO local, paneles de datos y agentes de IA para pymes de Barcelona y CDMX. Cuéntanos tu proyecto en 30 minutos, sin coste.',
+    ogImageAlt: 'CUC Hearts: webs, SEO y agentes de IA para pymes en Barcelona y CDMX',
   },
   brand: {
-    name: '[NOMBRE]',
-    tagline: 'Tecnología que trabaja para tu pyme',
-    location: 'Barcelona',
+    name: 'CUC Hearts',
+    tagline: 'Webs, SEO y agentes de IA para pymes',
+    location: 'Barcelona y Ciudad de México',
   },
   hero,
   services,

@@ -23,7 +23,8 @@ export const workProcess: SiteContent['process'] = {
     },
     {
       title: 'Acompañamiento',
-      description: 'Medimos resultados, damos soporte y mantenemos la solución al día.',
+      description:
+        'Medimos resultados y damos soporte durante 12 meses. Después sigues con un mantenimiento de cuota fija.',
     },
   ],
 }

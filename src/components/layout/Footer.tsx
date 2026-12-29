@@ -17,7 +17,12 @@ export function Footer({ content, year = new Date().getFullYear() }: FooterProps
   return (
     <footer aria-label={footer.label} className="bg-surface/50 px-gutter py-stack text-caption font-semibold">
       <div className="grid grid-cols-12 gap-gutter">
-        <p className="col-span-12 text-lead md:col-span-6">{brand.name}</p>
+        <div className="col-span-12 flex flex-col gap-1 md:col-span-6">
+          <p className="text-lead">{brand.name}</p>
+          <p className="text-ink-muted">
+            {brand.tagline} · {brand.location}
+          </p>
+        </div>
         <div className="col-span-12 grid grid-cols-2 gap-gutter md:col-span-6 lg:grid-cols-4">
           {footer.columns.map((column) => (
             <section key={column.title} aria-label={column.title}>
