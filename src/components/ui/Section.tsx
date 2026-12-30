@@ -7,17 +7,17 @@ export type SectionTone = 'transparent' | 'paper' | 'surface' | 'inverse' | 'nig
 /**
  * Sobre la escena de líneas (fondo fijo): papel = transparente y superficie =
  * translúcida, para que la escena siga viéndose al avanzar. Inverso, opaco:
- * las líneas son de tinta y no se verían sobre él (pausa visual). Noche: azul
- * sólido (continúa la escena 3D) y, mientras está en pantalla, el resto pasa
- * también a noche.
+ * las líneas son de tinta y no se verían sobre él (pausa visual). Noche:
+ * transparente; mientras está en pantalla el fondo fijo pasa a azul y las
+ * líneas a blanco (useNightZones), y se ven a través de la sección.
  */
 const TONES: Readonly<Record<SectionTone, string>> = {
   transparent: '',
   paper: 'text-ink',
   surface: 'bg-surface/50 text-ink',
   inverse: 'bg-inverse text-on-inverse',
-  // Fondo sólido = borde inferior de la escena 3D de encima (continuidad); el texto se invierte en index.css.
-  night: 'bg-night text-ink',
+  // Transparente: el azul y las líneas blancas los pone la escena de fondo; el texto se invierte en index.css.
+  night: 'text-ink',
 }
 
 interface SectionProps {
