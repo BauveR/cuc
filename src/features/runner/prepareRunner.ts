@@ -70,7 +70,9 @@ export const prepareRunner = (gltf: GLTF, uniforms: JellyUniforms): PreparedRunn
   const head = byName(RUNNER.headBone)
   const arms = [byName('upper_armL'), byName('upper_armR')] as const
   const legs = [byName('thighL'), byName('thighR')] as const
-  const touched = restorable([head, ...arms, ...legs, ...[...arms, ...legs].map(childBone)])
+  const shins = legs.map(childBone)
+  // Todo hueso con giros procedurales (columna, brazos, piernas y pies) se restaura antes del mixer.
+  const touched = restorable([head, head?.parent as Bone | undefined, ...arms, ...legs, ...arms.map(childBone), ...shins, ...shins.map(childBone)])
   return {
     root,
     mixer,

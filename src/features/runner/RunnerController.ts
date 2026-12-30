@@ -42,7 +42,10 @@ export class RunnerController {
     this.runner = prepareRunner(gltf, this.uniforms)
     this.arms = new ArmGestures(...this.runner.arms, this.runner.legs)
     this.body = new RunnerBody(this.runner.root)
-    this.runner.run.timeScale = 0 // sin carrera: brazos y piernas sueltos (FloatLimbs)
+    // Sin carrera: con peso 0 el mixer deja todo el esqueleto en el reposo del
+    // GLB (no en el primer fotograma de la zancada) y FloatLimbs pone la pose.
+    this.runner.run.timeScale = 0
+    this.runner.run.setEffectiveWeight(0)
     this.group.add(...this.lights.list, this.body.holder)
     this.uniforms.uSunDir.value.set(...lights.sun.position).normalize()
     this.uniforms.uSunCol.value.setScalar(lights.sun.intensity * 0.5)

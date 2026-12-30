@@ -30,4 +30,27 @@ describe('FloatLimbs', () => {
     expect(w).toBeCloseTo(1, 2)
     expect(limbs.step(null, 1 / 60)).toBeLessThan(w)
   })
+
+  it('postura neutra: brazos, codos y caderas hacia delante (giro negativo en x), rodillas hacia atrás', () => {
+    const arms = [limb('armL'), limb('armR')] as const
+    const legs = [limb('thighL'), limb('thighR')] as const
+    new FloatLimbs(arms, legs).step({ vx: 0, vy: 0 }, 0)
+    const elbow = arms[1].children[0] as Bone
+    const knee = legs[0].children[0] as Bone
+    expect(arms[1].quaternion.x).toBeLessThan(0)
+    expect(elbow.quaternion.x).toBeLessThan(0)
+    expect(legs[0].quaternion.x).toBeLessThan(0)
+    expect(knee.quaternion.x).toBeGreaterThan(0)
+  })
+
+  it('inercia: al arrancar, los brazos se quedan atrás poco a poco (no de golpe)', () => {
+    const arms = [limb('armL'), limb('armR')] as const
+    const limbs = new FloatLimbs(arms, [limb('c'), limb('d')])
+    limbs.step({ vx: 0, vy: 0 }, 0)
+    const still = arms[0].quaternion.clone()
+    limbs.step({ vx: 2, vy: 0 }, 1 / 60)
+    const early = arms[0].quaternion.angleTo(still)
+    for (let i = 0; i < 90; i++) limbs.step({ vx: 2, vy: 0 }, 1 / 60)
+    expect(arms[0].quaternion.angleTo(still)).toBeGreaterThan(early * 3)
+  })
 })
