@@ -31,6 +31,16 @@ export const cta: CtaContent = {
       company: 'El nombre de la empresa es demasiado largo.',
       message: 'Cuéntanos un poco más (mínimo 10 caracteres).',
     },
+    checks: {
+      required: 'Este campo es obligatorio.',
+      short: 'Mínimo {min} caracteres (llevas {count}).',
+      long: 'Máximo {max} caracteres (llevas {count}).',
+      noAt: 'Falta la @, por ejemplo: ana@empresa.com.',
+      domain: 'Falta el dominio después de la @, por ejemplo: empresa.com.',
+      format: 'Revisa el email: tiene espacios o algún carácter que no vale.',
+      suggest: '¿Quisiste decir {email}?',
+      counter: '{count} / {max}',
+    },
     errors: {
       rate: 'Has enviado varios mensajes seguidos. Prueba de nuevo en unos minutos.',
       captcha: 'No hemos podido verificar el envío. Completa la verificación y vuelve a intentarlo.',

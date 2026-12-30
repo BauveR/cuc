@@ -1,10 +1,12 @@
-import { useId, type FormEvent } from 'react'
+import { useId, useRef, type FormEvent } from 'react'
 import type { ContactFormContent, Service } from '@/content/site'
 import { LINK_VARIANTS } from '@/components/ui/SafeLink'
 import { ChoiceChips } from './ChoiceChips'
 import { ContactField, FIELD } from './ContactField'
 import { Turnstile } from './Turnstile'
 import { useContactSubmit, type ContactField as Field } from './useContactSubmit'
+import { fill, useLiveValidation } from './useLiveValidation'
+import { LIMITS } from './validation'
 
 interface ContactFormProps {
   readonly content: ContactFormContent
@@ -13,24 +15,28 @@ interface ContactFormProps {
 }
 
 const CARD = 'border-t border-white/25 pt-8'
+const NOTE = 'text-caption text-white/70'
 
 /**
  * Formulario de contacto → /api/contact (Resend), sobre el panel violeta de la
  * lámina (ClosingSection): campos translúcidos con etiqueta encima, chips para servicio y
- * mercado, Cloudflare Turnstile (anti-spam) y botón en píldora. El navegador valida primero
- * (required, type=email, longitudes = las de la API) y la API tiene la última
- * palabra. Estado anunciado en una región aria-live.
+ * mercado, Cloudflare Turnstile (anti-spam) y botón en píldora. Valida en el
+ * navegador con los límites de la API (useLiveValidation: al salir de cada
+ * campo y al enviar, foco al primer error, erratas del email) y la API tiene la
+ * última palabra. Estado anunciado en una región aria-live.
  */
 export function ContactForm({ content, services }: ContactFormProps) {
   const id = useId()
+  const formRef = useRef<HTMLFormElement>(null)
   const { status, submit, failures } = useContactSubmit()
-  const invalid = status.kind === 'invalid' ? status.fields : []
-  const error = (field: Field) => (invalid.includes(field) ? content.fieldErrors[field] : undefined)
+  const live = useLiveValidation(content.checks)
+  const server = status.kind === 'invalid' ? status.fields : []
+  const error = (field: Field) => live.errors[field] ?? (server.includes(field) && !live.edited.has(field) ? content.fieldErrors[field] : undefined)
   const sending = status.kind === 'sending'
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void submit(event.currentTarget)
+    if (live.validateAll(event.currentTarget)) void submit(event.currentTarget)
   }
 
   if (status.kind === 'sent') {
@@ -42,22 +48,29 @@ export function ContactForm({ content, services }: ContactFormProps) {
     )
   }
 
-  const message = status.kind === 'invalid' ? content.invalid : status.kind === 'error' ? content.errors[status.reason] : ''
-  const text = (name: 'name' | 'company', min: number, max: number, auto: string, required = true) => (
+  const blocked = Object.values(live.errors).some(Boolean)
+  const message = blocked || status.kind === 'invalid' ? content.invalid : status.kind === 'error' ? content.errors[status.reason] : ''
+  const text = (name: 'name' | 'company', auto: string, required = true) => (
     <ContactField id={`${id}-${name}`} label={content.labels[name]} error={error(name)}>
-      {(aria) => (
-        <input id={`${id}-${name}`} name={name} required={required} minLength={min || undefined} maxLength={max} autoComplete={auto} placeholder={content.placeholders[name]} className={FIELD} {...aria} />
-      )}
+      {(aria) => <input id={`${id}-${name}`} name={name} required={required} maxLength={LIMITS[name][1]} autoComplete={auto} placeholder={content.placeholders[name]} className={FIELD} {...aria} />}
     </ContactField>
   )
+  const suggestion = live.suggestion && (
+    <p aria-live="polite" className={NOTE}>
+      <button type="button" onClick={() => live.accept(formRef.current)} className="underline underline-offset-4 hover:text-white">
+        {fill(content.checks.suggest, { email: live.suggestion })}
+      </button>
+    </p>
+  )
+  const counter = <p aria-hidden="true" className={`${NOTE} text-right tabular-nums`}>{fill(content.checks.counter, { count: live.counts.message ?? 0, max: LIMITS.message[1] })}</p>
 
   return (
-    <form onSubmit={onSubmit} aria-busy={sending} className={`${CARD} relative grid gap-6 md:grid-cols-2`}>
-      {text('name', 2, 80, 'name')}
-      <ContactField id={`${id}-email`} label={content.labels.email} error={error('email')}>
-        {(aria) => <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" placeholder={content.placeholders.email} className={FIELD} {...aria} />}
+    <form ref={formRef} noValidate onSubmit={onSubmit} onBlur={live.onBlur} onInput={live.onInput} onPointerDown={live.onPointerDown} aria-busy={sending} className={`${CARD} relative grid gap-6 md:grid-cols-2`}>
+      {text('name', 'name')}
+      <ContactField id={`${id}-email`} label={content.labels.email} error={error('email')} extra={suggestion}>
+        {(aria) => <input id={`${id}-email`} name="email" type="email" required maxLength={LIMITS.email[1]} autoComplete="email" inputMode="email" spellCheck={false} placeholder={content.placeholders.email} className={FIELD} {...aria} />}
       </ContactField>
-      <div className="md:col-span-2">{text('company', 0, 120, 'organization', false)}</div>
+      <div className="md:col-span-2">{text('company', 'organization', false)}</div>
       <div className="md:col-span-2">
         <ChoiceChips legend={content.services.legend} name="services" type="checkbox" choices={services.map((s) => ({ value: s.id, label: s.name }))} />
       </div>
@@ -65,8 +78,8 @@ export function ContactForm({ content, services }: ContactFormProps) {
         <ChoiceChips legend={content.market.legend} name="market" type="radio" defaultValue="es" choices={(['es', 'mx'] as const).map((m) => ({ value: m, label: content.market[m] }))} />
       </div>
       <div className="md:col-span-2">
-        <ContactField id={`${id}-message`} label={content.labels.message} error={error('message')}>
-          {(aria) => <textarea id={`${id}-message`} name="message" required minLength={10} maxLength={2000} rows={4} placeholder={content.placeholders.message} className={`${FIELD} resize-y`} {...aria} />}
+        <ContactField id={`${id}-message`} label={content.labels.message} error={error('message')} extra={counter}>
+          {(aria) => <textarea id={`${id}-message`} name="message" required maxLength={LIMITS.message[1]} rows={4} placeholder={content.placeholders.message} className={`${FIELD} resize-y`} {...aria} />}
         </ContactField>
       </div>
       {/* Campo trampa: fuera de pantalla y fuera del orden de tabulación. */}
@@ -74,18 +87,12 @@ export function ContactForm({ content, services }: ContactFormProps) {
         <label htmlFor={`${id}-website`}>{content.honeypot}</label>
         <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <div className="md:col-span-2">
-        <Turnstile content={content.captcha} resetKey={failures} />
-      </div>
+      <div className="md:col-span-2"><Turnstile content={content.captcha} resetKey={failures} /></div>
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
-        <p className="max-w-md text-caption text-white/70">{content.privacy}</p>
-        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.inverse} min-h-14 shrink-0 px-8 disabled:opacity-60`}>
-          {sending ? content.sending : content.submit}
-        </button>
+        <p className={`max-w-md ${NOTE}`}>{content.privacy}</p>
+        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.inverse} min-h-14 shrink-0 px-8 disabled:opacity-60`}>{sending ? content.sending : content.submit}</button>
       </div>
-      <p role="status" aria-live="polite" className="text-body text-on-plate-error empty:hidden md:col-span-2">
-        {message}
-      </p>
+      <p role="status" aria-live="polite" className="text-body text-on-plate-error empty:hidden md:col-span-2">{message}</p>
     </form>
   )
 }

@@ -17,7 +17,22 @@ export interface ContactFormContent {
   readonly sending: Text
   readonly sent: { readonly title: Text; readonly text: Text }
   readonly invalid: Text
+  /** Si la API rechaza un campo (sin detalle: la API solo devuelve el código). */
   readonly fieldErrors: Fields<Text>
+  /**
+   * Avisos al validar en el navegador (al salir del campo y al enviar).
+   * {min}, {max} y {count} se sustituyen; {email} es la corrección sugerida.
+   */
+  readonly checks: {
+    readonly required: Text
+    readonly short: Text
+    readonly long: Text
+    readonly noAt: Text
+    readonly domain: Text
+    readonly format: Text
+    readonly suggest: Text
+    readonly counter: Text
+  }
   readonly errors: { readonly rate: Text; readonly captcha: Text; readonly generic: Text }
   readonly privacy: Text
 }
