@@ -2,7 +2,8 @@ import { useRef } from 'react'
 import { RevealText } from '@/components/RevealText/RevealText'
 import { SafeLink } from '@/components/ui/SafeLink'
 import { Section } from '@/components/ui/Section'
-import { SECTION_IDS, type HeroContent } from '@/content/site'
+import { SECTION_IDS, type CtaContent, type HeroContent } from '@/content/site'
+import { QuickContact } from '@/features/contact/QuickContact'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { useScrollFade } from '@/hooks/useScrollFade'
 
@@ -10,6 +11,8 @@ const TITLE_ID = 'intro-title'
 
 interface IntroSectionProps {
   readonly content: HeroContent
+  /** Textos del formulario rápido que despliega el botón principal. */
+  readonly cta: CtaContent
 }
 
 /**
@@ -21,11 +24,12 @@ interface IntroSectionProps {
  * - Titular a gran escala en dos pesos (afirmación + remate ligero): jerarquía
  *   sin bajar el contraste, como haría un gris sobre vídeo.
  * - Subtítulo bajo el titular; fila inferior partida: entradilla a la
- *   izquierda, CTA a la derecha.
+ *   izquierda, CTA a la derecha. El principal despliega el formulario rápido
+ *   en una burbuja (QuickContact).
  * El h1 lleva el texto completo para lectores (sr-only); las líneas visibles
  * se animan por separado y van aria-hidden.
  */
-export function IntroSection({ content }: IntroSectionProps) {
+export function IntroSection({ content, cta }: IntroSectionProps) {
   const blockRef = useRef<HTMLDivElement>(null)
   useScrollFade(blockRef, !usePrefersReducedMotion())
 
@@ -61,12 +65,12 @@ export function IntroSection({ content }: IntroSectionProps) {
         <div className="flex flex-col gap-6 border-t border-ink/15 pt-6 md:flex-row md:items-end md:justify-between">
           <p className="max-w-md text-lead">{content.lead}</p>
           <div className="flex flex-wrap gap-3">
-            <SafeLink href={content.primaryCta.href} variant="primary" className="group gap-2">
+            <QuickContact href={content.primaryCta.href} content={cta}>
               {content.primaryCta.label}
               <span aria-hidden="true" className="transition-transform duration-300 ease-out-expo group-hover:translate-x-1">
                 →
               </span>
-            </SafeLink>
+            </QuickContact>
             <SafeLink href={content.secondaryCta.href} variant="secondary">
               {content.secondaryCta.label}
             </SafeLink>

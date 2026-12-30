@@ -23,7 +23,7 @@ export function Home({ content }: HomeProps) {
   const { media } = content
   return (
     <>
-      <IntroSection content={content.hero} />
+      <IntroSection content={content.hero} cta={content.cta} />
       <SeoSection content={content.seo} />
       <WhySection content={content.why} imageAlt={media.fishes} />
       <ServicesSection content={content.services} pages={content.pages} />

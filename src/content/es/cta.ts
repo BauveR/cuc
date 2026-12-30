@@ -5,6 +5,12 @@ export const cta: CtaContent = {
   title: '¿Hablamos de tu próximo paso tecnológico?',
   intro:
     'Una primera conversación de 30 minutos, sin coste. Sales con una idea clara de qué hacer primero y cuánto cuesta.',
+  quick: {
+    title: 'Cuéntanos tu proyecto',
+    intro: 'Tres datos y te escribimos en menos de 24 horas laborables.',
+    close: 'Cerrar',
+    full: 'Prefiero el formulario completo',
+  },
   form: {
     labels: { name: 'Nombre', email: 'Email', company: 'Empresa', message: '¿Qué te gustaría resolver?' },
     placeholders: {
