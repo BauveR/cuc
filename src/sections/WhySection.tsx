@@ -30,7 +30,8 @@ interface WhySectionProps {
  * Por qué CUC Hearts. Escena editorial: los peces quedan fijos en el centro
  * (40 % del ancho) y nadan en círculo con el scroll, mientras a sus lados se
  * relevan el titular + entradilla y luego los argumentos, alternando
- * izquierda/derecha (useStepRelay).
+ * izquierda/derecha (useStepRelay). Recorrido de 400svh para 7 pasos (~0,57
+ * pantallas cada uno): antes eran 700svh, el 39 % de la página.
  * Móvil, tablet o reduced-motion: titular, peces y lista apilados, sin fijar.
  */
 export function WhySection({ content, imageAlt }: WhySectionProps) {
@@ -41,7 +42,7 @@ export function WhySection({ content, imageAlt }: WhySectionProps) {
     // Con escena, sin margen inferior: lo siguiente (escena 3D de Servicios)
     // entra justo cuando se suelta el último paso.
     <Section id={SECTION_IDS.why} labelledBy={TITLE_ID} className="motion-safe:lg:pb-0">
-      <div ref={trackRef} data-fish-track className="motion-safe:lg:h-[700svh]">
+      <div ref={trackRef} data-fish-track className="motion-safe:lg:h-[400svh]">
         <div className="grid gap-stack motion-safe:lg:sticky motion-safe:lg:top-header motion-safe:lg:h-[calc(100svh-var(--spacing-header))] motion-safe:lg:grid-cols-[3fr_4fr_3fr] motion-safe:lg:items-center motion-safe:lg:gap-gutter">
           <header data-step="0" data-side="start" className={cx('flex flex-col gap-4', CELL.start)}>
             <p className="text-caption font-medium text-ink-muted uppercase">{content.eyebrow}</p>

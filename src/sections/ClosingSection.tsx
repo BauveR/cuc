@@ -44,7 +44,7 @@ export function ClosingSection({ trust, cta, services, imageAlt }: ClosingSectio
         <div className="flex flex-col gap-section lg:col-span-7">
           <ul className="grid gap-x-gutter gap-y-stack md:grid-cols-2">
             {trust.items.map((point) => (
-              <li key={point.id} className="flex">
+              <li key={point.id} data-entrance className="flex">
                 <Card title={point.title} className="w-full">
                   <p className="text-lead text-ink-muted">{point.description}</p>
                 </Card>
@@ -54,7 +54,9 @@ export function ClosingSection({ trust, cta, services, imageAlt }: ClosingSectio
 
           <div className="flex flex-col gap-stack border-t border-ink pt-stack">
             <Heading id={CTA_TITLE_ID} eyebrow={cta.eyebrow} title={cta.title} intro={cta.intro} />
-            <ContactForm content={cta.form} services={services} />
+            <div data-entrance>
+              <ContactForm content={cta.form} services={services} />
+            </div>
           </div>
         </div>
       </div>
