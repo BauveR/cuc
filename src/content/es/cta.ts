@@ -5,6 +5,12 @@ export const cta: CtaContent = {
   title: '¿Hablamos de tu próximo paso tecnológico?',
   intro:
     'Una primera conversación de 30 minutos, sin coste. Sales con una idea clara de qué hacer primero y cuánto cuesta.',
+  quick: {
+    title: 'Cuéntanos tu proyecto',
+    intro: 'Tres datos y te escribimos en menos de 24 horas laborables.',
+    close: 'Cerrar',
+    full: 'Prefiero el formulario completo',
+  },
   form: {
     labels: { name: 'Nombre', email: 'Email', company: 'Empresa', message: '¿Qué te gustaría resolver?' },
     placeholders: {
@@ -21,7 +27,7 @@ export const cta: CtaContent = {
       failed: 'No se ha podido cargar la verificación. Recarga la página o escríbenos por email.',
     },
     honeypot: 'No rellenes este campo',
-    submit: 'Escríbenos',
+    submit: 'Enviar',
     sending: 'Enviando…',
     sent: { title: '¡Recibido!', text: 'Te escribimos pronto para agendar la conversación.' },
     invalid: 'Revisa los campos marcados.',
@@ -30,6 +36,16 @@ export const cta: CtaContent = {
       email: 'Escribe un email válido.',
       company: 'El nombre de la empresa es demasiado largo.',
       message: 'Cuéntanos un poco más (mínimo 10 caracteres).',
+    },
+    checks: {
+      required: 'Este campo es obligatorio.',
+      short: 'Mínimo {min} caracteres (llevas {count}).',
+      long: 'Máximo {max} caracteres (llevas {count}).',
+      noAt: 'Falta la @, por ejemplo: ana@empresa.com.',
+      domain: 'Falta el dominio después de la @, por ejemplo: empresa.com.',
+      format: 'Revisa el email: tiene espacios o algún carácter que no vale.',
+      suggest: '¿Quisiste decir {email}?',
+      counter: '{count} / {max}',
     },
     errors: {
       rate: 'Has enviado varios mensajes seguidos. Prueba de nuevo en unos minutos.',

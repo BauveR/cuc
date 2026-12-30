@@ -7,6 +7,7 @@ import { ProcessSection } from '@/sections/ProcessSection'
 import { SectorsSection } from '@/sections/SectorsSection'
 import { SeoSection } from '@/sections/SeoSection'
 import { ClosingSection } from '@/sections/ClosingSection'
+import { TrustSection } from '@/sections/TrustSection'
 import { WhySection } from '@/sections/WhySection'
 
 const TITLE_ID = 'service-title'
@@ -53,7 +54,8 @@ export function ServicePage({ content, page }: ServicePageProps) {
         <Related key={id} id={id} content={content} />
       ))}
       <ProcessSection content={content.process} />
-      <ClosingSection trust={content.trust} cta={content.cta} services={content.services.items} imageAlt={content.media.plate} />
+      <TrustSection content={content.trust} />
+      <ClosingSection cta={content.cta} services={content.services.items} imageAlt={content.media.plate} />
     </>
   )
 }

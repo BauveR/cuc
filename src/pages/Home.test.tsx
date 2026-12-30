@@ -18,6 +18,7 @@ describe('<Home />', () => {
       SECTION_IDS.process,
       SECTION_IDS.sectors,
       SECTION_IDS.cases,
+      SECTION_IDS.trust,
       SECTION_IDS.contact,
     ])
   })

@@ -79,6 +79,14 @@ export interface CaseLabels {
 
 export interface CtaContent extends SectionHeading {
   readonly form: ContactFormContent
+  /** Formulario rápido que se despliega en burbuja desde el botón del hero. */
+  readonly quick: {
+    readonly title: Text
+    readonly intro: Text
+    readonly close: Text
+    /** Enlace al formulario completo (#contacto). */
+    readonly full: Text
+  }
 }
 
 export interface ContactContent extends SectionHeading {
