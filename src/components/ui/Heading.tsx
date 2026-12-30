@@ -12,13 +12,13 @@ interface HeadingProps {
   readonly inverse?: boolean
 }
 
-/** Cabecera editorial: antetítulo + título revelado por líneas + entradilla. */
+/** Cabecera editorial: antetítulo + título revelado por líneas + entradilla (estos dos entran con useEntrances). */
 export function Heading({ id, eyebrow, title, intro, level = 2, inverse = false }: HeadingProps) {
   const muted = inverse ? 'text-on-inverse-muted' : 'text-ink-muted'
 
   return (
     <header className="flex max-w-5xl flex-col gap-4">
-      <p className={cx('text-caption font-medium uppercase', muted)}>{eyebrow}</p>
+      <p data-entrance className={cx('text-caption font-medium uppercase', muted)}>{eyebrow}</p>
       <RevealText
         as={level === 1 ? 'h1' : 'h2'}
         id={id}
@@ -26,7 +26,11 @@ export function Heading({ id, eyebrow, title, intro, level = 2, inverse = false 
       >
         {title}
       </RevealText>
-      {intro && <p className={cx('max-w-prose text-lead', muted)}>{intro}</p>}
+      {intro && (
+        <p data-entrance className={cx('max-w-prose text-lead', muted)}>
+          {intro}
+        </p>
+      )}
     </header>
   )
 }

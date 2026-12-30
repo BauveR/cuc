@@ -25,7 +25,7 @@ export function CasesSection({ content, image }: CasesSectionProps) {
       </SplitBlock>
       <ul className="grid gap-x-gutter gap-y-stack lg:grid-cols-3">
         {content.items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} data-entrance>
             <Card
               title={item.title}
               kicker={item.sector}

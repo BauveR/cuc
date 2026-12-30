@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { IntroCurtain } from '@/features/intro/IntroCurtain'
 import { RunnerLayer } from '@/features/runner/RunnerLayer'
+import { useEntrances } from '@/features/scroll/useEntrances'
 import { useSectionTriggers } from '@/features/scroll/useSectionTriggers'
 import { SceneBackdrop } from '@/features/wireScene/SceneBackdrop'
 import { Home } from '@/pages/Home'
@@ -38,6 +39,7 @@ export function App({ onIntroLift }: AppProps) {
   const [introActive, setIntroActive] = useState(Boolean(onIntroLift))
   const endIntro = useCallback(() => setIntroActive(false), [])
   useSectionTriggers(mainRef) // data-active en cada [data-section]
+  useEntrances(mainRef) // entrada en cascada de los [data-entrance]
 
   return (
     <>
