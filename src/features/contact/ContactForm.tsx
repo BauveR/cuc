@@ -87,11 +87,12 @@ export function ContactForm({ content, services }: ContactFormProps) {
         <label htmlFor={`${id}-website`}>{content.honeypot}</label>
         <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <div className="md:col-span-2"><Turnstile content={content.captcha} resetKey={failures} /></div>
-      <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
-        <p className={`max-w-md ${NOTE}`}>{content.privacy}</p>
-        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.inverse} min-h-14 shrink-0 px-8 disabled:opacity-60`}>{sending ? content.sending : content.submit}</button>
+      {/* Verificación y botón en la misma fila, alineados con el widget (65 px de alto). */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between md:col-span-2">
+        <Turnstile content={content.captcha} resetKey={failures} />
+        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.inverse} min-h-[65px] shrink-0 px-10 disabled:opacity-60`}>{sending ? content.sending : content.submit}</button>
       </div>
+      <p className={`max-w-xl md:col-span-2 ${NOTE}`}>{content.privacy}</p>
       <p role="status" aria-live="polite" className="text-body text-on-plate-error empty:hidden md:col-span-2">{message}</p>
     </form>
   )

@@ -21,7 +21,7 @@ export const cta: CtaContent = {
       failed: 'No se ha podido cargar la verificación. Recarga la página o escríbenos por email.',
     },
     honeypot: 'No rellenes este campo',
-    submit: 'Escríbenos',
+    submit: 'Enviar',
     sending: 'Enviando…',
     sent: { title: '¡Recibido!', text: 'Te escribimos pronto para agendar la conversación.' },
     invalid: 'Revisa los campos marcados.',

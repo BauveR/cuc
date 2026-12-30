@@ -11,12 +11,12 @@ interface ContactFieldProps {
 }
 
 /**
- * Campo sobre el violeta de la lámina: relleno blanco translúcido, sin
- * esquinas redondeadas (como la imagen); al enfocar se aclara, borde blanco y
+ * Campo sobre el violeta de la lámina: relleno blanco translúcido y esquinas
+ * redondeadas; al enfocar se aclara, borde blanco y
  * halo; con error, borde y texto en on-plate-error.
  */
 export const FIELD =
-  'w-full border border-white/25 bg-white/10 px-5 py-4 text-body text-white transition-[background-color,border-color,box-shadow] placeholder:text-white/55 hover:border-white/50 focus:border-white focus:bg-white/15 focus:shadow-[0_0_0_4px_rgb(255_255_255/0.15)] focus:outline-none aria-invalid:border-on-plate-error'
+  'w-full rounded-2xl border border-white/25 bg-white/10 px-5 py-4 text-body text-white transition-[background-color,border-color,box-shadow] placeholder:text-white/55 hover:border-white/50 focus:border-white focus:bg-white/15 focus:shadow-[0_0_0_4px_rgb(255_255_255/0.15)] focus:outline-none aria-invalid:border-on-plate-error'
 
 /** Etiqueta siempre visible encima + control + error enlazado (aria-describedby). */
 export function ContactField({ id, label, error, extra, children }: ContactFieldProps) {
