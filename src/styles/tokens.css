@@ -19,6 +19,10 @@
   --color-on-inverse-muted: #a8a29e;
   /* Escena de noche («Cómo trabajamos»): azul oscuro; texto on-inverse. */
   --color-night: #200946;
+  /* Fondo violeta de la lámina de Contacto: el panel del formulario nace de ella. */
+  --color-plate: #4204b8;
+  /* Errores sobre el violeta (el acento no contrasta ahí). */
+  --color-on-plate-error: #ffc2b3;
   --color-transparent: transparent;
   --color-current: currentColor;
 

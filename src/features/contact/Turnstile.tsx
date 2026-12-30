@@ -52,7 +52,7 @@ export function Turnstile({ content, resetKey }: TurnstileProps) {
   return (
     <div role="group" aria-label={content.label} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div ref={box} className="min-h-[65px]" />
-      <p className="text-caption text-ink-muted" aria-live="polite">
+      <p className="text-caption opacity-75" aria-live="polite">
         {failed ? content.failed : content.note}
       </p>
     </div>

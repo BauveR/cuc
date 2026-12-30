@@ -12,11 +12,11 @@ interface ContactFormProps {
   readonly services: readonly Service[]
 }
 
-const CARD = 'rounded-[2rem] border border-line bg-paper p-6 shadow-[0_24px_60px_rgb(20_20_20/0.08)] md:p-8'
+const CARD = 'border-t border-white/25 pt-8'
 
 /**
- * Formulario de contacto → /api/contact (Resend), en una tarjeta redondeada:
- * una columna, campos rellenos con etiqueta encima, chips para servicio y
+ * Formulario de contacto → /api/contact (Resend), sobre el panel violeta de la
+ * lámina (ClosingSection): campos translúcidos con etiqueta encima, chips para servicio y
  * mercado, Cloudflare Turnstile (anti-spam) y botón en píldora. El navegador valida primero
  * (required, type=email, longitudes = las de la API) y la API tiene la última
  * palabra. Estado anunciado en una región aria-live.
@@ -37,7 +37,7 @@ export function ContactForm({ content, services }: ContactFormProps) {
     return (
       <div role="status" className={`${CARD} flex flex-col gap-2`}>
         <p className="text-title font-semibold">{content.sent.title}</p>
-        <p className="text-body text-ink-muted">{content.sent.text}</p>
+        <p className="text-body text-white/80">{content.sent.text}</p>
       </div>
     )
   }
@@ -78,12 +78,12 @@ export function ContactForm({ content, services }: ContactFormProps) {
         <Turnstile content={content.captcha} resetKey={failures} />
       </div>
       <div className="flex flex-col gap-3 md:col-span-2 md:flex-row md:items-center md:justify-between">
-        <p className="text-caption text-ink-muted">{content.privacy}</p>
-        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.primary} min-h-14 px-8 disabled:opacity-60`}>
+        <p className="max-w-md text-caption text-white/70">{content.privacy}</p>
+        <button type="submit" disabled={sending} className={`${LINK_VARIANTS.inverse} min-h-14 shrink-0 px-8 disabled:opacity-60`}>
           {sending ? content.sending : content.submit}
         </button>
       </div>
-      <p role="status" aria-live="polite" className="text-body text-accent empty:hidden md:col-span-2">
+      <p role="status" aria-live="polite" className="text-body text-on-plate-error empty:hidden md:col-span-2">
         {message}
       </p>
     </form>

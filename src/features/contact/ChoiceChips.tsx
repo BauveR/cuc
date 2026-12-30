@@ -20,7 +20,7 @@ interface ChoiceChipsProps {
 export function ChoiceChips({ legend, name, choices, type, defaultValue }: ChoiceChipsProps) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 pl-1 text-caption font-medium">{legend}</legend>
+      <legend className="mb-3 text-caption font-medium uppercase tracking-wide text-white/80">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {choices.map(({ value, label }) => (
           <label key={value} className="relative cursor-pointer">
@@ -31,7 +31,7 @@ export function ChoiceChips({ legend, name, choices, type, defaultValue }: Choic
               defaultChecked={value === defaultValue}
               className="peer absolute inset-0 size-full cursor-pointer opacity-0"
             />
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-paper px-4 text-body transition-colors peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-hover:border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 px-4 text-body text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-plate peer-hover:border-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white">
               {label}
             </span>
           </label>

@@ -23,7 +23,9 @@ interface ClosingSectionProps {
  * - Izquierda: la lámina entera (sin recortar ni esquinas redondeadas), con el
  *   mismo alto que la columna del formulario en ≥ lg: su ancho sale de ese
  *   alto y de su proporción (useWidthFromHeight).
- * - Derecha, junto a ella: titular, entradilla y formulario.
+ * - Derecha, pegado a ella: un panel macizo del violeta de la lámina
+ *   (bg-plate) con titular, entradilla y formulario: el formulario nace de la
+ *   imagen. En móvil, el panel va justo debajo.
  * Móvil/tablet: imagen arriba y el formulario debajo.
  */
 export function ClosingSection({ cta, services, imageAlt }: ClosingSectionProps) {
@@ -33,13 +35,15 @@ export function ClosingSection({ cta, services, imageAlt }: ClosingSectionProps)
 
   return (
     <Section id={SECTION_IDS.contact} labelledBy={TITLE_ID}>
-      <div className="flex flex-col gap-stack lg:flex-row lg:items-start lg:gap-gutter">
-        <div ref={imageRef} className="lg:w-(--linked-width) lg:shrink-0">
+      <div className="flex flex-col lg:flex-row lg:items-start">
+        <div ref={imageRef} className="relative lg:w-(--linked-width) lg:shrink-0">
           <ResponsiveImage id="plate" alt={imageAlt} sizes="(min-width: 1024px) 40vw, 100vw" />
+          {/* Tapa el filete claro del escaneo con el mismo violeta: la unión con el panel no se nota. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_8px_var(--color-plate)]" />
         </div>
 
-        <div ref={formRef} className="flex min-w-0 flex-1 flex-col gap-stack">
-          <Heading id={TITLE_ID} eyebrow={cta.eyebrow} title={cta.title} intro={cta.intro} />
+        <div ref={formRef} className="flex min-w-0 flex-1 flex-col gap-stack bg-plate p-6 text-white md:p-10 lg:p-12">
+          <Heading id={TITLE_ID} eyebrow={cta.eyebrow} title={cta.title} intro={cta.intro} inverse />
           <div data-entrance>
             <ContactForm content={cta.form} services={services} />
           </div>
