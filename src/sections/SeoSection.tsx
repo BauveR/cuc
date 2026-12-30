@@ -17,7 +17,8 @@ interface SeoSectionProps {
  */
 export function SeoSection({ content }: SeoSectionProps) {
   return (
-    <Section id={SECTION_IDS.seo} labelledBy={TITLE_ID}>
+    // Pantalla completa en escritorio, contenido centrado: entre el hero y Por qué ya no es un trozo suelto.
+    <Section id={SECTION_IDS.seo} labelledBy={TITLE_ID} className="lg:flex lg:min-h-svh lg:items-center">
       <div className="flex flex-col gap-stack">
         <Heading id={TITLE_ID} eyebrow={content.eyebrow} title={content.title} intro={content.intro} />
         <ol className="grid gap-x-gutter gap-y-stack sm:grid-cols-2 lg:grid-cols-4">
